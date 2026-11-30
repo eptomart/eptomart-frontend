@@ -213,6 +213,21 @@ function FlashDeals({ products }) {
   );
 }
 
+// Plays an animation from a vertical strip of frames using a CSS steps() animation.
+// Unlike animated GIF/WebP files, this keeps moving even when the phone has "Auto-Play Animated
+// Images" off (iOS) or Low Power Mode on, and it never decodes a heavy GIF at runtime.
+function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb' }) {
+  return (
+    <div role="img" aria-label={alt} className="relative w-full overflow-hidden rounded-[22px]"
+      style={{ aspectRatio: '1 / 1', boxShadow: shadow, background: bg }}>
+      <style>{`@keyframes fbPlay { to { transform: translateY(-100%); } }`}</style>
+      <img src={strip} alt="" draggable={false}
+        className="absolute left-0 top-0 w-full h-auto block select-none pointer-events-none"
+        style={{ willChange: 'transform', animation: `fbPlay ${frames * frameMs}ms steps(${frames}) infinite` }} />
+    </div>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════
 // KOYAMBEDU WHOLESALE (next-day)  +  EPTOMART EXPRESS (same-day)
 // Two wide banners of identical size and style, so the customer picks the
@@ -228,11 +243,8 @@ function WholesaleExpressTiles() {
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
         className="block active:scale-[0.97] transition-transform">
-        <picture>
-          <source srcSet="/images/koyambedu-wholesale-banner.webp" type="image/webp" />
-          <img src="/images/koyambedu-wholesale-banner.gif" alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"
-            className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(6,95,70,0.35)' }} />
-        </picture>
+        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp" frames={24} frameMs={70} bg="#14532d"
+          alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now" shadow="0 8px 22px rgba(6,95,70,0.35)" />
       </Link>
 
       {/* Express · same-day — fetches its own on/off status; renders nothing when off */}
@@ -617,11 +629,8 @@ function ExpressBanner({ onReady, variant }) {
   if (variant === 'tile') {
     return (
       <Link to="/express" className="relative block active:scale-[0.97] transition-transform">
-        <picture>
-          <source srcSet="/images/express-banner.webp" type="image/webp" />
-          <img src="/images/express-banner.gif" alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"
-            className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(37,99,235,0.30)' }} />
-        </picture>
+        <FrameBanner strip="/images/express-strip.webp" frames={8} frameMs={160} bg="#1d4ed8"
+          alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now" shadow="0 8px 22px rgba(37,99,235,0.30)" />
       </Link>
     );
   }
