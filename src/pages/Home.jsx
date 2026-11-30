@@ -236,9 +236,17 @@ function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb' }) {
 // Mobile: stacked full-width. Desktop: side by side.
 // ══════════════════════════════════════════════════════════════
 function WholesaleExpressTiles() {
-  const [expressOn, setExpressOn] = useState(false);
+  // null = Express status not known yet. The two-column layout (with a placeholder for Express) is
+  // reserved straight away, so Wholesale never appears alone first and then jumps when Express loads.
+  // The last known status is remembered so repeat visits render correctly on the very first paint.
+  const [expressOn, setExpressOn] = useState(() => {
+    try { const v = localStorage.getItem('home_express_on'); return v === '1' ? true : v === '0' ? false : null; } catch { return null; }
+  });
+  const [confirmed, setConfirmed] = useState(false);
+  const onReady = (v) => { setConfirmed(true); setExpressOn(!!v); try { localStorage.setItem('home_express_on', v ? '1' : '0'); } catch { /* ignore */ } };
+  const split = expressOn !== false;
   return (
-    <div className={expressOn ? 'grid grid-cols-2 gap-3 md:max-w-[560px] md:mx-auto' : 'max-w-[300px] mx-auto'}>
+    <div className={split ? 'grid grid-cols-2 gap-3 md:max-w-[560px] md:mx-auto' : 'max-w-[300px] mx-auto'}>
       {/* Koyambedu Daily Wholesale · next-day delivery */}
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
@@ -248,9 +256,13 @@ function WholesaleExpressTiles() {
       </Link>
 
       {/* Express · same-day — fetches its own on/off status; renders nothing when off */}
-      <div className={expressOn ? 'block' : 'hidden'}
+      <div className={expressOn === false ? 'hidden' : 'relative'}
+        style={confirmed && expressOn ? undefined : { aspectRatio: '1 / 1' }}
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
-        <ExpressBanner variant="tile" onReady={setExpressOn} />
+        {!confirmed && expressOn !== false && (
+          <div className="absolute inset-0 rounded-[22px] animate-pulse" style={{ background: '#1d4ed8', opacity: 0.35 }} />
+        )}
+        <ExpressBanner variant="tile" onReady={onReady} />
       </div>
     </div>
   );

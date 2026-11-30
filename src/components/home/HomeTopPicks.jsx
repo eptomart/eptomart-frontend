@@ -16,13 +16,14 @@ function PickCard({ p, index, onAdd }) {
   const to = p.kind === 'express' ? `/express/product/${p.productId}` : `/koyambedu/product/${p.productId}`;
   return (
     <div className="tp-card shrink-0 w-[132px] bg-white rounded-2xl border border-gray-100 overflow-hidden snap-start flex flex-col"
-      style={{ animationDelay: `${index * 0.07}s`, boxShadow: '0 4px 14px rgba(0,0,0,0.07)' }}>
+      style={{ '--d': `${index * 0.09}s`, boxShadow: '0 4px 14px rgba(0,0,0,0.07)' }}>
       <Link to={to} className="block relative">
         <div className="w-full aspect-square bg-gray-50">
           {p.image
             ? <img src={imgCard(p.image)} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center text-3xl">🥬</div>}
         </div>
+        <span className="tp-shine" />
         <span className="tp-chip absolute top-1.5 left-1.5 bg-amber-400 text-amber-950 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow">
           {p.chip === 'Today' ? '⚡ Today' : '🌙 Tomorrow'}
         </span>
@@ -36,12 +37,12 @@ function PickCard({ p, index, onAdd }) {
           {p.nameTamil && <p className="text-[10px] text-gray-400 truncate">{p.nameTamil}</p>}
         </Link>
         <div className="mt-1 flex items-baseline gap-1">
-          <span className="text-[13px] font-black text-green-700">{inr(p.price)}</span>
+          <span className="tp-price text-[13px] font-black text-green-700">{inr(p.price)}</span>
           <span className="text-[10px] text-gray-400">/{p.unit}</span>
           {p.mrp && <span className="text-[10px] text-gray-400 line-through ml-auto">{inr(p.mrp)}</span>}
         </div>
         {p.quickAdd ? (
-          <button onClick={() => onAdd(p)} className="mt-1.5 w-full bg-green-600 text-white text-[11px] font-black py-1.5 rounded-lg active:scale-95 transition">Add</button>
+          <button onClick={() => onAdd(p)} className="tp-add mt-1.5 w-full bg-green-600 text-white text-[11px] font-black py-1.5 rounded-lg active:scale-95 transition">Add</button>
         ) : (
           <Link to={to} className="mt-1.5 w-full bg-green-50 text-green-700 text-[11px] font-black py-1.5 rounded-lg text-center">View</Link>
         )}
@@ -109,17 +110,27 @@ export default function HomeTopPicks() {
   return (
     <section className="mt-4" aria-label={data.title}>
       <style>{`
-        @keyframes tpRise { from { opacity:0; transform: translateY(14px) scale(.96);} to { opacity:1; transform:none; } }
-        @keyframes tpGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,.55);} 50% { box-shadow: 0 0 0 5px rgba(251,191,36,0);} }
-        @keyframes tpSpark { 0%,100% { transform: scale(1) rotate(0);} 50% { transform: scale(1.25) rotate(12deg);} }
-        .tp-card { opacity:0; animation: tpRise .5s ease-out forwards; }
-        .tp-chip { animation: tpGlow 2.4s ease-in-out infinite; }
-        .tp-spark { display:inline-block; animation: tpSpark 1.8s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .tp-card { opacity:1; animation:none; } .tp-chip,.tp-spark { animation:none; } }
+        @keyframes tpRise { from { opacity:0; transform: translateY(22px) scale(.92);} to { opacity:1; transform:none; } }
+        @keyframes tpFloat { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-4px);} }
+        @keyframes tpGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(251,191,36,.6);} 50% { box-shadow: 0 0 0 6px rgba(251,191,36,0);} }
+        @keyframes tpSpark { 0%,100% { transform: scale(1) rotate(0);} 50% { transform: scale(1.35) rotate(18deg);} }
+        @keyframes tpShine { 0% { transform: translateX(-140%) skewX(-20deg);} 55%,100% { transform: translateX(320%) skewX(-20deg);} }
+        @keyframes tpPrice { 0%,100% { transform: scale(1);} 50% { transform: scale(1.12);} }
+        @keyframes tpBtn { 0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,.55);} 50% { box-shadow: 0 0 0 6px rgba(22,163,74,0);} }
+        @keyframes tpTitle { 0% { background-position: 0% 50%;} 100% { background-position: 200% 50%;} }
+        .tp-card { opacity:0; animation: tpRise .55s cubic-bezier(.2,.8,.2,1) forwards, tpFloat 3.6s ease-in-out infinite; animation-delay: var(--d), calc(var(--d) + .6s); }
+        .tp-chip { animation: tpGlow 2.2s ease-in-out infinite; }
+        .tp-spark { display:inline-block; animation: tpSpark 1.6s ease-in-out infinite; }
+        .tp-shine { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+        .tp-shine::after { content:''; position:absolute; top:0; bottom:0; width:38%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: tpShine 3.6s ease-in-out infinite; animation-delay: var(--d); }
+        .tp-price { display:inline-block; transform-origin:left center; animation: tpPrice 2.4s ease-in-out infinite; animation-delay: var(--d); }
+        .tp-add { animation: tpBtn 2.2s ease-in-out infinite; animation-delay: var(--d); }
+        .tp-title { background: linear-gradient(90deg,#065f46,#16a34a,#f59e0b,#16a34a,#065f46); background-size: 200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation: tpTitle 4s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .tp-card { opacity:1; animation:none; } .tp-chip,.tp-spark,.tp-price,.tp-add,.tp-title,.tp-shine::after { animation:none; } .tp-title { color:#065f46; background:none; } }
       `}</style>
       <div className="flex items-center gap-1.5 mb-2">
         <span className="tp-spark text-base">✨</span>
-        <h2 className="font-black text-gray-800 text-[15px]">{data.title}</h2>
+        <h2 className="tp-title font-black text-[16px]">{data.title}</h2>
       </div>
       <div ref={rowRef} onTouchStart={pause} onPointerDown={pause} onWheel={pause}
         className="flex gap-2.5 overflow-x-auto snap-x scrollbar-hide pb-2 -mx-4 px-4">
