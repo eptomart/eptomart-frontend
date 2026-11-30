@@ -20,18 +20,27 @@ const today = () => {
 const fmt   = (n) => `₹${Number(n || 0).toFixed(2)}`;
 
 // ── Export helpers ─────────────────────────────
+// Prints via a hidden iframe (no pop-up window) so it works on phones/tablets
+// where window.open() is blocked, and on desktop alike.
 const printSection = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
-  const w = window.open('', '_blank');
-  w.document.write(`<html><head><title>Koyambedu Report</title>
-    <style>body{font-family:Arial,sans-serif;padding:20px;font-size:13px}
-    table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px;text-align:left}
+  const css = `body{font-family:Arial,sans-serif;padding:16px;font-size:13px}
+    table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}
     th{background:#f0fdf4;font-weight:bold}h2{color:#166534}h3{color:#15803d;margin-top:20px}
-    </style></head><body>${el.innerHTML}</body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(() => { w.print(); w.close(); }, 500);
+    tr{page-break-inside:avoid}@media print{button,.no-print{display:none!important}}`;
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document;
+  d.open();
+  d.write(`<html><head><title>Koyambedu Report</title><style>${css}</style></head><body>${el.innerHTML}</body></html>`);
+  d.close();
+  setTimeout(() => {
+    try { f.contentWindow.focus(); f.contentWindow.print(); } catch { /* ignore */ }
+    setTimeout(() => f.remove(), 2000);
+  }, 400);
 };
 
 const downloadCSV = (rows, filename) => {
