@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import HomePicksManager from '../../components/admin/HomePicksManager';
 import AiAssistantToggle from '../../components/admin/AiAssistantToggle';
 import { GlobalFeeWaiver, OffersSettings } from '../../components/koyambedu/FeeWaiver';
 import UserActivityPanel, { ViewAsButton, ImportListButton } from '../../components/koyambedu/UserActivityPanel';
@@ -5685,6 +5686,7 @@ export default function KoyambeduAdmin() {
             </p>
           </div>
 
+          <HomePicksManager />
           <AiAssistantToggle />
           <OffersSettings />
           <GlobalFeeWaiver />
