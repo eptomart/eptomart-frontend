@@ -229,7 +229,7 @@ function WholesaleExpressTiles() {
         className="block active:scale-[0.97] transition-transform">
         <picture>
           <source srcSet="/images/koyambedu-wholesale-banner.webp" type="image/webp" />
-          <img src="/images/koyambedu-wholesale-banner.png" alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"
+          <img src="/images/koyambedu-wholesale-banner.gif" alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"
             className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(6,95,70,0.35)' }} />
         </picture>
       </Link>
@@ -617,7 +617,7 @@ function ExpressBanner({ onReady, variant }) {
       <Link to="/express" className="relative block active:scale-[0.97] transition-transform">
         <picture>
           <source srcSet="/images/express-banner.webp" type="image/webp" />
-          <img src="/images/express-banner.png" alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"
+          <img src="/images/express-banner.gif" alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"
             className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(37,99,235,0.30)' }} />
         </picture>
       </Link>
