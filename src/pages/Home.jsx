@@ -278,6 +278,7 @@ function ShopBySource() {
   // Admin-configurable market video — plays as the live background of
   // the Koyambedu hero tile (falls back to the photo when not set)
   const [heroVideo, setHeroVideo] = useState(null);
+  const [expressOn, setExpressOn] = useState(false); // true once Express reports it is enabled
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -306,63 +307,68 @@ function ShopBySource() {
 
   return (
     <div className="px-4 space-y-2">
-      {/* Koyambedu Daily — HERO tile (live video when configured) */}
-      <Link to="/koyambedu/choose"
-        className="tap-ripple relative overflow-hidden rounded-2xl active:scale-[0.98] transition-transform block"
-        style={{ aspectRatio: '2.4/1', maxHeight: 165, boxShadow: '0 8px 28px rgba(6,78,59,0.50)' }}>
-        {heroVideo ? (
-          <video
-            ref={videoRef}
-            src={heroVideo.url}
-            poster={heroVideo.poster || '/categories/koyambedu.jpg'}
-            autoPlay muted loop playsInline preload="auto"
-            className="absolute inset-0 w-full h-full object-cover"
-            onError={() => setHeroVideo(null)}
-            onCanPlay={() => videoRef.current?.play().catch(() => {})}
-          />
-        ) : (
-          <img src="/categories/koyambedu.jpg" alt="Koyambedu Market"
-            className="absolute inset-0 w-full h-full object-cover" />
-        )}
-        <div className="absolute inset-0"
-          style={{ background: 'linear-gradient(100deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.15) 100%)' }} />
-        <div className="absolute inset-0 flex flex-col justify-between p-3">
-          {/* Top: badges */}
-          <div className="flex items-start justify-between">
-            <span className="bg-emerald-500 text-white text-[9px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full shadow">
-              MARKET FRESH · DAILY
-            </span>
-            <span className="bg-amber-400/90 text-amber-900 text-[9px] font-black px-2 py-0.5 rounded-full shadow">
-              ⚡ Same-day or Next-day
-            </span>
-          </div>
-          {/* Middle: headline + hooks */}
-          <div>
-            <p className="text-white font-black text-[22px] leading-tight tracking-tight"
-              style={{ textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}>
-              Koyambedu Daily
-            </p>
-            <p className="text-emerald-200 text-[10px] font-semibold mt-0.5 leading-snug"
-              style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-              Direct from Koyambedu Suppliers · No Stock Held
-            </p>
-            <div className="flex gap-1.5 mt-2">
-              {[['🏪','Direct Suppliers'],['🚫','Zero Stock'],['🌿','Always Fresh']].map(([icon, label]) => (
-                <div key={label} className="bg-white/20 rounded-lg px-2 py-1 border border-white/30">
-                  <p className="text-white font-black text-[11px] leading-tight">{icon}</p>
-                  <p className="text-white text-[8px] opacity-90 font-bold">{label}</p>
+      {/* Koyambedu Wholesale  +  Eptomart Express — the old single Koyambedu Daily
+          hero is split into two side-by-side tiles. Express is hidden (and Wholesale
+          goes full width, as before) when Super Admin has Express switched off. */}
+      <div className="flex items-stretch gap-2" style={{ minHeight: 158 }}>
+        <Link to="/koyambedu"
+          onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
+          className={`tap-ripple relative overflow-hidden rounded-2xl active:scale-[0.98] transition-transform block ${expressOn ? 'flex-1 min-w-0' : 'w-full'}`}
+          style={{ minHeight: 158, boxShadow: '0 8px 28px rgba(6,78,59,0.50)' }}>
+          {heroVideo ? (
+            <video
+              ref={videoRef}
+              src={heroVideo.url}
+              poster={heroVideo.poster || '/categories/koyambedu.jpg'}
+              autoPlay muted loop playsInline preload="auto"
+              className="absolute inset-0 w-full h-full object-cover"
+              onError={() => setHeroVideo(null)}
+              onCanPlay={() => videoRef.current?.play().catch(() => {})}
+            />
+          ) : (
+            <img src="/categories/koyambedu.jpg" alt="Koyambedu Wholesale Market"
+              className="absolute inset-0 w-full h-full object-cover" />
+          )}
+          <div className="absolute inset-0"
+            style={{ background: 'linear-gradient(100deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.2) 100%)' }} />
+          <div className="absolute inset-0 flex flex-col justify-between p-2.5">
+            <div className="flex items-start justify-between gap-1 flex-wrap">
+              <span className="bg-emerald-500 text-white text-[8px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full shadow">
+                WHOLESALE · NEXT-DAY
+              </span>
+            </div>
+            <div>
+              <p className="text-white font-black leading-tight tracking-tight"
+                style={{ fontSize: expressOn ? 18 : 22, textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}>
+                Koyambedu<br />Wholesale
+              </p>
+              <p className="text-emerald-200 text-[10px] font-semibold mt-0.5 leading-snug"
+                style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+                Direct from suppliers · Bulk rates
+              </p>
+              {!expressOn && (
+                <div className="flex gap-1.5 mt-2">
+                  {[['🏪','Direct Suppliers'],['🚫','Zero Stock'],['🌿','Always Fresh']].map(([icon, label]) => (
+                    <div key={label} className="bg-white/20 rounded-lg px-2 py-1 border border-white/30">
+                      <p className="text-white font-black text-[11px] leading-tight">{icon}</p>
+                      <p className="text-white text-[8px] opacity-90 font-bold">{label}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
+            </div>
+            <div className="flex justify-start">
+              <span className="bg-emerald-500 text-white font-black text-[11px] px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-lg">
+                Shop Now <FiArrowRight size={11} />
+              </span>
             </div>
           </div>
-          {/* Bottom: CTA */}
-          <div className="flex justify-start">
-            <span className="bg-emerald-500 text-white font-black text-[11px] px-4 py-1.5 rounded-xl flex items-center gap-1.5 shadow-lg">
-              Shop Now <FiArrowRight size={11} />
-            </span>
-          </div>
+        </Link>
+        {/* Express — fetches its own on/off status; renders nothing when off */}
+        <div className={expressOn ? 'flex-1 min-w-0' : 'hidden'} style={{ minHeight: 158 }} onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
+          <ExpressBanner onReady={setExpressOn} />
         </div>
-      </Link>
+      </div>
 
       {/* Farmer Fresh + Proteins — HIDDEN FOR NOW per request. Left the
           original "Coming Soon" tiles here, commented out, so they can be
@@ -834,8 +840,8 @@ function PromoBannersRow() {
   const [comboOn,   setComboOn]   = useState(null); // null = still loading
   const [fbOn,      setFbOn]      = useState(null);
 
-  // Eptomart Express no longer has its own home banner — it is one of the two
-  // choices on the Koyambedu Daily decision page (/koyambedu/choose).
+  // Eptomart Express now sits next to Koyambedu Wholesale at the top (see ShopBySource);
+  // /koyambedu/choose still works for older links.
   const comboCls   = comboOn === false ? 'hidden' : 'w-full';
   const [protOn, setProtOn] = useState(null);
   const pairHidden = fbOn === false && protOn === false;
