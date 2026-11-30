@@ -332,9 +332,9 @@ function ShopBySource() {
           <div className="absolute inset-0"
             style={{ background: 'linear-gradient(100deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.2) 100%)' }} />
           <div className="absolute inset-0 flex flex-col justify-between p-2.5">
-            <div className="flex items-start justify-between gap-1 flex-wrap">
-              <span className="bg-emerald-500 text-white text-[8px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full shadow">
-                WHOLESALE · NEXT-DAY
+            <div className="flex items-start gap-1 flex-wrap">
+              <span className="bg-amber-400 text-amber-950 text-[9px] font-black tracking-wide uppercase px-2 py-0.5 rounded-full shadow">
+                🌙 Next-day delivery
               </span>
             </div>
             <div>
@@ -344,7 +344,7 @@ function ShopBySource() {
               </p>
               <p className="text-emerald-200 text-[10px] font-semibold mt-0.5 leading-snug"
                 style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                Direct from suppliers · Bulk rates
+                Wholesale rates · Order today, get it tomorrow
               </p>
               {!expressOn && (
                 <div className="flex gap-1.5 mt-2">
@@ -677,6 +677,9 @@ function ExpressBanner({ onReady }) {
           <div className="promo-shine" />
 
           <div className="relative z-10 flex flex-col h-full p-2.5 md:p-3">
+            <span className="self-start bg-amber-400 text-amber-950 text-[9px] font-black tracking-wide uppercase px-2 py-0.5 rounded-full shadow mb-1">
+              ⚡ Same-day delivery
+            </span>
             {holdNotice && (
               <div className="flex items-center gap-1 bg-amber-500/90 backdrop-blur-sm rounded-full px-2 py-0.5 self-start max-w-[90%]">
                 <FiPauseCircle className="text-white shrink-0" size={11} />
