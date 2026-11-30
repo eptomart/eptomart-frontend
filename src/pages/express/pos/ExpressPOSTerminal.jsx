@@ -4,7 +4,8 @@
 // spec sections 6, 17, 18: create/hold/resume/complete bills, thermal
 // receipt printing, every sale billed through the POS.
 // ============================================
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import NumPad, { applyPadKey, useNumPadKeys } from '../../../components/express/NumPad';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FiZap, FiLogOut, FiPlus, FiMinus, FiTrash2, FiPrinter, FiSearch, FiX, FiBluetooth, FiCamera, FiShare2, FiCheckCircle } from 'react-icons/fi';
@@ -232,7 +233,15 @@ export default function ExpressPOSTerminal() {
   const [connectingPrinter, setConnectingPrinter] = useState(false);
   const [printingList, setPrintingList] = useState(false);
   const codeInputRef = useRef(null);
-  const refocusCodeInput = () => { codeInputRef.current?.focus(); codeInputRef.current?.select?.(); };
+  // Only auto-focus the code box where there is a physical keyboard (fine pointer). On touch screens,
+  // focusing it pops the on-screen keyboard after every tap and covers the bill, so it stays a manual tap.
+  const hasFinePointer = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches;
+  const refocusCodeInput = () => {
+    if (!hasFinePointer) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== codeInputRef.current && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName)) return;
+    codeInputRef.current?.focus(); codeInputRef.current?.select?.();
+  };
 
   useEffect(() => {
     if (!getPOSToken()) { navigate('/express/pos/login'); return; }
@@ -308,19 +317,49 @@ export default function ExpressPOSTerminal() {
     } catch (err) { toast.error(err?.response?.data?.message || 'Failed to create bill'); }
   };
 
+  // Optimistic: the bill updates the instant you tap; the server's answer then replaces it (and a failure
+  // rolls it back). Only the LATEST response per bill is applied, so rapid taps can't flicker or go backwards.
+  const seqRef = useRef({});
+  const optimisticSet = (billId, productId, qty) => {
+    setBills(bs => bs.map(b => {
+      if (b._id !== billId) return b;
+      let items = b.items.map(i => ({ ...i }));
+      const idx = items.findIndex(i => String(i.product) === String(productId));
+      if (qty <= 0) { if (idx >= 0) items.splice(idx, 1); }
+      else if (idx >= 0) items[idx].quantity = qty;
+      else {
+        const p = products.find(x => String(x._id) === String(productId));
+        if (!p) return b;           // unknown locally → wait for the server
+        items.push({ product: productId, name: p.name, unit: p.unit, price: p.price, quantity: qty });
+      }
+      const subtotal = Math.round(items.reduce((t, i) => t + i.price * i.quantity, 0) * 100) / 100;
+      const total = Math.round(subtotal * (1 - (b.discountPercent || 0) / 100));
+      return { ...b, items, subtotal, total };
+    }));
+  };
+  const sendItem = async (billId, productId, qty, before) => {
+    const n = (seqRef.current[billId] = (seqRef.current[billId] || 0) + 1);
+    try {
+      const { data } = await expressPOSApi.post(`/bills/${billId}/item`, { productId, quantity: qty });
+      if (seqRef.current[billId] === n) setBills(bs => bs.map(b => b._id === data.bill._id ? data.bill : b));
+      return true;
+    } catch (err) {
+      if (seqRef.current[billId] === n) setBills(bs => bs.map(b => b._id === billId ? before : b));  // roll back
+      beepError();
+      toast.error(err?.response?.data?.message || 'Failed to update bill');
+      return false;
+    }
+  };
+
   const addItem = async (productId, delta = 1) => {
     if (!activeBill) return toast.error('Start a new bill first');
     const existing = activeBill.items.find(i => String(i.product) === String(productId));
     const nextQty = Math.max(0, round3((existing?.quantity || 0) + delta));
-    try {
-      const { data } = await expressPOSApi.post(`/bills/${activeBill._id}/item`, { productId, quantity: nextQty });
-      setBills(bs => bs.map(b => b._id === data.bill._id ? data.bill : b));
-      beepSuccess();
-      refocusCodeInput();
-    } catch (err) {
-      beepError();
-      toast.error(err?.response?.data?.message || 'Failed to update bill');
-    }
+    const before = activeBill;
+    optimisticSet(activeBill._id, productId, nextQty);
+    beepSuccess();
+    refocusCodeInput();
+    return sendItem(activeBill._id, productId, nextQty, before);
   };
 
   // Removes a line item entirely regardless of its current quantity —
@@ -345,15 +384,11 @@ export default function ExpressPOSTerminal() {
   const setExactQuantity = async (productId, qty) => {
     if (!activeBill) return toast.error('Start a new bill first');
     if (!Number.isFinite(qty) || qty <= 0) return toast.error('Enter a quantity greater than 0');
-    try {
-      const { data } = await expressPOSApi.post(`/bills/${activeBill._id}/item`, { productId, quantity: round3(qty) });
-      setBills(bs => bs.map(b => b._id === data.bill._id ? data.bill : b));
-      setLineQtyDrafts(d => { const n = { ...d }; delete n[productId]; return n; });
-      beepSuccess();
-    } catch (err) {
-      beepError();
-      toast.error(err?.response?.data?.message || 'Failed to update quantity');
-    }
+    const q = round3(qty), before = activeBill;
+    optimisticSet(activeBill._id, productId, q);
+    setLineQtyDrafts(d => { const n = { ...d }; delete n[productId]; return n; });
+    beepSuccess();
+    return sendItem(activeBill._id, productId, q, before);
   };
 
   // ── Camera scan ─────────────────────────────────────────────────────
@@ -453,6 +488,22 @@ export default function ExpressPOSTerminal() {
     setQtyPrompt(null); setQtyText('');
     await addItem(p._id, q);
   };
+
+  // On-screen number pad routing (no native keyboard): quantity prompt, stock prompt, cash received.
+  const padTarget = qtyPrompt ? 'qty' : stockPrompt ? 'stock' : (checkoutOpen && paymentMethod === 'cash') ? 'cash' : null;
+  const onPadKey = useCallback((k) => {
+    if (padTarget === 'qty') {
+      // typed units (g / ml) behave exactly like typing "500g"
+      setQtyText(v => applyPadKey(v, k, { maxLen: 8 }));
+    } else if (padTarget === 'stock') setStockQty(v => applyPadKey(v, k, { maxLen: 8 }));
+    else if (padTarget === 'cash') setTendered(v => applyPadKey(v, k, { maxLen: 9 }).replace(/[a-z]/gi, ''));
+  }, [padTarget]);
+  const onPadEnter = useCallback(() => {
+    if (padTarget === 'qty') confirmQty();
+    else if (padTarget === 'stock') submitStock();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [padTarget, qtyText, qtyPrompt, stockQty, stockPrompt]);
+  useNumPadKeys(!!padTarget, onPadKey, onPadEnter);
 
   const openCheckout = () => {
     if (!activeBill || activeBill.items.length === 0) return toast.error('Add at least one item');
@@ -663,10 +714,10 @@ export default function ExpressPOSTerminal() {
                 className="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold disabled:opacity-50">+{c} {p.unit}</button>
             ))}
           </div>
-          <input value={stockQty} onChange={e => setStockQty(e.target.value)} inputMode="decimal" autoFocus
-            onKeyDown={e => { if (e.key === 'Enter') submitStock(); }}
+          <input value={stockQty} readOnly inputMode="none" onChange={() => {}}
             placeholder={p.unit === 'kg' ? 'e.g. 25  ·  500g' : 'Quantity'}
             className="w-full border-2 border-indigo-200 rounded-xl px-3 py-2.5 text-xl font-black text-center focus:border-indigo-500 focus:outline-none mb-1" />
+          <NumPad className="mb-1.5" onKey={onPadKey} unitKey={p.unit === 'kg' ? 'g' : p.unit === 'litre' ? 'ml' : null} />
           <p className="text-xs text-center text-gray-500 h-5 mb-2">{q ? `${lang === 'ta' ? 'புதிய இருப்பு' : 'New stock'} = ${Math.round((p.stockQty + q) * 1000) / 1000} ${p.unit}` : ''}</p>
           <button onClick={() => submitStock()} disabled={stockSaving || !q}
             className="w-full py-3 rounded-xl bg-green-600 text-white font-bold text-sm disabled:opacity-40">{stockSaving ? '…' : (lang === 'ta' ? 'இருப்பு சேர்த்து தொடர்' : 'Add stock & continue')}</button>
@@ -701,8 +752,8 @@ export default function ExpressPOSTerminal() {
 
           <div className="flex items-center gap-2 mb-1">
             <button onClick={() => stepQty(-1)} className="w-11 h-11 rounded-xl bg-gray-100 flex items-center justify-center"><FiMinus size={18} /></button>
-            <input value={qtyText} onChange={e => setQtyText(e.target.value)} autoFocus inputMode="decimal"
-              onKeyDown={e => { if (e.key === 'Enter') confirmQty(); }}
+            <input value={qtyText} readOnly inputMode="none"
+              onChange={() => {}}
               placeholder={p.unit === 'kg' ? '.250  ·  500g  ·  1kg' : p.unit === 'litre' ? '.5  ·  500ml  ·  1L' : (lang === 'ta' ? 'எண்ணிக்கை' : 'Quantity')}
               className="flex-1 min-w-0 border-2 border-indigo-200 rounded-xl px-3 py-2.5 text-xl font-black text-center focus:border-indigo-500 focus:outline-none" />
             <button onClick={() => stepQty(1)} className="w-11 h-11 rounded-xl bg-gray-100 flex items-center justify-center"><FiPlus size={18} /></button>
@@ -711,6 +762,8 @@ export default function ExpressPOSTerminal() {
             {qtyText && qtyPreview == null ? (lang === 'ta' ? 'சரியான அளவை உள்ளிடவும்' : 'Enter a valid quantity')
               : qtyPreview != null ? `= ${fmtQty(qtyPreview, p.unit)} · ₹${(qtyPreview * p.price).toFixed(2)}${over ? (lang === 'ta' ? ' · இருப்பை விட அதிகம்' : ' · more than stock') : ''}` : ''}
           </p>
+          <NumPad className="mb-2" onKey={onPadKey}
+            unitKey={p.unit === 'kg' ? 'g' : p.unit === 'litre' ? 'ml' : null} />
           {over && (
             <button onClick={() => { setQtyPrompt(null); openStock(p); }}
               className="w-full mb-2 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">+ {lang === 'ta' ? 'இருப்பு சேர்' : 'Add stock'}</button>
@@ -1016,8 +1069,9 @@ export default function ExpressPOSTerminal() {
           {paymentMethod === 'cash' ? (
             <div className="mb-3">
               <p className="text-[11px] font-bold text-gray-500 uppercase mb-1">{tr('received')}</p>
-              <input value={tendered} onChange={e => setTendered(e.target.value.replace(/[^0-9.]/g, ''))} inputMode="decimal" placeholder={`₹ ${total}`} autoFocus
+              <input value={tendered} readOnly onChange={() => {}} inputMode="none" placeholder={`₹ ${total}`}
                 className="w-full border-2 border-indigo-200 rounded-xl px-3 py-2.5 text-xl font-black text-center focus:border-indigo-500 focus:outline-none" />
+              <NumPad className="mt-2" onKey={onPadKey} />
               <div className="flex gap-1.5 mt-2 flex-wrap">
                 <button onClick={() => setTendered(String(total))} className="px-3 py-1.5 rounded-lg bg-gray-100 text-xs font-bold text-gray-700">Exact ₹{total}</button>
                 {quick.filter(q => q >= total).slice(0, 3).map(q => (
@@ -1114,7 +1168,7 @@ export default function ExpressPOSTerminal() {
             <div className="relative flex-1 min-w-0">
               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
               <input ref={codeInputRef} value={codeInput} onChange={e => setCodeInput(e.target.value.slice(0, 40))}
-                placeholder={lang === 'ta' ? 'குறியீடு அல்லது பெயர் (எ.கா. 214, தக்காளி)' : 'Type code or name (e.g. 214, tomato)'} autoFocus autoComplete="off"
+                placeholder={lang === 'ta' ? 'குறியீடு அல்லது பெயர் (எ.கா. 214, தக்காளி)' : 'Type code or name (e.g. 214, tomato)'} autoFocus={hasFinePointer} autoComplete="off"
                 className="w-full border-2 border-indigo-200 rounded-lg pl-9 pr-3 py-2.5 text-sm font-bold focus:border-indigo-500 focus:outline-none" />
             </div>
             <button type="button" onClick={openCamera} className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold flex items-center gap-1.5 shrink-0"><FiCamera size={15} /> {tr('scan')}</button>

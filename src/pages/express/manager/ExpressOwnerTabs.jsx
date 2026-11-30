@@ -52,6 +52,8 @@ function ItemRow({ it, onSaved }) {
   const [stock, setStock] = useState('');
   const [online, setOnline] = useState(!!it.isEnabled);
   const [busy, setBusy] = useState(false);
+  const [plu, setPlu] = useState(it.plu ?? '');
+  useEffect(() => { setPlu(it.plu ?? ''); }, [it.plu]);
   useEffect(() => { setOnline(!!it.isEnabled); setPrice(it.sellingPrice ?? it.price ?? ''); }, [it.isEnabled, it.sellingPrice, it.price]);
 
   const removeFromStore = async () => {
@@ -59,6 +61,13 @@ function ItemRow({ it, onSaved }) {
     setBusy(true);
     try { await expressManagerApi.delete(`/owner/items/${it.productId}`); toast.success('Removed from your store'); onSaved(); }
     catch (e) { toast.error(errMsg(e, 'Failed to remove')); } finally { setBusy(false); }
+  };
+  const savePlu = async (value) => {
+    setBusy(true);
+    try {
+      const r = await expressManagerApi.patch(`/owner/items/${it.productId}/plu`, { plu: value });
+      toast.success(value === null ? 'Back to system code' : 'Code saved'); setPlu(r.data?.plu ?? ''); onSaved();
+    } catch (e) { toast.error(errMsg(e, 'Failed to save code')); } finally { setBusy(false); }
   };
   const changePhoto = async (file) => {
     if (!file) return;
@@ -119,6 +128,14 @@ function ItemRow({ it, onSaved }) {
           <button disabled={busy || price === ''} onClick={() => post({ price }, 'Price updated')} className="px-2.5 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Save price</button>
           <input type="number" min="0" step="any" placeholder="+ stock" value={stock} onChange={e => setStock(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs w-20" />
           <button disabled={busy || !stock} onClick={() => post({ addStock: stock }, 'Stock added')} className="px-2.5 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Add stock</button>
+          <span className="flex items-center gap-1" title={it.systemPlu ? `System code: ${it.systemPlu}` : 'No system code'}>
+            <span className="text-[11px] text-gray-500">Code</span>
+            <input type="number" min="1" max="9999" value={plu} onChange={e => setPlu(e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs w-16" />
+            <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-2 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Save code</button>
+            {it.pluIsCustom && (
+              <button disabled={busy} onClick={() => savePlu(null)} className="px-2 py-1.5 rounded-lg border text-[11px] text-gray-600 disabled:opacity-50">Reset ({it.systemPlu ?? '—'})</button>
+            )}
+          </span>
           {it.isOwn && (
             <label className="px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer text-indigo-600">
               {it.image ? 'Change photo' : 'Add photo'}
