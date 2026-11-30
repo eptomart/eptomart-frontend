@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // Redirect legacy per-vertical order detail URLs → unified module
@@ -17,6 +17,7 @@ import { EptoFreshCartProvider } from './context/EptoFreshCartContext';
 import Loader from './components/common/Loader';
 import CompareBar from './components/product/CompareBar';
 import AIAssistant from './components/AIAssistant';
+import api from './utils/api';
 import KoyambeduActivityTracker from './components/koyambedu/KoyambeduActivityTracker';
 import ViewAsBanner from './components/koyambedu/ViewAsBanner';
 import WhatsAppFloat from './components/WhatsAppFloat';
@@ -188,11 +189,23 @@ const SellerRoute = ({ children }) => {
   return children;
 };
 
+// AI assistant is controlled by Super Admin (Dev Settings → "AI shopping assistant"); off by default.
+function AIAssistantGate() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api.get('/settings').then(({ data }) => { if (alive) setOn(!!data.settings?.aiAssistantEnabled); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return on ? <AIAssistant /> : null;
+}
+
 // Redirect to home on fresh app open so the app never lands on login
 // sessionStorage is wiped when the app/tab is closed — perfect for detecting fresh opens
 // Express Store Manager and POS terminal screens are locked-down staff work
 // tools (a manager logging inventory, a POS operator billing a customer),
 // not customer-facing shopping pages — none of the app's customer chrome
+
 // (bottom shopping nav, AI shopping assistant, WhatsApp float, PWA install
 // prompt, compare bar) should be reachable from them, so staff on a shared
 // counter device can't wander off into the storefront.
@@ -385,7 +398,7 @@ function AppRoutes() {
       <GlobalBottomNav />
       <KoyambeduActivityTracker />
       {!isExpressStaffScreen(useLocation().pathname) && <CompareBar />}
-      {!useLocation().pathname.startsWith('/koyambedu') && !isExpressStaffScreen(useLocation().pathname) && <AIAssistant />}
+      {!useLocation().pathname.startsWith('/koyambedu') && !isExpressStaffScreen(useLocation().pathname) && <AIAssistantGate />}
       {!isExpressStaffScreen(useLocation().pathname) && <WhatsAppFloat />}
       {/* Was built but never mounted anywhere — meant no one was ever asked
           for push permission, so no offer/order-update notification could
