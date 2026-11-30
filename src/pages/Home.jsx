@@ -221,43 +221,23 @@ function FlashDeals({ products }) {
 // ══════════════════════════════════════════════════════════════
 function WholesaleExpressTiles() {
   const [expressOn, setExpressOn] = useState(false);
-  const H = 150;
   return (
-    <div className="flex flex-col md:flex-row gap-2.5">
-      {/* Wholesale · next-day */}
+    <div className={expressOn ? 'grid grid-cols-2 gap-3 md:max-w-[560px] md:mx-auto' : 'max-w-[300px] mx-auto'}>
+      {/* Koyambedu Daily Wholesale · next-day delivery */}
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
-        className="sob-wrap tap-ripple block w-full md:flex-1 min-w-0 active:scale-[0.98] transition-transform"
-        style={{ height: H }}>
-        <div className="sob-border h-full">
-          <div className="sob-inner promo-card relative overflow-hidden rounded-[13px] h-full">
-            <img src="/images/koyambedu-wholesale-truck.jpg" alt="Koyambedu Wholesale — Eptomart delivery truck"
-              className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center 55%' }} />
-            <div className="absolute inset-x-0 bottom-0 h-16" style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(6,40,28,0.55) 100%)' }} />
-            <div className="promo-shine" />
-            <div className="relative z-10 flex flex-col h-full p-2.5 md:p-3">
-              <span className="self-start bg-amber-400 text-amber-950 text-[10px] font-black tracking-wide uppercase px-2.5 py-1 rounded-full shadow">
-                🌙 Next-day delivery
-              </span>
-              <div className="flex-1" />
-              <div className="flex justify-center">
-                <div className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm rounded-full pl-2.5 pr-3 py-1">
-                  <span className="text-[13px]">🥬</span>
-                  <span className="text-white font-black text-[12px] md:text-sm leading-none whitespace-nowrap" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
-                    Koyambedu Wholesale
-                  </span>
-                  <FiArrowRight size={12} className="text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        className="block active:scale-[0.97] transition-transform">
+        <picture>
+          <source srcSet="/images/koyambedu-wholesale-banner.webp" type="image/webp" />
+          <img src="/images/koyambedu-wholesale-banner.png" alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"
+            className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(6,95,70,0.35)' }} />
+        </picture>
       </Link>
 
       {/* Express · same-day — fetches its own on/off status; renders nothing when off */}
-      <div className={expressOn ? 'block w-full md:flex-1 min-w-0' : 'hidden'} style={{ height: H }}
+      <div className={expressOn ? 'block' : 'hidden'}
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
-        <ExpressBanner onReady={setExpressOn} />
+        <ExpressBanner variant="tile" onReady={setExpressOn} />
       </div>
     </div>
   );
@@ -603,7 +583,7 @@ function FruitBasketBanner({ onReady }) {
 // index.css, same as FruitBasketBanner/ComboBanner, for visual consistency
 // without duplicating that animation layer under a new prefix.
 // ══════════════════════════════════════════════════════════════
-function ExpressBanner({ onReady }) {
+function ExpressBanner({ onReady, variant }) {
   const [enabled, setEnabled] = useState(false);
   // Only meaningful once the customer already has a store picked (same
   // selectedStore the cart/checkout pages use) — someone who's never
@@ -630,6 +610,25 @@ function ExpressBanner({ onReady }) {
   }, [selectedStore?._id]);
 
   if (!enabled) return null;
+
+  // Home-page tile: the supplied square banner artwork (carries its own "Same-Day Delivery / Shop Now")
+  if (variant === 'tile') {
+    return (
+      <Link to="/express" className="relative block active:scale-[0.97] transition-transform">
+        <picture>
+          <source srcSet="/images/express-banner.webp" type="image/webp" />
+          <img src="/images/express-banner.png" alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"
+            className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(37,99,235,0.30)' }} />
+        </picture>
+        {holdNotice && (
+          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center gap-1 bg-amber-500/95 rounded-full px-2 py-1">
+            <FiPauseCircle className="text-white shrink-0" size={11} />
+            <span className="text-white font-bold text-[10px] leading-tight truncate">{holdNotice}</span>
+          </div>
+        )}
+      </Link>
+    );
+  }
 
   return (
     <Link to="/express" className="sob-wrap tap-ripple block h-full active:scale-[0.98] transition-transform">
