@@ -216,14 +216,21 @@ function FlashDeals({ products }) {
 // Plays an animation from a vertical strip of frames using a CSS steps() animation.
 // Unlike animated GIF/WebP files, this keeps moving even when the phone has "Auto-Play Animated
 // Images" off (iOS) or Low Power Mode on, and it never decodes a heavy GIF at runtime.
-function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb' }) {
+function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb', cta }) {
   return (
     <div role="img" aria-label={alt} className="relative w-full overflow-hidden rounded-[22px]"
       style={{ aspectRatio: '1 / 1', boxShadow: shadow, background: bg }}>
-      <style>{`@keyframes fbPlay { to { transform: translateY(-100%); } }`}</style>
+      <style>{`
+        @keyframes fbPlay { to { transform: translateY(-100%); } }
+        @keyframes fbRing { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.75), 0 0 0 0 rgba(253,224,71,.6); transform: scale(1);} 70% { box-shadow: 0 0 0 11px rgba(255,255,255,0), 0 0 0 20px rgba(253,224,71,0); transform: scale(1.035);} 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0), 0 0 0 0 rgba(253,224,71,0); transform: scale(1);} }
+        @keyframes fbSweep { 0% { transform: translateX(-130%) skewX(-22deg);} 60%,100% { transform: translateX(330%) skewX(-22deg);} }
+        .fb-cta { position:absolute; border-radius:999px; overflow:hidden; pointer-events:none; animation: fbRing 1.5s ease-out infinite; }
+        .fb-cta::after { content:''; position:absolute; top:0; bottom:0; width:28%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: fbSweep 2.2s ease-in-out infinite; }
+      `}</style>
       <img src={strip} alt="" draggable={false}
         className="absolute left-0 top-0 w-full h-auto block select-none pointer-events-none"
         style={{ willChange: 'transform', animation: `fbPlay ${frames * frameMs}ms steps(${frames}) infinite` }} />
+      {cta && <span className="fb-cta" style={cta} />}
     </div>
   );
 }
@@ -251,7 +258,7 @@ function WholesaleExpressTiles() {
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
         className="block active:scale-[0.97] transition-transform">
-        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp" frames={24} frameMs={70} bg="#14532d"
+        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp" frames={24} frameMs={70} bg="#14532d" cta={{ left: '19.5%', top: '81%', width: '60.5%', height: '12.5%' }}
           alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now" shadow="0 8px 22px rgba(6,95,70,0.35)" />
       </Link>
 
