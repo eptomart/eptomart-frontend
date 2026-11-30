@@ -365,40 +365,45 @@ export default function ExpressShop() {
         const openOthers = allStores.filter(st => !st.isPaused && String(st._id) !== String(selectedStore?._id));
         const closedOthers = allStores.filter(st => st.isPaused && String(st._id) !== String(selectedStore?._id));
         const pick = (st) => { setSelectedStore(st); toast.success(`Now shopping from ${st.name}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        // ONE compact notice (was two big stacked cards): a single status line + two small actions,
+        // everything else tucked behind "Details".
         return (
-          <div className="-mt-2 mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
-            {showReason && (
-              <p className="text-[11px] text-amber-800 mb-2"><b>Why closed:</b> {storeStatus.pauseMessage || 'Not taking orders right now — you can still browse and add to cart.'}</p>
-            )}
-            <button onClick={() => navigate('/koyambedu')}
-              className="mb-2 text-[11px] font-black px-3 py-1.5 rounded-lg bg-green-600 text-white active:scale-95 transition">
-              🛒 Order in bulk — Koyambedu Daily Wholesale
+          <div className="-mt-2 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
+            <button type="button" onClick={() => setShowReason(r => !r)} className="w-full flex items-center gap-2 text-left">
+              <FiPauseCircle className="text-amber-600 shrink-0" size={15} />
+              <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-amber-900">
+                {selectedStore?.name} is closed · {storeStatus.pauseMessage || 'orders on hold right now'}
+              </span>
+              <span className="shrink-0 text-[11px] font-black text-amber-700">{showReason ? 'Less ▲' : 'Details ▼'}</span>
             </button>
-            <p className="text-[12px] font-bold text-amber-900">
-              {selectedStore?.name} is closed right now.{' '}
-              {openOthers.length > 0 ? 'These stores are open — tap one to shop from it:' : 'No other store is open at the moment — you can still browse and add to cart.'}
-            </p>
+            <div className="flex gap-2 mt-2">
+              <button onClick={() => navigate('/koyambedu')}
+                className="flex-1 text-[11px] font-black py-1.5 rounded-lg bg-green-600 text-white active:scale-95 transition">
+                🛒 Order wholesale · next-day
+              </button>
+              <button onClick={() => navigate('/express/location?mode=stores')}
+                className="flex-1 text-[11px] font-black py-1.5 rounded-lg bg-amber-500 text-white active:scale-95 transition">
+                {openOthers.length > 0 ? `${openOthers.length} store${openOthers.length > 1 ? 's' : ''} open — change` : 'Change store'}
+              </button>
+            </div>
             {openOthers.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto mt-2 -mx-1 px-1 pb-1 scrollbar-hide">
+              <div className="flex gap-2 overflow-x-auto mt-2 -mx-1 px-1 pb-0.5 scrollbar-hide">
                 {openOthers.map(st => (
                   <button key={st._id} onClick={() => pick(st)} title={`${st.name} is open`}
-                    className="shrink-0 flex flex-col items-start rounded-lg bg-white border border-emerald-200 px-2.5 py-1.5 active:scale-95 transition">
+                    className="shrink-0 flex flex-col items-start rounded-lg bg-white border border-emerald-200 px-2.5 py-1 active:scale-95 transition">
                     <span className="text-[12px] font-black text-gray-900 whitespace-nowrap">{st.name}</span>
                     <span className="text-[10px] font-bold text-emerald-600">Open now{st.estimatedDeliveryMinutes != null ? ` · ~${st.estimatedDeliveryMinutes} min` : ''}</span>
                   </button>
                 ))}
               </div>
             )}
-            {closedOthers.length > 0 && (
-              <p className="text-[10px] text-amber-700 mt-1.5">
-                Also closed:{' '}
-                {closedOthers.map((st, k) => (
-                  <span key={st._id} title={`Closed: ${st.pauseMessage || 'Not taking orders right now'}`} className="underline decoration-dotted cursor-help">{st.name}{k < closedOthers.length - 1 ? ', ' : ''}</span>
-                ))}
-                {' '}(hover or long-press for the reason)
-              </p>
+            {showReason && (
+              <div className="mt-2 text-[11px] text-amber-800 space-y-1">
+                <p>{storeStatus.pauseMessage || 'Not taking orders right now.'} You can keep browsing and add to your cart — check out the moment we're back.</p>
+                {closedOthers.length > 0 && <p className="text-amber-700">Also closed: {closedOthers.map(st => st.name).join(', ')}</p>}
+                <button onClick={() => navigate('/express/location?mode=stores')} className="font-black text-indigo-700 underline">View all stores</button>
+              </div>
             )}
-            <button onClick={() => navigate('/express/location?mode=stores')} className="mt-2 text-[12px] font-black text-indigo-700 underline">View all stores</button>
           </div>
         );
       })()}
@@ -461,28 +466,6 @@ export default function ExpressShop() {
               {cat}
             </button>
           ))}
-        </div>
-      )}
-
-      {storeStatus.isPaused && (
-        <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2">
-          <FiPauseCircle className="text-amber-600 shrink-0 mt-0.5" size={16} />
-          <div>
-            <p className="text-sm font-bold text-amber-800">Orders are on hold for now</p>
-            <p className="text-xs text-amber-700 mt-0.5">
-              {storeStatus.pauseMessage || "We're experiencing high demand right now."} Feel free to keep browsing and add items to your cart — you can check out the moment we're back.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button onClick={() => navigate('/koyambedu')}
-                className="text-xs font-black px-3 py-1.5 rounded-lg bg-green-600 text-white active:scale-95 transition">
-                🛒 Order in bulk — Koyambedu Daily Wholesale
-              </button>
-              <button onClick={() => navigate('/express/location?mode=stores')}
-                className="text-xs font-black px-3 py-1.5 rounded-lg bg-amber-500 text-white active:scale-95 transition">
-                Change store
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
