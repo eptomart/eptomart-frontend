@@ -213,6 +213,57 @@ function FlashDeals({ products }) {
 }
 
 // ══════════════════════════════════════════════════════════════
+// KOYAMBEDU WHOLESALE (next-day)  +  EPTOMART EXPRESS (same-day)
+// Two wide banners of identical size and style, so the customer picks the
+// delivery speed they want right from the home page. Express hides itself
+// (and Wholesale stays on its own) when Super Admin switches Express off.
+// Mobile: stacked full-width. Desktop: side by side.
+// ══════════════════════════════════════════════════════════════
+function WholesaleExpressTiles() {
+  const [expressOn, setExpressOn] = useState(false);
+  const H = 150;
+  return (
+    <div className="flex flex-col md:flex-row gap-2.5">
+      {/* Wholesale · next-day */}
+      <Link to="/koyambedu"
+        onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
+        className="sob-wrap tap-ripple block w-full md:flex-1 min-w-0 active:scale-[0.98] transition-transform"
+        style={{ height: H }}>
+        <div className="sob-border h-full">
+          <div className="sob-inner promo-card relative overflow-hidden rounded-[13px] h-full">
+            <img src="/images/koyambedu-wholesale-truck.jpg" alt="Koyambedu Wholesale — Eptomart delivery truck"
+              className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center 55%' }} />
+            <div className="absolute inset-x-0 bottom-0 h-16" style={{ background: 'linear-gradient(180deg, transparent 0%, rgba(6,40,28,0.55) 100%)' }} />
+            <div className="promo-shine" />
+            <div className="relative z-10 flex flex-col h-full p-2.5 md:p-3">
+              <span className="self-start bg-amber-400 text-amber-950 text-[10px] font-black tracking-wide uppercase px-2.5 py-1 rounded-full shadow">
+                🌙 Next-day delivery
+              </span>
+              <div className="flex-1" />
+              <div className="flex justify-center">
+                <div className="flex items-center gap-1.5 bg-black/45 backdrop-blur-sm rounded-full pl-2.5 pr-3 py-1">
+                  <span className="text-[13px]">🥬</span>
+                  <span className="text-white font-black text-[12px] md:text-sm leading-none whitespace-nowrap" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>
+                    Koyambedu Wholesale
+                  </span>
+                  <FiArrowRight size={12} className="text-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Link>
+
+      {/* Express · same-day — fetches its own on/off status; renders nothing when off */}
+      <div className={expressOn ? 'block w-full md:flex-1 min-w-0' : 'hidden'} style={{ height: H }}
+        onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
+        <ExpressBanner onReady={setExpressOn} />
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════
 // SHOP BY SOURCE — Koyambedu · Farmer Fresh · Proteins
 // Full-width premium image cards with gradient overlay
 // ══════════════════════════════════════════════════════════════
@@ -278,7 +329,6 @@ function ShopBySource() {
   // Admin-configurable market video — plays as the live background of
   // the Koyambedu hero tile (falls back to the photo when not set)
   const [heroVideo, setHeroVideo] = useState(null);
-  const [expressOn, setExpressOn] = useState(false); // true once Express reports it is enabled
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -307,68 +357,7 @@ function ShopBySource() {
 
   return (
     <div className="px-4 space-y-2">
-      {/* Koyambedu Wholesale  +  Eptomart Express — the old single Koyambedu Daily
-          hero is split into two side-by-side tiles. Express is hidden (and Wholesale
-          goes full width, as before) when Super Admin has Express switched off. */}
-      <div className="flex items-stretch gap-2" style={{ minHeight: 158 }}>
-        <Link to="/koyambedu"
-          onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
-          className={`tap-ripple relative overflow-hidden rounded-2xl active:scale-[0.98] transition-transform block ${expressOn ? 'flex-1 min-w-0' : 'w-full'}`}
-          style={{ minHeight: 158, boxShadow: '0 8px 28px rgba(6,78,59,0.50)' }}>
-          {heroVideo ? (
-            <video
-              ref={videoRef}
-              src={heroVideo.url}
-              poster={heroVideo.poster || '/categories/koyambedu.jpg'}
-              autoPlay muted loop playsInline preload="auto"
-              className="absolute inset-0 w-full h-full object-cover"
-              onError={() => setHeroVideo(null)}
-              onCanPlay={() => videoRef.current?.play().catch(() => {})}
-            />
-          ) : (
-            <img src="/categories/koyambedu.jpg" alt="Koyambedu Wholesale Market"
-              className="absolute inset-0 w-full h-full object-cover" />
-          )}
-          <div className="absolute inset-0"
-            style={{ background: 'linear-gradient(100deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.2) 100%)' }} />
-          <div className="absolute inset-0 flex flex-col justify-between p-2.5">
-            <div className="flex items-start gap-1 flex-wrap">
-              <span className="bg-amber-400 text-amber-950 text-[9px] font-black tracking-wide uppercase px-2 py-0.5 rounded-full shadow">
-                🌙 Next-day delivery
-              </span>
-            </div>
-            <div>
-              <p className="text-white font-black leading-tight tracking-tight"
-                style={{ fontSize: expressOn ? 18 : 22, textShadow: '0 2px 8px rgba(0,0,0,0.6)' }}>
-                Koyambedu<br />Wholesale
-              </p>
-              <p className="text-emerald-200 text-[10px] font-semibold mt-0.5 leading-snug"
-                style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
-                Wholesale rates · Order today, get it tomorrow
-              </p>
-              {!expressOn && (
-                <div className="flex gap-1.5 mt-2">
-                  {[['🏪','Direct Suppliers'],['🚫','Zero Stock'],['🌿','Always Fresh']].map(([icon, label]) => (
-                    <div key={label} className="bg-white/20 rounded-lg px-2 py-1 border border-white/30">
-                      <p className="text-white font-black text-[11px] leading-tight">{icon}</p>
-                      <p className="text-white text-[8px] opacity-90 font-bold">{label}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="flex justify-start">
-              <span className="bg-emerald-500 text-white font-black text-[11px] px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-lg">
-                Shop Now <FiArrowRight size={11} />
-              </span>
-            </div>
-          </div>
-        </Link>
-        {/* Express — fetches its own on/off status; renders nothing when off */}
-        <div className={expressOn ? 'flex-1 min-w-0' : 'hidden'} style={{ minHeight: 158 }} onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
-          <ExpressBanner onReady={setExpressOn} />
-        </div>
-      </div>
+      <WholesaleExpressTiles />
 
       {/* Farmer Fresh + Proteins — HIDDEN FOR NOW per request. Left the
           original "Coming Soon" tiles here, commented out, so they can be
@@ -413,7 +402,6 @@ function ShopBySource() {
       </div>
       */}
 
-      <SmallOrderBanner />
       <PromoBannersRow />
     </div>
   );
@@ -677,7 +665,7 @@ function ExpressBanner({ onReady }) {
           <div className="promo-shine" />
 
           <div className="relative z-10 flex flex-col h-full p-2.5 md:p-3">
-            <span className="self-start bg-amber-400 text-amber-950 text-[9px] font-black tracking-wide uppercase px-2 py-0.5 rounded-full shadow mb-1">
+            <span className="self-start bg-amber-400 text-amber-950 text-[10px] font-black tracking-wide uppercase px-2.5 py-1 rounded-full shadow mb-1">
               ⚡ Same-day delivery
             </span>
             {holdNotice && (
@@ -2020,7 +2008,7 @@ export default function Home() {
         ══════════════════════════════════════════ */}
         <div className="hidden md:block max-w-7xl mx-auto px-4 pt-4">
           <DesktopHero />
-          <div className="mb-4"><SmallOrderBanner /></div>
+          <div className="mb-4"><WholesaleExpressTiles /></div>
           <div className="mb-4"><PromoBannersRow /></div>
           <DesktopPromoGrid onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })} />
           {/* Desktop trust strip */}
