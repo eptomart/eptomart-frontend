@@ -620,12 +620,6 @@ function ExpressBanner({ onReady, variant }) {
           <img src="/images/express-banner.png" alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"
             className="w-full h-auto block rounded-[22px]" style={{ boxShadow: '0 8px 22px rgba(37,99,235,0.30)' }} />
         </picture>
-        {holdNotice && (
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center gap-1 bg-amber-500/95 rounded-full px-2 py-1">
-            <FiPauseCircle className="text-white shrink-0" size={11} />
-            <span className="text-white font-bold text-[10px] leading-tight truncate">{holdNotice}</span>
-          </div>
-        )}
       </Link>
     );
   }
