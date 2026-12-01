@@ -58,8 +58,8 @@ Crawl-delay: 1
 # All sub-app sitemaps
 Sitemap: https://www.eptomart.com/sitemap.xml
 Sitemap: https://www.eptomart.com/sitemap-landing.xml
-Sitemap: https://www.eptomart.com/sitemap/main.xml
-Sitemap: https://www.eptomart.com/sitemap/koyambedu.xml
-Sitemap: https://www.eptomart.com/sitemap/eptofresh.xml
-Sitemap: https://www.eptomart.com/sitemap/uzhavar.xml
-Sitemap: https://www.eptomart.com/sitemap/fruitbaskets.xml
+Sitemap: https://api.eptomart.com/sitemap/main.xml
+Sitemap: https://api.eptomart.com/sitemap/koyambedu.xml
+Sitemap: https://api.eptomart.com/sitemap/eptofresh.xml
+Sitemap: https://api.eptomart.com/sitemap/uzhavar.xml
+Sitemap: https://api.eptomart.com/sitemap/fruitbaskets.xml
