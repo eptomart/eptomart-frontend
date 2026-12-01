@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiPlus, FiSearch, FiToggleLeft, FiToggleRight, FiTrash2 } from 'react-icons/fi';
 import expressManagerApi from '../../../utils/expressManagerApi';
+import OwnerProductCard from '../../../components/express/OwnerProductCard';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/express/StoreDeliveryPanels';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -46,109 +47,6 @@ export function OwnerOverview() {
 }
 
 // ── Catalogue ────────────────────────────────────────────────────────────
-function ItemRow({ it, onSaved }) {
-  const suggested = it.wholesalePrice ? Math.round(it.wholesalePrice * 1.15) : '';
-  const [price, setPrice] = useState(it.sellingPrice ?? it.price ?? '');
-  const [stock, setStock] = useState('');
-  const [online, setOnline] = useState(!!it.isEnabled);
-  const [busy, setBusy] = useState(false);
-  const [plu, setPlu] = useState(it.plu ?? '');
-  useEffect(() => { setPlu(it.plu ?? ''); }, [it.plu]);
-  useEffect(() => { setOnline(!!it.isEnabled); setPrice(it.sellingPrice ?? it.price ?? ''); }, [it.isEnabled, it.sellingPrice, it.price]);
-
-  const removeFromStore = async () => {
-    if (!window.confirm(`Remove "${it.name}" from your store? It will disappear from your shop (online and counter). Other stores are not affected.`)) return;
-    setBusy(true);
-    try { await expressManagerApi.delete(`/owner/items/${it.productId}`); toast.success('Removed from your store'); onSaved(); }
-    catch (e) { toast.error(errMsg(e, 'Failed to remove')); } finally { setBusy(false); }
-  };
-  const savePlu = async (value) => {
-    setBusy(true);
-    try {
-      const r = await expressManagerApi.patch(`/owner/items/${it.productId}/plu`, { plu: value });
-      toast.success(value === null ? 'Back to system code' : 'Code saved'); setPlu(r.data?.plu ?? ''); onSaved();
-    } catch (e) { toast.error(errMsg(e, 'Failed to save code')); } finally { setBusy(false); }
-  };
-  const changePhoto = async (file) => {
-    if (!file) return;
-    setBusy(true);
-    try { const url = await uploadPhoto(file); await expressManagerApi.patch(`/owner/products/${it.productId}`, { image: url }); toast.success('Photo updated'); onSaved(); }
-    catch (e) { toast.error(errMsg(e, 'Photo upload failed')); } finally { setBusy(false); }
-  };
-
-  const ref = it.source === 'koyambedu' ? { koyambeduProductId: it.koyambeduProductId } : { expressProductId: it.expressProductId };
-  const post = async (payload, okMsg) => {
-    setBusy(true);
-    try {
-      await expressManagerApi.post('/owner/items', { ...ref, ...payload });
-      toast.success(okMsg);
-      setStock('');
-      onSaved();
-    } catch (e) { toast.error(errMsg(e, 'Failed to save')); } finally { setBusy(false); }
-  };
-
-  return (
-    <div className="bg-white border rounded-xl p-3">
-      <div className="flex items-start gap-3">
-        {it.image ? <img src={it.image} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" /> : <div className="w-12 h-12 rounded-lg bg-indigo-50 shrink-0" />}
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-sm text-gray-800 truncate">{it.name}</p>
-          <p className="text-[11px] text-gray-400">
-            per {it.unit}{it.category ? ` · ${it.category}` : ''}
-            {it.source === 'koyambedu' && it.wholesalePrice ? ` · Koyambedu ${inr(it.wholesalePrice)}` : ''}
-            {it.isOwn && <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">My product</span>}
-            {it.approvalStatus === 'pending' && <span className="ml-1 px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800 font-bold">Awaiting approval</span>}
-            {it.approvalStatus === 'rejected' && <span className="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold" title={it.approvalNote || ''}>Rejected{it.approvalNote ? `: ${it.approvalNote}` : ''}</span>}
-          </p>
-        </div>
-        {it.inStore && (
-          <button disabled={busy} onClick={() => post({ isOnline: !online }, online ? 'Hidden from online shop' : 'Now visible online')}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${online ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-            {online ? <FiToggleRight size={14} /> : <FiToggleLeft size={14} />} {online ? (it.approvalStatus === 'approved' ? 'Online' : 'Online (not live yet)') : 'Offline only'}
-          </button>
-        )}
-      </div>
-
-      {!it.inStore ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <input type="number" min="0" placeholder={suggested ? `Price (e.g. ${suggested})` : 'Selling price'} value={price}
-            onChange={e => setPrice(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs w-32" />
-          <input type="number" min="0" step="any" placeholder="Opening stock" value={stock}
-            onChange={e => setStock(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs w-28" />
-          <label className="flex items-center gap-1 text-[11px] text-gray-600">
-            <input type="checkbox" checked={online} onChange={e => setOnline(e.target.checked)} /> Show online
-          </label>
-          <button disabled={busy} onClick={() => post({ price: price === '' ? suggested : price, addStock: stock, isOnline: online }, 'Added to your store')}
-            className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-50">Add to my store</button>
-        </div>
-      ) : (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className={`text-[11px] font-bold px-2 py-1 rounded-lg ${it.stockQty > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-red-50 text-red-600'}`}>Stock {it.stockQty}</span>
-          <input type="number" min="0" value={price} onChange={e => setPrice(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs w-24" />
-          <button disabled={busy || price === ''} onClick={() => post({ price }, 'Price updated')} className="px-2.5 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Save price</button>
-          <input type="number" min="0" step="any" placeholder="+ stock" value={stock} onChange={e => setStock(e.target.value)} className="border rounded-lg px-2.5 py-1.5 text-xs w-20" />
-          <button disabled={busy || !stock} onClick={() => post({ addStock: stock }, 'Stock added')} className="px-2.5 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Add stock</button>
-          <span className="flex items-center gap-1" title={it.systemPlu ? `System code: ${it.systemPlu}` : 'No system code'}>
-            <span className="text-[11px] text-gray-500">Code</span>
-            <input type="number" min="1" max="9999" value={plu} onChange={e => setPlu(e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs w-16" />
-            <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-2 py-1.5 rounded-lg border text-xs font-bold disabled:opacity-50">Save code</button>
-            {it.pluIsCustom && (
-              <button disabled={busy} onClick={() => savePlu(null)} className="px-2 py-1.5 rounded-lg border text-[11px] text-gray-600 disabled:opacity-50">Reset ({it.systemPlu ?? '—'})</button>
-            )}
-          </span>
-          {it.isOwn && (
-            <label className="px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer text-indigo-600">
-              {it.image ? 'Change photo' : 'Add photo'}
-              <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={e => changePhoto(e.target.files?.[0])} />
-            </label>
-          )}
-          <button disabled={busy} onClick={removeFromStore} className="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-bold disabled:opacity-50 ml-auto">Remove</button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function OwnerCatalogTab() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -291,7 +189,7 @@ export function OwnerCatalogTab() {
 
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
-          {shown.slice(0, limit).map(it => <ItemRow key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} it={it} onSaved={load} />)}
+          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} it={it} onSaved={load} uploadPhoto={uploadPhoto} />)}
           {shown.length === 0 && (
             <p className="text-sm text-gray-400">
               {filter === 'mine' ? 'Nothing in your store yet — open "Add from Koyambedu" to inherit products, or create your own.' : 'No products match.'}
