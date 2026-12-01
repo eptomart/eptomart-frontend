@@ -22,7 +22,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta name="theme-color" content="#0B1729" />
     <meta name="description" content="Buy fruits and vegetables online — retail and wholesale — at Koyambedu Market rates, plus fresh fruit baskets & gift hampers, groceries, electronics and fashion. Eptomart delivers with same-day delivery across Chennai, Tamil Nadu and India — GST invoices, verified sellers." />
-    <meta name="keywords" content="fruits and vegetables online, buy vegetables online Chennai, wholesale fruits and vegetables, retail fruits and vegetables India, fruit basket Chennai, fruit basket India, gift hamper Chennai, same day delivery Chennai, wholesale vegetables online chennai, koyambedu market online, bulk vegetables delivery, eptomart, online shopping india, fresh groceries online, farmer fresh, indian online store" />
+    <meta name="keywords" content="fruits and vegetables online, buy vegetables online Chennai, wholesale fruits and vegetables, retail fruits and vegetables India, fruit basket Chennai, fruit basket India, gift hamper Chennai, same day delivery Chennai, wholesale vegetables online chennai, koyambedu market online, bulk vegetables delivery, eptomart, online shopping india, fresh groceries online, farmer fresh, indian online store, wholesale vegetables chennai, vegetables tamil nadu, same day vegetable delivery chennai, காய்கறிகள் ஆன்லைன், கோயம்பேடு காய்கறி, சென்னை காய்கறி டெலிவரி, மொத்த காய்கறி" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://www.eptomart.com/" />
     <!-- Geo targeting — India -->
@@ -127,6 +127,31 @@
     }
     </script>
 
+
+    <!-- Local-business schema: tells Google exactly what we sell and where -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "OnlineStore",
+      "@id": "https://www.eptomart.com/#store",
+      "name": "Eptomart",
+      "alternateName": ["Eptomart Koyambedu Daily", "Eptomart Express", "எப்டோமார்ட்"],
+      "url": "https://www.eptomart.com/",
+      "telephone": "+919514519518",
+      "email": "support@eptomart.com",
+      "image": "https://www.eptomart.com/og-image.png",
+      "priceRange": "₹",
+      "address": { "@type": "PostalAddress", "streetAddress": "22, Murali Krishna Nagar 1st Main Rd, Valasaravakkam", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "postalCode": "600087", "addressCountry": "IN" },
+      "areaServed": [{ "@type": "City", "name": "Chennai" }, { "@type": "State", "name": "Tamil Nadu" }],
+      "knowsAbout": ["wholesale vegetables", "fresh fruits", "Koyambedu Market", "fruit baskets", "same day grocery delivery", "காய்கறி மொத்த விற்பனை"],
+      "hasOfferCatalog": { "@type": "OfferCatalog", "name": "Eptomart", "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Koyambedu Daily wholesale vegetables & fruits (next-day delivery)" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Eptomart Express same-day vegetables & groceries" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Product", "name": "Fruit baskets & gift hampers" } }
+      ] }
+    }
+    </script>
+
     <!-- ═══════════════════════════════════════════════════
          GA4 — Google Analytics 4
          To enable: replace G-XXXXXXXXXX with your real Measurement ID
@@ -163,6 +188,21 @@
     <link rel="preload" as="image" href="/images/express-strip.webp?v=2" type="image/webp" fetchpriority="high" />
   </head>
   <body>
+    <noscript>
+      <div style="max-width:760px;margin:24px auto;padding:16px;font-family:sans-serif">
+        <h1>Eptomart — Fresh Vegetables &amp; Fruits Online in Chennai &amp; Tamil Nadu</h1>
+        <p>Retail and wholesale fruits and vegetables at Koyambedu Market rates, same-day Express delivery and next-day wholesale delivery, fruit baskets and gift hampers. சென்னை மற்றும் தமிழ்நாடு முழுவதும் புதிய காய்கறிகள் &amp; பழங்கள்.</p>
+        <ul>
+          <li><a href="/koyambedu">Koyambedu Daily — wholesale vegetables &amp; fruits</a></li>
+          <li><a href="/express">Eptomart Express — same-day delivery</a></li>
+          <li><a href="/fruitbaskets">Fruit baskets &amp; gift hampers</a></li>
+          <li><a href="/vegetables-online-chennai">Vegetables online Chennai</a></li>
+          <li><a href="/wholesale-vegetables-chennai">Wholesale vegetables Chennai</a></li>
+          <li><a href="/tamil-nadu-vegetables-fruits-online">Vegetables &amp; fruits across Tamil Nadu</a></li>
+        </ul>
+      </div>
+    </noscript>
+    
     <!-- Splash outside #root so React never destroys it -->
     <div id="app-splash">
       <style>

@@ -12,6 +12,15 @@ Allow: /return-policy
 Allow: /privacy-policy
 Allow: /terms-of-service
 Allow: /koyambedu
+Allow: /express
+Allow: /areas/
+Allow: /cities/
+Allow: /vegetables-online-chennai
+Allow: /wholesale-vegetables-chennai
+Allow: /same-day-delivery-chennai
+Allow: /fruit-basket-chennai
+Allow: /koyambedu-market-online
+Allow: /tamil-nadu-vegetables-fruits-online
 Allow: /koyambedu/shop
 Allow: /koyambedu/product/
 Allow: /eptofresh
@@ -38,12 +47,17 @@ Disallow: /fruitbaskets/checkout
 Disallow: /fruitbaskets/my-orders
 Disallow: /api/
 Disallow: /login
+Disallow: /express/checkout
+Disallow: /express/my-orders
+Disallow: /express/manager
+Disallow: /express/pos
 Disallow: /delete-account
 
 Crawl-delay: 1
 
 # All sub-app sitemaps
 Sitemap: https://www.eptomart.com/sitemap.xml
+Sitemap: https://www.eptomart.com/sitemap-landing.xml
 Sitemap: https://www.eptomart.com/sitemap/main.xml
 Sitemap: https://www.eptomart.com/sitemap/koyambedu.xml
 Sitemap: https://www.eptomart.com/sitemap/eptofresh.xml

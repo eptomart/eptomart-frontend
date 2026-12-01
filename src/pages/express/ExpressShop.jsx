@@ -7,6 +7,7 @@
 // cart summary (spec section 10). No checkout yet — Phase 3.
 // ============================================
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate, Link } from 'react-router-dom';
 import { FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -329,6 +330,11 @@ export default function ExpressShop() {
 
   return (
     <div className="max-w-4xl mx-auto p-4 pb-28">
+      <Helmet>
+        <title>Eptomart Express — Same-Day Vegetables, Fruits & Grocery Delivery in Chennai</title>
+        <meta name="description" content="Order fresh vegetables, fruits and groceries from a store near you in Chennai and get them delivered the same day. Eptomart Express." />
+        <link rel="canonical" href="https://www.eptomart.com/express" />
+      </Helmet>
       <div className="flex items-center gap-2 mb-1">
         <img src="/images/express-logo.png" alt="Eptomart Express" className="w-7 h-7 rounded-full object-cover shrink-0" />
         <h1 className="text-xl font-black text-indigo-900">Eptomart Express</h1>

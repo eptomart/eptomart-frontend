@@ -93,6 +93,23 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* SEO — crawlable internal links to the city / locality landing pages */}
+        <div className="border-t border-gray-800 pt-6 mb-2">
+          <h4 className="text-white font-semibold mb-3 text-sm">Fresh vegetables &amp; fruits — Chennai &amp; Tamil Nadu</h4>
+          <p className="text-xs leading-relaxed text-gray-500">
+            {[
+              ['Vegetables online Chennai', '/vegetables-online-chennai'], ['Wholesale vegetables Chennai', '/wholesale-vegetables-chennai'],
+              ['Same-day delivery Chennai', '/same-day-delivery-chennai'], ['Fruit baskets Chennai', '/fruit-basket-chennai'],
+              ['Koyambedu market online', '/koyambedu-market-online'], ['Tamil Nadu', '/tamil-nadu-vegetables-fruits-online'],
+              ['Anna Nagar', '/areas/anna-nagar'], ['T Nagar', '/areas/t-nagar'], ['Adyar', '/areas/adyar'], ['Velachery', '/areas/velachery'],
+              ['Tambaram', '/areas/tambaram'], ['Porur', '/areas/porur'], ['Valasaravakkam', '/areas/valasaravakkam'], ['Ambattur', '/areas/ambattur'],
+              ['Coimbatore', '/cities/coimbatore'], ['Madurai', '/cities/madurai'], ['Trichy', '/cities/tiruchirappalli'], ['Salem', '/cities/salem'],
+            ].map(([label, href], i) => (
+              <span key={href}>{i > 0 && ' · '}<a href={href} className="hover:text-orange-400">{label}</a></span>
+            ))}
+          </p>
+        </div>
+
         {/* SEO — visible, sitewide contextual copy for retail/wholesale
             fruits & vegetables, fruit baskets, and same-day delivery
             searches across Chennai, Tamil Nadu and India. */}
