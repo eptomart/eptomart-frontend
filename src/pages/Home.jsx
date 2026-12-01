@@ -258,7 +258,7 @@ function WholesaleExpressTiles() {
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
         className="block active:scale-[0.97] transition-transform">
-        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp" frames={24} frameMs={70} bg="#14532d" cta={{ left: '19.5%', top: '81%', width: '60.5%', height: '12.5%' }}
+        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp?v=2" frames={20} frameMs={90} bg="#14532d" cta={{ left: '20.3%', top: '79.8%', width: '58%', height: '14%' }}
           alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now" shadow="0 8px 22px rgba(6,95,70,0.35)" />
       </Link>
 
@@ -648,7 +648,7 @@ function ExpressBanner({ onReady, variant }) {
   if (variant === 'tile') {
     return (
       <Link to="/express" className="relative block active:scale-[0.97] transition-transform">
-        <FrameBanner strip="/images/express-strip.webp" frames={8} frameMs={160} bg="#1d4ed8"
+        <FrameBanner strip="/images/express-strip.webp?v=2" frames={20} frameMs={90} bg="#1d4ed8" cta={{ left: '19%', top: '80.5%', width: '62%', height: '14%' }}
           alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now" shadow="0 8px 22px rgba(37,99,235,0.30)" />
       </Link>
     );
