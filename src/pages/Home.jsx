@@ -227,7 +227,7 @@ function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb', cta 
         .fb-cta { position:absolute; border-radius:999px; overflow:hidden; pointer-events:none; animation: fbRing 1.5s ease-out infinite; }
         .fb-cta::after { content:''; position:absolute; top:0; bottom:0; width:28%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: fbSweep 2.2s ease-in-out infinite; }
       `}</style>
-      <img src={strip} alt="" draggable={false}
+      <img src={strip} alt="" draggable={false} decoding="async" fetchpriority="high" loading="eager"
         className="absolute left-0 top-0 w-full h-auto block select-none pointer-events-none"
         style={{ willChange: 'transform', animation: `fbPlay ${frames * frameMs}ms steps(${frames}) infinite` }} />
       {cta && <span className="fb-cta" style={cta} />}
