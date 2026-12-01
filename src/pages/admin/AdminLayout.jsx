@@ -69,6 +69,9 @@ const NAV_GROUPS = [
       // returns true for superAdmin regardless of the permission enum).
       { path: '/admin/fruitbaskets', label: 'Fruit Baskets & Hampers', icon: FiGift, permission: 'fruitbaskets' },
       { path: '/admin/express', label: 'Eptomart Express', icon: FiZap, permission: 'express' },
+      // A88 super store — central inventory behind Koyambedu Daily and Express (Super Admin only,
+      // like Fruit Baskets: 'a88' is not in the permissions enum).
+      { path: '/admin/a88', label: 'A88 Super Store', icon: FiPackage, permission: 'a88' },
       { path: '/admin/notifications',label: 'Notifications', icon: FiBell,      permission: null        },
       { path: '/admin/activity-log', label: 'Activity Log',  icon: FiActivity,  permission: null        },
       { path: '/admin/admins',       label: 'Admin Accounts',icon: FiShield,    permission: 'admins'    },
