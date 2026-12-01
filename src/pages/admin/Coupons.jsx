@@ -54,6 +54,7 @@ const emptyForm = {
   description: '', platformRestriction: 'all',
   assignedSellerName: '', assignedSellerId: '',
   allowMultipleUsePerBuyer: false,
+  isWelcomeOffer: false, firstOrderOnly: false,
 };
 
 export default function AdminCoupons() {
@@ -271,6 +272,19 @@ export default function AdminCoupons() {
                 value={form.maxUsage}
                 onChange={e => setForm(f => ({ ...f, maxUsage: e.target.value }))}
               />
+            </div>
+
+            <div className="flex flex-col justify-end gap-1">
+              <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" checked={!!form.firstOrderOnly}
+                  onChange={e => setForm(f => ({ ...f, firstOrderOnly: e.target.checked }))} />
+                First order only
+              </label>
+              <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+                <input type="checkbox" checked={!!form.isWelcomeOffer}
+                  onChange={e => setForm(f => ({ ...f, isWelcomeOffer: e.target.checked, firstOrderOnly: e.target.checked || f.firstOrderOnly }))} />
+                Show as Welcome offer banner on Home
+              </label>
             </div>
 
             <div>

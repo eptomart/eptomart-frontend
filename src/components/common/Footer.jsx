@@ -98,7 +98,7 @@ export default function Footer() {
           <h4 className="text-white font-semibold mb-3 text-sm">Fresh vegetables &amp; fruits — Chennai &amp; Tamil Nadu</h4>
           <p className="text-xs leading-relaxed text-gray-500">
             {[
-              ['Vegetables online Chennai', '/vegetables-online-chennai'], ['Wholesale vegetables Chennai', '/wholesale-vegetables-chennai'],
+              ["Today's Koyambedu rates", '/koyambedu-rates'], ['Vegetables online Chennai', '/vegetables-online-chennai'], ['Wholesale vegetables Chennai', '/wholesale-vegetables-chennai'],
               ['Same-day delivery Chennai', '/same-day-delivery-chennai'], ['Fruit baskets Chennai', '/fruit-basket-chennai'],
               ['Koyambedu market online', '/koyambedu-market-online'], ['Tamil Nadu', '/tamil-nadu-vegetables-fruits-online'],
               ['Anna Nagar', '/areas/anna-nagar'], ['T Nagar', '/areas/t-nagar'], ['Adyar', '/areas/adyar'], ['Velachery', '/areas/velachery'],

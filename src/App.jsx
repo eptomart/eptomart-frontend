@@ -78,6 +78,7 @@ const AdminUzhavar      = lazy(() => import('./pages/admin/UzhavarAdmin'));
 const AdminKoyambedu    = lazy(() => import('./pages/admin/KoyambeduAdmin'));
 const AdminKoyambeduInventory = lazy(() => import('./pages/admin/KoyambeduInventory'));
 const AdminFruitBaskets       = lazy(() => import('./pages/admin/FruitBasketAdmin'));
+const KoyambeduRates          = lazy(() => import('./pages/KoyambeduRates'));
 const AdminExpress            = lazy(() => import('./pages/admin/ExpressAdmin'));
 const AdminA88                = lazy(() => import('./pages/admin/A88Admin'));
 const ExpressLocationPicker   = lazy(() => import('./pages/express/ExpressLocationPicker'));
@@ -321,6 +322,7 @@ function AppRoutes() {
           </Route>
 
           {/* ── Koyambedu Daily ─────────────────── */}
+          <Route path="/koyambedu-rates"                     element={<KoyambeduRates />} />
           <Route path="/koyambedu"                           element={<KoyambeduHome />} />
           <Route path="/koyambedu/choose"                    element={<KoyambeduChoose />} />
           <Route path="/koyambedu/policy"                    element={<KoyambeduPolicy />} />

@@ -15,11 +15,10 @@
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-96x96.png" />
-    <!-- maximum-scale=1 + user-scalable=no prevents accidental pinch/double-tap zoom
-         leaving the app "blown up" on Android (system accessibility zoom still works) -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
+    <!-- Pinch-zoom is allowed (accessibility + Google mobile-friendliness). Accidental double-tap zoom is
+         prevented with `touch-action: manipulation` in the stylesheet below instead of blocking zoom. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <style>html,body,button,a,input,select,textarea{touch-action:manipulation}</style>
     <meta name="theme-color" content="#0B1729" />
     <meta name="description" content="Buy fruits and vegetables online — retail and wholesale — at Koyambedu Market rates, plus fresh fruit baskets & gift hampers, groceries, electronics and fashion. Eptomart delivers with same-day delivery across Chennai, Tamil Nadu and India — GST invoices, verified sellers." />
     <meta name="keywords" content="fruits and vegetables online, buy vegetables online Chennai, wholesale fruits and vegetables, retail fruits and vegetables India, fruit basket Chennai, fruit basket India, gift hamper Chennai, same day delivery Chennai, wholesale vegetables online chennai, koyambedu market online, bulk vegetables delivery, eptomart, online shopping india, fresh groceries online, farmer fresh, indian online store, wholesale vegetables chennai, vegetables tamil nadu, same day vegetable delivery chennai, காய்கறிகள் ஆன்லைன், கோயம்பேடு காய்கறி, சென்னை காய்கறி டெலிவரி, மொத்த காய்கறி" />
@@ -193,6 +192,7 @@
         <h1>Eptomart — Fresh Vegetables &amp; Fruits Online in Chennai &amp; Tamil Nadu</h1>
         <p>Retail and wholesale fruits and vegetables at Koyambedu Market rates, same-day Express delivery and next-day wholesale delivery, fruit baskets and gift hampers. சென்னை மற்றும் தமிழ்நாடு முழுவதும் புதிய காய்கறிகள் &amp; பழங்கள்.</p>
         <ul>
+          <li><a href="/koyambedu-rates">Today's vegetable price in Chennai — Koyambedu rate</a></li>
           <li><a href="/koyambedu">Koyambedu Daily — wholesale vegetables &amp; fruits</a></li>
           <li><a href="/express">Eptomart Express — same-day delivery</a></li>
           <li><a href="/fruitbaskets">Fruit baskets &amp; gift hampers</a></li>

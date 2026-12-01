@@ -24,6 +24,7 @@ import { extractBasePrice } from '../utils/gst';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 import { imgFull, imgThumb } from '../utils/cloudinary';
+import { shareOnWhatsApp } from '../utils/share';
 
 export default function ProductPage() {
   const { slug }  = useParams();
@@ -280,6 +281,7 @@ export default function ProductPage() {
           <div>
             <p className="text-sm text-primary-500 font-medium mb-1">{product.category?.name}</p>
             <h1 className="text-2xl font-bold text-gray-800 mb-2 leading-snug">{product.name}</h1>
+          <button type="button" onClick={() => shareOnWhatsApp(`${product.name} — Eptomart\n${window.location.href}`)} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold active:scale-95">Share on WhatsApp</button>
 
             {/* Ratings + insights */}
             <div className="flex items-center gap-3 mb-3 flex-wrap">

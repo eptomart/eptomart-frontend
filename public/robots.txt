@@ -13,6 +13,7 @@ Allow: /privacy-policy
 Allow: /terms-of-service
 Allow: /koyambedu
 Allow: /express
+Allow: /koyambedu-rates
 Allow: /areas/
 Allow: /cities/
 Allow: /vegetables-online-chennai

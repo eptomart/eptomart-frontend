@@ -19,6 +19,7 @@ import api from '../../utils/api';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import toast from 'react-hot-toast';
 import { imgHero, imgThumb } from '../../utils/cloudinary';
+import { shareOnWhatsApp } from '../../utils/share';
 
 const IMG_PLACEHOLDER = 'https://placehold.co/400x300/dcfce7/166534?text=Fresh';
 
@@ -341,6 +342,7 @@ export default function KoyambeduProductDetail() {
           )}
 
           <h1 className="font-extrabold text-gray-900 text-xl leading-tight">{product.name}</h1>
+          <button type="button" onClick={() => shareOnWhatsApp(`${product.name} — Eptomart\n${window.location.href}`)} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold active:scale-95">Share on WhatsApp</button>
           {product.nameTamil && (
             <p className="text-gray-400 text-xs mt-0.5 font-medium">{product.nameTamil}</p>
           )}

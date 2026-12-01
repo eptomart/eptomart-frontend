@@ -105,7 +105,7 @@ footer{background:#0B1729;color:#9ca3af;font-size:13px;padding:22px 0}footer a{c
 </style>
 </head>
 <body>
-<header><div class="w"><a href="/">EPTOMART</a><nav><a href="/koyambedu">Wholesale</a><a href="/express">Express</a><a href="/fruitbaskets">Fruit Baskets</a></nav></div></header>
+<header><div class="w"><a href="/">EPTOMART</a><nav><a href="/koyambedu-rates">Today&rsquo;s rates</a><a href="/koyambedu">Wholesale</a><a href="/express">Express</a><a href="/fruitbaskets">Fruit Baskets</a></nav></div></header>
 <section class="hero"><div class="w">
 <div class="crumbs">${crumbs.map(([n, p], i) => i < crumbs.length - 1 ? `<a href="${p}">${esc(n)}</a> &rsaquo; ` : esc(n)).join('')}</div>
 <h1>${esc(h1)}</h1><p class="ta">${esc(tamil)}</p><p>${lead}</p>
@@ -132,7 +132,8 @@ ${related?.length ? `<h2>More places &amp; guides</h2><div class="chips">${relat
 const write = (path, html) => { const f = join(ROOT, path, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
 
 // ── Generate ────────────────────────────────────────────────────────────────
-for (const d of OUT_DIRS) if (existsSync(join(ROOT, d))) rmSync(join(ROOT, d), { recursive: true, force: true });
+// Clear old generated pages (best effort — pages are overwritten below anyway)
+for (const d of OUT_DIRS) { try { if (existsSync(join(ROOT, d))) rmSync(join(ROOT, d), { recursive: true, force: true }); } catch { /* read-only folder: overwrite instead */ } }
 const urls = [];
 
 const baseFaq = [
@@ -182,7 +183,7 @@ const topics = [
     keywords: 'vegetables online tamil nadu, wholesale vegetables tamil nadu, fruits wholesale tamil nadu, bulk vegetables supplier tamil nadu, தமிழ்நாடு காய்கறி மொத்த விற்பனை',
     body: [`<h2>Where we deliver</h2><p><b>Chennai &amp; nearby:</b> Express same-day and Koyambedu Daily next-day, depending on your distance from our hubs and stores &mdash; see the list of localities below.</p><p><b>Other Tamil Nadu cities:</b> bulk and wholesale orders are arranged on request. Message us with your city, items and quantity and we will confirm delivery and price.</p>`] },
 ];
-const topicLinks = topics.map(t => [t.h1, `/${t.slug}`]);
+const topicLinks = [["Today's Koyambedu rates", '/koyambedu-rates'], ...topics.map(t => [t.h1, `/${t.slug}`])];
 const areaLinks = AREAS.map(a => [`Vegetables in ${a[1]}`, `/areas/${a[0]}`]);
 const cityLinks = CITIES.map(c => [`${c[1]} wholesale`, `/cities/${c[0]}`]);
 
@@ -235,8 +236,10 @@ for (const [slug, name] of CITIES) {
   urls.push([path, 0.6]);
 }
 
+urls.push(['/koyambedu-rates', 1.0]); // live React page, new content every day
+
 // Sitemap for the landing pages (also listed in robots.txt)
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  urls.map(([p, pr]) => `  <url><loc>${SITE}${p}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`).join('\n') + '\n</urlset>\n';
+  urls.map(([p, pr]) => `  <url><loc>${SITE}${p}</loc><lastmod>${TODAY}</lastmod><changefreq>${p === '/koyambedu-rates' ? 'daily' : 'weekly'}</changefreq><priority>${pr}</priority></url>`).join('\n') + '\n</urlset>\n';
 writeFileSync(join(ROOT, 'sitemap-landing.xml'), sm);
 console.log(`[seo] generated ${urls.length} landing pages + sitemap-landing.xml`);

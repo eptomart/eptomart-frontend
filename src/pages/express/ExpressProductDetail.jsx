@@ -14,6 +14,7 @@ import { FiArrowLeft, FiShoppingCart, FiMinus, FiPlus, FiZap, FiPackage, FiCheck
 import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { imgHero } from '../../utils/cloudinary';
+import { shareOnWhatsApp } from '../../utils/share';
 
 // Pack-size options are built per product from its admin-configured
 // minOrderQty (e.g. radish starts at 0.25 kg) rather than one fixed
@@ -158,6 +159,7 @@ export default function ExpressProductDetail() {
             </span>
           )}
           <h1 className="font-extrabold text-gray-900 text-xl leading-tight">{product.name}</h1>
+          <button type="button" onClick={() => shareOnWhatsApp(`${product.name} — Eptomart\n${window.location.href}`)} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold active:scale-95">Share on WhatsApp</button>
           <p className="font-black text-2xl text-indigo-700 mt-2 flex items-center gap-2 flex-wrap">
             <span>₹{pricePerUnit}<span className="text-sm font-semibold text-gray-400">/{product.unit}</span></span>
             {showDiscount && (
