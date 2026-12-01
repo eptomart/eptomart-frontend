@@ -59,7 +59,11 @@ export const openWhatsApp = (phone, message = '', { onSuccess, onError } = {}) =
 
   console.log('[WhatsApp] Opening →', { number, isMobile: isMobile(), webUrl });
 
-  if (isMobile()) {
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    // iPhone (Safari and the Eptomart app): the https wa.me link opens the WhatsApp
+    // app directly. whatsapp:// and window.open fallbacks are blocked inside the app.
+    window.location.href = webUrl;
+  } else if (isMobile()) {
     // Attempt to open the native app.
     // If WhatsApp is not installed the browser ignores the URI silently,
     // so we schedule a fallback to WhatsApp Web after 1.5 s.
