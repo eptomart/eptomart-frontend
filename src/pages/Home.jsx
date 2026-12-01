@@ -216,21 +216,23 @@ function FlashDeals({ products }) {
 // Plays an animation from a vertical strip of frames using a CSS steps() animation.
 // Unlike animated GIF/WebP files, this keeps moving even when the phone has "Auto-Play Animated
 // Images" off (iOS) or Low Power Mode on, and it never decodes a heavy GIF at runtime.
-function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb', cta }) {
+function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb' }) {
+  // Premium finish: soft layered shadow, hairline inner border and one slow sheen that
+  // glides across every few seconds. No pulsing rings or bouncing.
   return (
-    <div role="img" aria-label={alt} className="relative w-full overflow-hidden rounded-[22px]"
-      style={{ aspectRatio: '1 / 1', boxShadow: shadow, background: bg }}>
+    <div role="img" aria-label={alt} className="relative w-full overflow-hidden rounded-[18px]"
+      style={{ aspectRatio: '1 / 1', boxShadow: shadow || '0 1px 2px rgba(15,23,42,.08), 0 10px 24px -8px rgba(15,23,42,.28)', background: bg }}>
       <style>{`
         @keyframes fbPlay { to { transform: translateY(-100%); } }
-        @keyframes fbRing { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0);} 50% { box-shadow: 0 0 0 3px rgba(255,255,255,.55);} }
-        @keyframes fbSweep { 0% { transform: translateX(-130%) skewX(-22deg);} 60%,100% { transform: translateX(330%) skewX(-22deg);} }
-        .fb-cta { position:absolute; border-radius:999px; overflow:hidden; pointer-events:none; animation: fbRing 2s ease-in-out infinite; }
-        .fb-cta::after { content:''; position:absolute; top:0; bottom:0; width:28%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: fbSweep 2.2s ease-in-out infinite; }
+        @keyframes fbSheen { 0%,62% { transform: translateX(-140%) skewX(-20deg); opacity:0; } 68% { opacity:1; } 92%,100% { transform: translateX(360%) skewX(-20deg); opacity:0; } }
+        .fb-sheen { position:absolute; top:0; bottom:0; left:0; width:22%; pointer-events:none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); animation: fbSheen 7s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .fb-sheen { display:none; } }
       `}</style>
       <img src={strip} alt="" draggable={false} decoding="async" fetchpriority="high" loading="eager"
         className="absolute left-0 top-0 w-full h-auto block select-none pointer-events-none"
         style={{ willChange: 'transform', animation: `fbPlay ${frames * frameMs}ms steps(${frames}) infinite` }} />
-      {cta && <span className="fb-cta" style={cta} />}
+      <span className="fb-sheen" />
+      <span className="absolute inset-0 rounded-[18px] pointer-events-none" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)' }} />
     </div>
   );
 }
@@ -257,9 +259,9 @@ function WholesaleExpressTiles() {
       {/* Koyambedu Daily Wholesale · next-day delivery */}
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
-        className="block active:scale-[0.97] transition-transform">
-        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp?v=2" frames={20} frameMs={90} bg="#14532d" cta={{ left: '20.3%', top: '79.8%', width: '58%', height: '14%' }}
-          alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now" shadow="0 8px 22px rgba(6,95,70,0.35)" />
+        className="block active:opacity-90 transition-opacity">
+        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp?v=2" frames={20} frameMs={140} bg="#14532d"
+          alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"  />
       </Link>
 
       {/* Express · same-day — fetches its own on/off status; renders nothing when off */}
@@ -267,7 +269,7 @@ function WholesaleExpressTiles() {
         style={confirmed && expressOn ? undefined : { aspectRatio: '1 / 1' }}
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
         {!confirmed && expressOn !== false && (
-          <div className="absolute inset-0 rounded-[22px] animate-pulse" style={{ background: '#1d4ed8', opacity: 0.35 }} />
+          <div className="absolute inset-0 rounded-[18px] animate-pulse" style={{ background: '#1d4ed8', opacity: 0.35 }} />
         )}
         <ExpressBanner variant="tile" onReady={onReady} />
       </div>
@@ -647,9 +649,9 @@ function ExpressBanner({ onReady, variant }) {
   // Home-page tile: the supplied square banner artwork (carries its own "Same-Day Delivery / Shop Now")
   if (variant === 'tile') {
     return (
-      <Link to="/express" className="relative block active:scale-[0.97] transition-transform">
-        <FrameBanner strip="/images/express-strip.webp?v=2" frames={20} frameMs={90} bg="#1d4ed8" cta={{ left: '19%', top: '80.5%', width: '62%', height: '14%' }}
-          alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now" shadow="0 8px 22px rgba(37,99,235,0.30)" />
+      <Link to="/express" className="relative block active:opacity-90 transition-opacity">
+        <FrameBanner strip="/images/express-strip.webp?v=2" frames={20} frameMs={140} bg="#1d4ed8"
+          alt="Eptomart Express — Same-Day Delivery, for your quick need. Shop now"  />
       </Link>
     );
   }
