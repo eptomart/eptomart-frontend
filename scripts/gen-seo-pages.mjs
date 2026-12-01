@@ -236,7 +236,31 @@ for (const [slug, name] of CITIES) {
   urls.push([path, 0.6]);
 }
 
-urls.push(['/koyambedu-rates', 1.0]); // live React page, new content every day
+// Static shell (own title/canonical/H1 so Google can index it) + live prices filled in by script from the API
+write('koyambedu-rates', page({
+  path: '/koyambedu-rates',
+  title: "Today's Vegetable & Fruit Price in Chennai — Koyambedu Market Rates | Eptomart",
+  description: "Today's Koyambedu market vegetable and fruit rates in Chennai, updated daily. Order wholesale (next-day) or Express same-day delivery from Eptomart.",
+  h1: "Today's vegetable & fruit rates in Chennai — Koyambedu",
+  tamil: 'இன்றைய கோயம்பேடு காய்கறி & பழ விலை',
+  lead: 'Live selling rates from <b>Koyambedu Market</b>, updated every day. The price you pay is the one shown at checkout.',
+  keywords: 'today vegetable price chennai, koyambedu market rate today, vegetable price today chennai, இன்றைய காய்கறி விலை, கோயம்பேடு காய்கறி விலை',
+  sections: [`<h2>Rates</h2><div id="rates" class="card"><p>Loading today&rsquo;s rates&hellip;</p></div>
+<noscript><p>Please enable JavaScript to see live rates, or <a href="/koyambedu">open Koyambedu Daily</a>.</p></noscript>
+<script>
+(function(){var el=document.getElementById('rates');
+fetch('https://api.eptomart.com/api/koyambedu/public/rates').then(function(r){return r.json()}).then(function(d){
+var items=d.items||[];if(!items.length){el.innerHTML='<p>Rates are being updated. Please check back shortly.</p>';return}
+var g={};items.forEach(function(i){(g[i.category]=g[i.category]||[]).push(i)});
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var h='';Object.keys(g).sort().forEach(function(c){h+='<h3>'+e(c)+'</h3><ul class="l">'+g[c].map(function(i){return '<li><a href="/koyambedu/product/'+i.id+'">'+e(i.name)+(i.nameTamil?' ('+e(i.nameTamil)+')':'')+'</a> &mdash; from <b>&#8377;'+i.price+'</b>/'+e(i.unit)+'</li>'}).join('')+'</ul>'});
+el.innerHTML=h}).catch(function(){el.innerHTML='<p>Could not load rates. <a href="/koyambedu">Open Koyambedu Daily</a> to see prices.</p>'})})();
+</script>`],
+  faqs: [['How often are the rates updated?', 'Every day, based on that morning\'s Koyambedu Market buying rates.'], ['Can I order from this list?', 'Yes. Open any item to order wholesale (next-day delivery), or use Eptomart Express for same-day delivery in Chennai.']],
+  crumbs: [['Home', '/'], ["Today's Koyambedu rates", '/koyambedu-rates']],
+  related: topicLinks.filter(x => x[1] !== '/koyambedu-rates'), waText: "Hi Eptomart, I want today's Koyambedu rates / to place an order.",
+}));
+urls.push(['/koyambedu-rates', 1.0]); // static shell, prices load live every day
 
 // Sitemap for the landing pages (also listed in robots.txt)
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
