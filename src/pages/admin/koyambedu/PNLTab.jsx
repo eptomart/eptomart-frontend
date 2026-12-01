@@ -110,9 +110,8 @@ function DayPayments({ cycle, report, onChanged, names, setNames }) {
   // Entry lines: first line is Loadman by default; "+ Add line" adds more
   // (Miscellaneous by default, changeable). Save all posts every filled line.
   const blankLine = (kind = 'misc') => ({ kind, category: 'Stationery', amount: '', paidBy: '', paidTo: '', note: '' });
-  const hasLoadmanEntry = (report.expenseEntries || []).some(e => e.kind === 'loadman');
   // An old single-amount loadman charge becomes the pre-filled first line so it can be re-saved properly
-  const firstLine = () => ({ ...blankLine('loadman'), amount: !hasLoadmanEntry && report.loadmanCharge > 0 ? String(report.loadmanCharge) : '' });
+  const firstLine = () => blankLine('misc');
   const [lines, setLines] = useState(() => [firstLine()]);
   useEffect(() => { setLines([firstLine()]); /* eslint-disable-next-line */ }, [cycle]);
   const setLine = (i, patch) => setLines(ls => ls.map((l, k) => k === i ? { ...l, ...patch } : l));
@@ -131,7 +130,7 @@ function DayPayments({ cycle, report, onChanged, names, setNames }) {
       const newNames = filled.map(l => l.paidBy).filter(n => n && !names.includes(n));
       if (newNames.length) setNames(n => [...new Set([...n, ...newNames])].sort());
       toast.success(`${filled.length} expense${filled.length === 1 ? '' : 's'} saved`);
-      setLines([{ ...blankLine('loadman') }]);
+      setLines([blankLine('misc')]);
       onChanged();
     } catch (e) { toast.error(e.response?.data?.message || 'Failed to save expenses'); }
     finally { setSaving(false); }
@@ -154,8 +153,8 @@ function DayPayments({ cycle, report, onChanged, names, setNames }) {
     <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-bold text-gray-700 text-sm">🧾 Day Expenses — Loadman &amp; Miscellaneous</h3>
-          <p className="text-[11px] text-gray-400">Loadman and miscellaneous expenses with who paid. (Transport is entered per bill, below.) These are day-end overheads: they reduce the day's net profit once and are not spread over items or bills.</p>
+          <h3 className="font-bold text-gray-700 text-sm">🧾 Day Expenses — Miscellaneous</h3>
+          <p className="text-[11px] text-gray-400">Miscellaneous expenses with who paid. (Loadman, EB and rent are entered in A88 settlement and are already in the procurement cost; transport is entered per bill, below.) These are day-end overheads: they reduce the day's net profit once and are not spread over items or bills.</p>
         </div>
       </div>
 
@@ -165,7 +164,6 @@ function DayPayments({ cycle, report, onChanged, names, setNames }) {
             <div>
               {i === 0 && <label className="text-xs text-gray-500 font-medium block mb-1">Type</label>}
               <select value={l.kind} onChange={e => setLine(i, { kind: e.target.value })} className={`${inp} bg-white`}>
-                <option value="loadman">Loadman</option>
                 <option value="misc">Miscellaneous</option>
               </select>
             </div>
@@ -276,7 +274,7 @@ function DayPayments({ cycle, report, onChanged, names, setNames }) {
           </table>
           <p className="text-[11px] text-gray-500 mt-2">
             Day expenses total <b>{money(report.dayOverheads)}</b>
-            {' '}(loadman {money(report.loadmanCharge)} · transport {money(report.dayTransportCharge)} · misc {money(report.miscTotal)})
+            {' '}(transport {money(report.dayTransportCharge)} · misc {money(report.miscTotal)})
             {report.miscByCategory?.length > 0 && <> — {report.miscByCategory.map(c => `${c.category} ${money(c.amount)}`).join(', ')}</>}
           </p>
         </div>
@@ -522,7 +520,7 @@ export default function PNLTab() {
                   <p className="text-xl font-bold text-gray-700">{money(dayReport.grossProfit)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 font-medium mb-1">Day expenses (loadman, transport, misc)</p>
+                  <p className="text-xs text-gray-500 font-medium mb-1">Day expenses (transport, misc)</p>
                   <p className="text-xl font-bold text-gray-700">− {money(dayReport.dayOverheads)}</p>
                 </div>
                 <div className="ml-auto">
@@ -692,7 +690,6 @@ export default function PNLTab() {
                       <tr className="bg-gray-50 text-left text-xs text-gray-500 uppercase">
                         <th className="px-3 py-2">Paid by</th>
                         <th className="px-3 py-2 text-right">Purchases</th>
-                        <th className="px-3 py-2 text-right">Loadman</th>
                         <th className="px-3 py-2 text-right">Transport</th>
                         <th className="px-3 py-2 text-right">Misc</th>
                         <th className="px-3 py-2 text-right">Bill costs</th>
@@ -704,7 +701,6 @@ export default function PNLTab() {
                         <tr key={r.name} className="border-t border-gray-100">
                           <td className="px-3 py-2 font-bold text-gray-700">{r.name}</td>
                           <td className="px-3 py-2 text-right text-gray-600">{money(r.procurement)}</td>
-                          <td className="px-3 py-2 text-right text-gray-600">{money(r.loadman)}</td>
                           <td className="px-3 py-2 text-right text-gray-600">{money(r.transport)}</td>
                           <td className="px-3 py-2 text-right text-gray-600">{money(r.misc)}</td>
                           <td className="px-3 py-2 text-right text-gray-600">{money(r.billCosts)}</td>
