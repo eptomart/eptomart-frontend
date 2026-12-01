@@ -375,15 +375,20 @@ export default function PNLTab() {
   // admin touched it, otherwise whatever was already saved) in one request.
   const saveAllCosts = async () => {
     if (!dayReport) return;
-    const items = dayReport.itemRollup.map(row => ({
-      productKey: row.productKey, productName: row.productName,
-      gradeKey: row.gradeKey, gradeName: row.gradeName,
-      purchaseCostPerUnit: (() => {
-        const v = costDrafts[row.productKey] ?? row.purchaseCostPerUnit ?? '';
-        return v === '' ? null : Number(v);
-      })(),
-      purchasedByName: (procuredByDrafts[row.productKey] ?? row.procuredBy ?? '').trim(),
-    }));
+    const items = dayReport.itemRollup.map(row => {
+      const o = {
+        productKey: row.productKey, productName: row.productName,
+        gradeKey: row.gradeKey, gradeName: row.gradeName,
+        purchaseCostPerUnit: (() => {
+          const v = costDrafts[row.productKey] ?? row.purchaseCostPerUnit ?? '';
+          return v === '' ? null : Number(v);
+        })(),
+        purchasedByName: (procuredByDrafts[row.productKey] ?? row.procuredBy ?? '').trim(),
+      };
+      // A88-supplied cost stays automatic unless the admin typed a value over it.
+      if (row.costSource === 'a88' && costDrafts[row.productKey] === undefined) delete o.purchaseCostPerUnit;
+      return o;
+    });
     if (!items.length) { toast('No products to save for this date', { icon: 'ℹ️' }); return; }
     setSavingAllCosts(true);
     try {
@@ -608,6 +613,7 @@ export default function PNLTab() {
                             value={costDrafts[row.productKey] ?? (row.purchaseCostPerUnit ?? '')}
                             onChange={e => setCostDrafts(d => ({ ...d, [row.productKey]: e.target.value }))}
                             className="w-24 border border-gray-200 rounded-lg px-2 py-1 text-right focus:outline-none focus:border-red-400" />
+                          {row.costSource === 'a88' && costDrafts[row.productKey] === undefined && <p className="text-[9px] text-green-700 font-bold mt-0.5">From A88 · type to override</p>}
                         </td>
                         <td className="px-3 py-2 text-right text-gray-600">{money(row.purchaseCost)}</td>
                         <td className="px-3 py-2 text-right font-bold text-gray-700">{money(row.totalProcurement)}</td>
@@ -791,7 +797,7 @@ export default function PNLTab() {
                                                 </div>
                                                 {it.isBillOverride
                                                   ? <p className="text-[9px] text-red-500 mt-0.5">Bill-specific override</p>
-                                                  : it.purchaseCostPerUnit != null && <p className="text-[9px] text-gray-400 mt-0.5">From day-level entry</p>}
+                                                  : it.costSource === 'a88' ? <p className="text-[9px] text-green-700 font-bold mt-0.5">From A88{it.costProvisional ? ' (provisional)' : ''}</p> : it.purchaseCostPerUnit != null && <p className="text-[9px] text-gray-400 mt-0.5">From day-level entry</p>}
                                               </td>
                                               <td className="px-2.5 py-1.5 text-right font-bold text-gray-700">{money(it.totalProcurement)}</td>
                                               <td className="px-2.5 py-1.5 text-gray-500 whitespace-nowrap">{it.procuredBy || '—'}</td>
