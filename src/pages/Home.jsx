@@ -222,9 +222,9 @@ function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb', cta 
       style={{ aspectRatio: '1 / 1', boxShadow: shadow, background: bg }}>
       <style>{`
         @keyframes fbPlay { to { transform: translateY(-100%); } }
-        @keyframes fbRing { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.75), 0 0 0 0 rgba(253,224,71,.6); transform: scale(1);} 70% { box-shadow: 0 0 0 11px rgba(255,255,255,0), 0 0 0 20px rgba(253,224,71,0); transform: scale(1.035);} 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0), 0 0 0 0 rgba(253,224,71,0); transform: scale(1);} }
+        @keyframes fbRing { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0);} 50% { box-shadow: 0 0 0 3px rgba(255,255,255,.55);} }
         @keyframes fbSweep { 0% { transform: translateX(-130%) skewX(-22deg);} 60%,100% { transform: translateX(330%) skewX(-22deg);} }
-        .fb-cta { position:absolute; border-radius:999px; overflow:hidden; pointer-events:none; animation: fbRing 1.5s ease-out infinite; }
+        .fb-cta { position:absolute; border-radius:999px; overflow:hidden; pointer-events:none; animation: fbRing 2s ease-in-out infinite; }
         .fb-cta::after { content:''; position:absolute; top:0; bottom:0; width:28%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: fbSweep 2.2s ease-in-out infinite; }
       `}</style>
       <img src={strip} alt="" draggable={false} decoding="async" fetchpriority="high" loading="eager"
