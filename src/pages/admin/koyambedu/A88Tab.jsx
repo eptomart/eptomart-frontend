@@ -135,6 +135,34 @@ function Settlement({ date, setDate }) {
   );
 }
 
+function Pending() {
+  const [d, setD] = useState({ moves: [], need: [] });
+  const load = useCallback(async () => { try { const { data } = await api.get('/koyambedu/a88/pending'); setD(data); } catch { /* ignore */ } }, []);
+  useEffect(() => { load(); }, [load]);
+  const cancel = async (m) => {
+    const reason = window.prompt(`Reason for cancelling order ${m.orderId || ''} (required)`);
+    if (!reason || reason.trim().length < 3) return;
+    try { await api.post(`/koyambedu/a88/pending/${m._id}/cancel`, { reason }); toast.success('Order cancelled and stock restored'); load(); }
+    catch (e) { toast.error(errMsg(e, 'Failed')); }
+  };
+  if (!d.moves.length) return null;
+  return (
+    <div className="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+      <p className="text-sm font-black text-amber-900">⚠ Needs refill — {d.moves.length} order(s) waiting for A88 stock</p>
+      <p className="text-xs text-amber-800">Add the items in Purchase and the waiting orders are filled automatically, oldest first. Cancel only with a reason.</p>
+      <div className="text-sm">{d.need.map(n => <span key={n.name} className="inline-block bg-white border border-amber-200 rounded-full px-2.5 py-0.5 mr-1.5 mb-1">{n.name}: <b>{n.short} {n.unit}</b></span>)}</div>
+      <div className="divide-y divide-amber-200">
+        {d.moves.map(m => (
+          <div key={m._id} className="py-1.5 text-xs flex items-center gap-2">
+            <span className="flex-1">{m.orderId || 'Order'} · {m.party?.name} · {m.lines.filter(l => l.short > 0).map(l => `${l.name} ${l.short}`).join(', ')}</span>
+            <button onClick={() => cancel(m)} className="text-red-600 font-bold">Cancel…</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Stock() {
   const [items, setItems] = useState([]); const [q, setQ] = useState(''); const [only, setOnly] = useState(true);
   const load = useCallback(async () => { try { const { data } = await api.get(`/koyambedu/a88/items?q=${encodeURIComponent(q)}${only ? '&inStock=1' : ''}`); setItems(data.items || []); } catch (e) { toast.error(errMsg(e, 'Failed')); } }, [q, only]);
@@ -142,6 +170,7 @@ function Stock() {
   const sync = async () => { try { const { data } = await api.post('/koyambedu/a88/sync'); toast.success(`Synced ${data.items} items from Koyambedu Daily`); load(); } catch (e) { toast.error(errMsg(e, 'Failed')); } };
   return (
     <div className="space-y-3">
+      <Pending />
       <div className="flex flex-wrap gap-2 items-center">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search stock…" className="border rounded-lg px-2.5 py-1.5 text-sm flex-1 min-w-[160px]" />
         <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={only} onChange={e => setOnly(e.target.checked)} /> In stock only</label>
