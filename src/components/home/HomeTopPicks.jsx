@@ -15,13 +15,13 @@ const inr = (n) => `₹${Number(n % 1 ? n.toFixed(2) : n).toLocaleString('en-IN'
 function PickCard({ p, index, onAdd }) {
   const to = p.kind === 'express' ? `/express/product/${p.productId}` : `/koyambedu/product/${p.productId}`;
   return (
-    <div className="tp-card shrink-0 w-[142px] bg-white rounded-2xl border-2 border-amber-200 overflow-hidden flex flex-col"
+    <div className="tp-card shrink-0 w-[108px] bg-white rounded-xl border-2 border-amber-200 overflow-hidden flex flex-col"
       style={{ '--d': `${index * 0.09}s`, boxShadow: '0 4px 14px rgba(0,0,0,0.07)' }}>
       <Link to={to} className="block relative">
-        <div className="w-full aspect-square bg-gray-50">
+        <div className="w-full aspect-[4/3] bg-gray-50">
           {p.image
             ? <img src={imgCard(p.image)} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center text-3xl">🥬</div>}
+            : <div className="w-full h-full flex items-center justify-center text-2xl">🥬</div>}
         </div>
         <span className="tp-shine" />
         <span className="tp-chip absolute top-1.5 left-1.5 bg-amber-400 text-amber-950 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow">
@@ -31,20 +31,20 @@ function PickCard({ p, index, onAdd }) {
           <span className="absolute top-1.5 right-1.5 bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow">{p.discountPercent}% off</span>
         )}
       </Link>
-      <div className="p-2 flex flex-col flex-1">
+      <div className="p-1.5 flex flex-col flex-1">
         <Link to={to} className="block">
-          <p className="text-[12px] font-bold text-gray-800 leading-tight line-clamp-2 min-h-[30px]">{p.name}</p>
-          {p.nameTamil && <p className="text-[10px] text-gray-400 truncate">{p.nameTamil}</p>}
+          <p className="text-[11px] font-bold text-gray-800 leading-tight line-clamp-2 min-h-[26px]">{p.name}</p>
+          
         </Link>
         <div className="mt-1 flex items-baseline gap-1">
-          <span className="tp-price text-[13px] font-black text-green-700">{inr(p.price)}</span>
+          <span className="tp-price text-[12px] font-black text-green-700">{inr(p.price)}</span>
           <span className="text-[10px] text-gray-400">/{p.unit}</span>
           {p.mrp && <span className="text-[10px] text-gray-400 line-through ml-auto">{inr(p.mrp)}</span>}
         </div>
         {p.quickAdd ? (
-          <button onClick={() => onAdd(p)} className="tp-add mt-1.5 w-full bg-green-600 text-white text-[11px] font-black py-1.5 rounded-lg active:scale-95 transition">Add</button>
+          <button onClick={() => onAdd(p)} className="tp-add mt-1 w-full bg-green-600 text-white text-[10px] font-black py-1 rounded-md active:scale-95 transition">Add</button>
         ) : (
-          <Link to={to} className="mt-1.5 w-full bg-green-50 text-green-700 text-[11px] font-black py-1.5 rounded-lg text-center">View</Link>
+          <Link to={to} className="mt-1 w-full bg-green-50 text-green-700 text-[10px] font-black py-1 rounded-md text-center">View</Link>
         )}
       </div>
     </div>
@@ -126,7 +126,7 @@ export default function HomeTopPicks() {
   if (!data?.enabled || !data.picks?.length) return null;
 
   return (
-    <section className="mt-4" aria-label={data.title}>
+    <section className="mt-3" aria-label={data.title}>
       <style>{`
         @keyframes tpRise { from { opacity:0; transform: translateY(22px) scale(.92);} to { opacity:1; transform:none; } }
         @keyframes tpFloat { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-4px);} }
@@ -148,18 +148,18 @@ export default function HomeTopPicks() {
         .tp-add { animation: tpBtn 2.2s ease-in-out infinite; animation-delay: var(--d); }
         @media (prefers-reduced-motion: reduce) { .tp-card { opacity:1; animation:none; } .tp-chip,.tp-spark,.tp-price,.tp-add,.tp-shine::after,.tp-panel,.tp-badge { animation:none; } }
       `}</style>
-      <div className="tp-panel rounded-3xl p-3 pb-2">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+      <div className="tp-panel rounded-2xl p-2 pb-1">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
           <div className="flex items-center gap-2 min-w-0">
             <span className="tp-badge items-center gap-1 bg-gradient-to-r from-red-500 to-orange-500 text-white text-[10px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full shadow">
               <span className="tp-spark">🔥</span> Hot
             </span>
-            <h2 className="font-black text-[17px] text-emerald-900 truncate">{data.title}</h2>
+            <h2 className="font-black text-[14px] text-emerald-900 truncate">{data.title}</h2>
           </div>
           <span className="text-[10px] font-bold text-amber-700 bg-white/70 rounded-full px-2 py-0.5 shrink-0">Swipe →</span>
         </div>
         <div ref={rowRef} onTouchStart={pause} onPointerDown={pause} onWheel={pause}
-          className="flex gap-2.5 overflow-x-auto scrollbar-hide pb-2">
+          className="flex gap-2 overflow-x-auto scrollbar-hide pb-1.5">
           {(loop ? [...data.picks, ...data.picks] : data.picks).map((p, i) => (
             <div key={`${p.id}-${i}`} aria-hidden={i >= data.picks.length ? 'true' : undefined} className="shrink-0">
               <PickCard p={p} index={i % data.picks.length} onAdd={onAdd} />
