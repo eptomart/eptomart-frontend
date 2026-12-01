@@ -86,8 +86,12 @@ export default function ExpressShop() {
   const navigate = useNavigate();
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem } = useExpressCart();
   const { user } = useAuth();
-  const [catalogue, setCatalogue] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Last catalogue for this store is shown instantly while the fresh one loads
+  const catCacheKey = selectedStore?._id ? `express_cat_${selectedStore._id}` : null;
+  const [catalogue, setCatalogue] = useState(() => {
+    try { return catCacheKey ? (JSON.parse(localStorage.getItem(catCacheKey) || 'null') || []) : []; } catch { return []; }
+  });
+  const [loading, setLoading] = useState(() => { try { return !(catCacheKey && localStorage.getItem(catCacheKey)); } catch { return true; } });
   // isPaused/pauseMessage come fresh from the online-catalogue response (not
   // the possibly-stale selectedStore in context) so a store put on hold
   // after the customer picked it is still reflected without a refetch of
@@ -136,6 +140,7 @@ export default function ExpressShop() {
         .then(({ data }) => {
           if (cancelled) return;
           setCatalogue(data.catalogue || []);
+          try { localStorage.setItem(`express_cat_${selectedStore._id}`, JSON.stringify(data.catalogue || [])); } catch { /* storage full */ }
           setStoreStatus({ isPaused: !!data.store?.isPaused, pauseMessage: data.store?.pauseMessage || null });
         })
         .catch(() => { if (!cancelled && showSpinner) toast.error('Failed to load products'); })

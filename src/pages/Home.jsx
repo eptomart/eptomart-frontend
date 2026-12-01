@@ -268,9 +268,6 @@ function WholesaleExpressTiles() {
       <div className={expressOn === false ? 'hidden' : 'relative'}
         style={confirmed && expressOn ? undefined : { aspectRatio: '1 / 1' }}
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'retail'); } catch { /* ignore */ } }}>
-        {!confirmed && expressOn !== false && (
-          <div className="absolute inset-0 rounded-[18px] animate-pulse" style={{ background: '#1d4ed8', opacity: 0.35 }} />
-        )}
         <ExpressBanner variant="tile" onReady={onReady} />
       </div>
     </div>
@@ -619,7 +616,11 @@ function FruitBasketBanner({ onReady }) {
 // without duplicating that animation layer under a new prefix.
 // ══════════════════════════════════════════════════════════════
 function ExpressBanner({ onReady, variant }) {
-  const [enabled, setEnabled] = useState(false);
+  // Home tile: show the banner at once (last known status, default ON) and let /express/status correct it
+  const [enabled, setEnabled] = useState(() => {
+    if (variant !== 'tile') return false;
+    try { return localStorage.getItem('home_express_on') !== '0'; } catch { return true; }
+  });
   // Only meaningful once the customer already has a store picked (same
   // selectedStore the cart/checkout pages use) — someone who's never
   // chosen an Express store yet has nothing to be "on hold" FOR, so this
