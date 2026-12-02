@@ -59,23 +59,27 @@ function Purchase({ date, setDate }) {
           </div>
           {prod && (
             <>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="text-xs text-gray-500">Qty purchased (kg)<input type="number" min="0" step="any" value={f.purchasedQty} onChange={e => setF({ ...f, purchasedQty: e.target.value })} className={inputCls} /></label>
-                <label className="text-xs text-gray-500">Weight before grading (kg)<input type="number" min="0" step="any" value={f.weightBefore} onChange={e => setF({ ...f, weightBefore: e.target.value })} className={inputCls} /></label>
-                <label className="text-xs text-gray-500">Rate ₹ / kg<input type="number" min="0" step="any" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} className={inputCls} /></label>
+              <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-2.5">
+                <p className="text-xs font-black text-orange-800 mb-1.5">1 · Raw stock — as bought, before grading</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-xs text-gray-600">Raw weight (kg)<input type="number" inputMode="decimal" min="0" step="any" value={f.weightBefore} onChange={e => setF({ ...f, weightBefore: e.target.value, purchasedQty: e.target.value })} className={inputCls} /></label>
+                  <label className="text-xs text-gray-600">Buying rate ₹ / kg<input type="number" inputMode="decimal" min="0" step="any" value={f.rate} onChange={e => setF({ ...f, rate: e.target.value })} className={inputCls} /></label>
+                </div>
+                {Number(f.weightBefore) > 0 && Number(f.rate) >= 0 && f.rate !== '' && <p className="text-xs text-gray-500 mt-1">Purchase cost: {money(Number(f.weightBefore) * Number(f.rate))}</p>}
               </div>
-              <div>
-                <p className="text-xs font-bold text-gray-600 mb-1">Weight after grading (kg){graded ? ' — per grade' : ''}</p>
+              <div className="rounded-lg border border-green-200 bg-green-50/50 p-2.5">
+                <p className="text-xs font-black text-green-800 mb-1.5">2 · Graded stock — after grading{graded ? ' (kg per grade)' : ' (no grades for this item)'}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {prod.grades.map(g => (
-                    <label key={g.gradeKey} className="text-xs text-gray-500">{graded ? g.name : 'Graded weight'}
-                      <input type="number" min="0" step="any" value={after[g.gradeKey] ?? (graded ? '' : f.weightBefore)} onChange={e => setAfter({ ...after, [g.gradeKey]: e.target.value })} className={inputCls} />
+                    <label key={g.gradeKey} className="text-xs text-gray-600">{graded ? g.name : 'Good weight (kg)'}
+                      <input type="number" inputMode="decimal" min="0" step="any" value={after[g.gradeKey] ?? (graded ? '' : f.weightBefore)} onChange={e => setAfter({ ...after, [g.gradeKey]: e.target.value })} className={inputCls} />
                     </label>
                   ))}
                 </div>
-                {Number(f.weightBefore) > 0 && <p className="text-xs text-gray-500 mt-1">Grading loss: {loss.toFixed(2)} kg · cost is spread over the good kg</p>}
+                {Number(f.weightBefore) > 0 && <p className="text-xs text-gray-600 mt-1.5">Graded total <b>{gradedSum.toFixed(2)} kg</b> · wastage <b className={loss > 0 ? 'text-red-600' : ''}>{loss.toFixed(2)} kg</b> · cost is spread over the good kg</p>}
               </div>
-              <button disabled={busy || !f.weightBefore || f.rate === ''} onClick={save} className={`${btn} bg-green-600 text-white`}>Add to stock</button>
+              <button disabled={busy || !f.weightBefore || f.rate === '' || gradedSum > Number(f.weightBefore) + 0.001} onClick={save} className={`${btn} bg-green-600 text-white`}>Add to A88 stock</button>
+              {gradedSum > Number(f.weightBefore) + 0.001 && <p className="text-xs text-red-600">Graded weight cannot be more than the raw weight.</p>}
             </>
           )}
         </div>
@@ -217,12 +221,12 @@ function Stores() {
         <div className="grid grid-cols-2 gap-2">
           <input placeholder="Store name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} className={inputCls} />
           <select value={f.kind} onChange={e => setF({ ...f, kind: e.target.value })} className={inputCls}>
-            <option value="koyambedu">Eptomart store (Koyambedu Daily mobiles)</option>
+            <option value="koyambedu">Eptomart store</option>
             <option value="express">Express store</option>
           </select>
         </div>
         {f.kind === 'koyambedu'
-          ? <input placeholder="Mobile numbers, comma separated — their Koyambedu orders skip payment and use A88 stock" value={f.mobiles} onChange={e => setF({ ...f, mobiles: e.target.value })} className={inputCls} />
+          ? <input placeholder="Mobile numbers of this store's staff, comma separated — their orders skip payment and use A88 stock" value={f.mobiles} onChange={e => setF({ ...f, mobiles: e.target.value })} className={inputCls} />
           : <select value={f.expressStore} onChange={e => setF({ ...f, expressStore: e.target.value })} className={inputCls}><option value="">Select Express store…</option>{exp.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>}
         <button onClick={create} disabled={!f.name.trim()} className={`${btn} bg-green-600 text-white`}>Create</button>
       </div>
