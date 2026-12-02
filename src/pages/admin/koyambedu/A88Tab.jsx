@@ -183,11 +183,19 @@ function Stock() {
       <div className="bg-white border rounded-xl divide-y">
         {items.length === 0 && <p className="p-3 text-sm text-gray-400">No items. Use “Sync from Koyambedu” to inherit all products.</p>}
         {items.map(i => (
-          <div key={i._id} className="p-2.5 text-sm flex items-center gap-2">
-            <span className="flex-1 font-semibold">{i.name}</span>
-            <span className="w-24 text-right">{i.stockQty} {i.unit}</span>
-            <span className="w-28 text-right text-xs">{i.landing != null ? <>{money(i.landing)}/{i.unit}{i.provisional && <span className="text-amber-600" title="Day not settled yet"> *</span>}</> : '—'}</span>
-          </div>
+          <details key={i._id} className="p-2.5 text-sm">
+            <summary className="flex items-center gap-2 cursor-pointer list-none">
+              <span className="flex-1 font-semibold">{i.name}{i.gradeKey ? <span className="text-xs text-gray-400 font-normal"> · {i.gradeKey}</span> : null}</span>
+              <span className="w-24 text-right">{i.stockQty} {i.unit}</span>
+              <span className="w-28 text-right text-xs">{i.landing != null ? <>{money(i.landing)}/{i.unit}{i.provisional && <span className="text-amber-600" title="Day not settled yet"> *</span>}</> : '—'}</span>
+            </summary>
+            {(i.lots || []).length > 0 && (
+              <div className="mt-2 ml-1 text-xs text-gray-500 space-y-0.5">
+                <p className="font-bold text-gray-600">Stock by purchase day (older stock is sold first)</p>
+                {i.lots.map((l, n) => <p key={n}>{l.date === todayStr() ? 'Today' : l.date}: {l.qtyLeft} {i.unit} @ {money(l.landing)}{l.provisional ? ' *' : ''}</p>)}
+              </div>
+            )}
+          </details>
         ))}
       </div>
       <p className="text-xs text-gray-400">* landing cost is provisional until that day's expenses are saved in Settlement.</p>
