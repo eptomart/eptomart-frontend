@@ -15,13 +15,12 @@ import {
 } from 'react-icons/fi';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OwnerOverview, OwnerCatalogTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
-import { OrdersTab, ProductsTab, InventoryTab } from './ExpressManagerDashboard';
+import { OrdersTab } from './ExpressManagerDashboard';
 
 const TABS = [
   { key: 'home',      label: 'Home',          Icon: FiHome },
   { key: 'orders',    label: 'Orders',        Icon: FiPackage },
-  { key: 'catalog',   label: 'My Catalogue',  Icon: FiPlus },
-  { key: 'stock',     label: 'Stock',         Icon: FiGrid },
+  { key: 'catalog',   label: 'Products',      Icon: FiPlus },
   { key: 'accounts',  label: 'Accounts',      Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery',      Icon: FiTruck },
   { key: 'team',      label: 'Team & Alerts', Icon: FiBell },
@@ -33,6 +32,7 @@ export default function ExpressOwnerDashboard() {
   const navigate = useNavigate();
   const actAs = getActAsStore();
   const [tab, setTab] = useState('home');
+  const [catFilter, setCatFilter] = useState('mine');
   const [manager, setManager] = useState(null);
   const [store, setStore] = useState(null);
   const [stats, setStats] = useState(null);
@@ -70,11 +70,16 @@ export default function ExpressOwnerDashboard() {
     clearManagerToken(); navigate('/express/manager/login');
   };
 
-  const go = (k) => { setTab(k); window.scrollTo({ top: 0 }); };
+  // One place for everything about a product: all stock/product links open the single Products screen
+  const go = (k) => {
+    if (k === 'stock') { setCatFilter('stock'); k = 'catalog'; }
+    else if (k === 'catalog') setCatFilter('mine');
+    setTab(k); window.scrollTo({ top: 0 });
+  };
   const attention = [
     stats?.pendingOrders > 0 && { label: `${stats.pendingOrders} order${stats.pendingOrders > 1 ? 's' : ''} waiting`, sub: 'Confirm, prepare and deliver', tab: 'orders', tone: 'indigo' },
     ov?.pendingApproval > 0 && { label: `${ov.pendingApproval} item${ov.pendingApproval > 1 ? 's' : ''} awaiting Eptomart approval`, sub: 'Not visible online until approved (counter sales work)', tab: 'catalog', tone: 'amber' },
-    ov?.rejectedApproval > 0 && { label: `${ov.rejectedApproval} item${ov.rejectedApproval > 1 ? 's' : ''} rejected`, sub: 'Open My Catalogue to see the reason', tab: 'catalog', tone: 'red' },
+    ov?.rejectedApproval > 0 && { label: `${ov.rejectedApproval} item${ov.rejectedApproval > 1 ? 's' : ''} rejected`, sub: 'Open Products to see the reason', tab: 'catalog', tone: 'red' },
     ov?.outOfStock > 0 && { label: `${ov.outOfStock} item${ov.outOfStock > 1 ? 's' : ''} out of stock`, sub: 'Add stock so customers can order', tab: 'stock', tone: 'red' },
     stats?.lowStockCount > 0 && { label: `${stats.lowStockCount} low on stock`, sub: 'Running short', tab: 'stock', tone: 'amber' },
     !gstDone && { label: 'Set up your GST & invoice details', sub: 'Needed so customers get a proper invoice in your store\'s name', tab: 'gst', tone: 'amber' },
@@ -150,7 +155,7 @@ export default function ExpressOwnerDashboard() {
 
             <p className="text-xs font-black uppercase tracking-wide text-gray-400 mb-2">Quick actions</p>
             <div className="grid grid-cols-2 gap-2">
-              {[['catalog', 'Add products', 'From Koyambedu Daily or your own', FiPlus], ['stock', 'Add stock', 'Update what is on your shelf', FiGrid],
+              {[['catalog', 'Products & stock', 'Prices, stock, new products', FiPlus], ['stock', 'Low / out of stock', 'Items that need refilling', FiGrid],
                 ['accounts', 'Accounts & profit', 'Sales, expenses, profit', FiFileText], ['delivery', 'Delivery settings', 'Slots, fees, range, hold', FiTruck]].map(([k, l, s, Icon]) => (
                 <button key={k} onClick={() => go(k)} className="bg-white border rounded-xl p-3 text-left hover:border-indigo-300">
                   <Icon size={18} className="text-indigo-600 mb-1" />
@@ -163,8 +168,7 @@ export default function ExpressOwnerDashboard() {
         )}
 
         {tab === 'orders'   && <OrdersTab />}
-        {tab === 'catalog'  && <OwnerCatalogTab />}
-        {tab === 'stock'    && <div className="grid gap-6"><ProductsTab /><InventoryTab /></div>}
+        {tab === 'catalog'  && <OwnerCatalogTab initialFilter={catFilter} />}
         {tab === 'accounts' && <OwnerAccountsTab />}
         {tab === 'delivery' && <OwnerDeliveryTab />}
         {tab === 'team'     && <OwnerTeamTab />}

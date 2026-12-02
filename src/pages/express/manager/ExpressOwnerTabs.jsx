@@ -47,11 +47,11 @@ export function OwnerOverview() {
 }
 
 // ── Catalogue ────────────────────────────────────────────────────────────
-export function OwnerCatalogTab() {
+export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('mine'); // mine | online | koyambedu | own | all
+  const [filter, setFilter] = useState(initialFilter); // mine | online | stock | koyambedu | own | all
   const [limit, setLimit] = useState(40);
   const [showNew, setShowNew] = useState(false);
   const blank = { name: '', unit: 'kg', procurementBaseCost: '', category: '', description: '', price: '', stock: '', online: true, gstRate: '', hsnCode: '' };
@@ -72,6 +72,7 @@ export function OwnerCatalogTab() {
       if (t && !String(it.name || '').toLowerCase().includes(t)) return false;
       if (filter === 'mine') return it.inStore;
       if (filter === 'online') return it.inStore && it.isEnabled;
+      if (filter === 'stock') return it.inStore && !(it.stockQty > 5);
       if (filter === 'pending') return it.approvalStatus === 'pending' || it.approvalStatus === 'rejected';
       if (filter === 'koyambedu') return it.source === 'koyambedu' && !it.inStore;
       if (filter === 'own') return it.isOwn;
@@ -79,6 +80,7 @@ export function OwnerCatalogTab() {
     });
   }, [items, q, filter]);
   useEffect(() => { setLimit(40); }, [q, filter]);
+  useEffect(() => { setFilter(initialFilter); }, [initialFilter]);
 
   // Products already in the catalogue with a similar name — suggest using
   // them instead of creating a duplicate.
@@ -127,7 +129,7 @@ export function OwnerCatalogTab() {
   };
 
   const pendingCount = items.filter(i => i.approvalStatus === 'pending').length;
-  const chips = [['mine', 'In my store'], ['online', 'Online'], ['pending', `Approval${pendingCount ? ` (${pendingCount})` : ''}`], ['koyambedu', 'Add from Koyambedu'], ['own', 'My products'], ['all', 'All']];
+  const chips = [['mine', 'In my store'], ['online', 'Online'], ['stock', 'Low / out of stock'], ['pending', `Approval${pendingCount ? ` (${pendingCount})` : ''}`], ['koyambedu', 'Add from Koyambedu'], ['own', 'My products'], ['all', 'All']];
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-3">

@@ -21,7 +21,7 @@ const TABS = [
   { key: 'orders',    label: 'Orders',    Icon: FiPackage },
   { key: 'products',  label: 'Products',  Icon: FiGrid },
   { key: 'inventory', label: 'Inventory', Icon: FiClipboard },
-  { key: 'catalog',   label: 'My Catalogue', Icon: FiPlus },
+  { key: 'catalog',   label: 'Products', Icon: FiPlus },
   { key: 'staff',     label: 'POS Users', Icon: FiClipboard },
   { key: 'accounts',  label: 'Accounts', Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery', Icon: FiTruck },
@@ -31,7 +31,7 @@ const TABS = [
 
 // Which tabs each store role may open (backend enforces the same rules)
 const ROLE_TABS = {
-  owner:      ['orders', 'products', 'inventory', 'catalog', 'staff', 'accounts', 'delivery', 'team', 'gst'],
+  owner:      ['orders', 'catalog', 'staff', 'accounts', 'delivery', 'team', 'gst'],
   manager:   ['orders', 'products', 'inventory'],
   accountant: ['orders', 'accounts'],
 };
