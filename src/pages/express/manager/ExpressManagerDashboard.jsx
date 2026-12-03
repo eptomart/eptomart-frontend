@@ -12,6 +12,7 @@ import {
   FiClipboard, FiPlus, FiTruck, FiAlertTriangle, FiFileText, FiCheckCircle,
   FiBluetooth, FiPrinter, FiBell,
 } from 'react-icons/fi';
+import OrderMapPin from '../../../components/express/OrderMapPin';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../../components/express/OrderSearch';
 import { OwnerOverview, OwnerCatalogTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
@@ -228,7 +229,8 @@ export function OrdersTab({ readOnly = false }) {
             <span className="text-xs font-bold px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">{o.orderStatus.replace(/_/g, ' ')}</span>
           </div>
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
-          <p className="text-xs text-gray-500 mb-2">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
+          <p className="text-xs text-gray-500 mb-1">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
+          <OrderMapPin order={o} />
           <ul className="text-xs text-gray-600 mb-3">
             {o.items?.map((it, i) => it.status === 'declined'
               ? <li key={i} className="text-red-500 line-through">{it.name} × {it.quantity} <span className="no-underline">(declined · refund ₹{it.refundAmount})</span></li>

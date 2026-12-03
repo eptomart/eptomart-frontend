@@ -17,6 +17,7 @@ import {
   FiBluetooth, FiPrinter, FiPauseCircle, FiPlayCircle, FiLink2, FiClock,
 } from 'react-icons/fi';
 import api from '../../utils/api';
+import OrderMapPin from '../../components/express/OrderMapPin';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
 import { OwnerCatalogTab } from '../express/manager/ExpressOwnerTabs';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../components/express/StoreDeliveryPanels';
@@ -396,6 +397,7 @@ function OrdersTab({ stores }) {
                   📍 {[order.deliveryAddress?.addressLine, order.deliveryAddress?.city, order.deliveryAddress?.pincode].filter(Boolean).join(', ') || '—'}
                   {order.pricing?.refundedAmount > 0 && <span className="text-red-500 font-semibold"> · refunded ₹{order.pricing.refundedAmount}</span>}
                 </p>
+                <OrderMapPin order={order} />
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button onClick={() => printBill(order)}

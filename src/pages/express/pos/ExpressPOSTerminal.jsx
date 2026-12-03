@@ -4,6 +4,7 @@
 // spec sections 6, 17, 18: create/hold/resume/complete bills, thermal
 // receipt printing, every sale billed through the POS.
 // ============================================
+import OrderMapPin from '../../../components/express/OrderMapPin';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import NumPad, { applyPadKey, useNumPadKeys } from '../../../components/express/NumPad';
 import { useNavigate } from 'react-router-dom';
@@ -909,6 +910,7 @@ export default function ExpressPOSTerminal() {
               {(o.deliveryAddress?.phone || o.buyer?.phone) ? ` · 📱 ${o.deliveryAddress?.phone || o.buyer?.phone}` : ''}
             </p>
             {o.deliveryAddress?.addressLine && <p className="text-[11px] text-gray-400 mt-0.5">📍 {o.deliveryAddress.addressLine}{o.deliveryAddress.city ? `, ${o.deliveryAddress.city}` : ''}</p>}
+            {o.deliveryAddress && <div className="mt-1"><OrderMapPin order={o} compact /></div>}
             <div className="mt-2 text-xs text-gray-700 space-y-0.5">
               {(o.items || []).map((it, i) => <div key={i} className="flex justify-between"><span>{it.name} × {it.quantity}{it.unit ? ` ${it.unit}` : ''}</span><span>₹{it.lineTotal ?? (it.unitPrice * it.quantity)}</span></div>)}
             </div>
