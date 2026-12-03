@@ -320,7 +320,7 @@ function DeclinePanel({ order, onDone }) {
       </div>
       {preview && (
         <p className="text-xs text-gray-700 mt-2">
-          Refund <b>₹{preview.amount}</b> → customer chose <b>{preview.refundPreference === 'source' ? 'original payment' : 'wallet'}</b>
+          Refund <b>₹{preview.amount}</b> → {preview.refundPreference === 'source' ? <>customer's <b>original payment</b></> : <>credited to the customer's <b>Eptomart wallet</b> (they can use it at checkout or send it to their original payment)</>}
           {preview.paidByWallet > 0 && <> (₹{preview.paidByWallet} was paid from wallet and returns to wallet)</>}
           {preview.isDemo && <> · demo order</>}
           {preview.note && <span className="block text-red-600 mt-1">{preview.note}</span>}

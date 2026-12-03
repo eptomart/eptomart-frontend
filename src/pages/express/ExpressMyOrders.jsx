@@ -29,12 +29,16 @@ export default function ExpressMyOrders() {
   };
   useEffect(() => { load(); }, []);
 
-  const changePref = async (o, preference) => {
+  const [moving, setMoving] = useState(null);
+  const sendToSource = async (o) => {
+    if (!window.confirm(`Send ₹${o.sourceRefundable} from your wallet back to your original payment? It takes about 5–7 working days and the amount leaves your wallet now.`)) return;
+    setMoving(o._id);
     try {
-      await api.patch(`/express/orders/${o._id}/refund-preference`, { preference });
-      toast.success(preference === 'source' ? 'Refunds will go to your original payment' : 'Refunds will go to your wallet');
-      setOrders(list => list.map(x => x._id === o._id ? { ...x, refundPreference: preference } : x));
-    } catch (err) { toast.error(err?.response?.data?.message || 'Could not change'); }
+      const { data } = await api.post(`/express/orders/${o._id}/refund-to-source`);
+      toast.success(data.message || 'Refund started');
+      load();
+    } catch (err) { toast.error(err?.response?.data?.message || 'Could not start the refund'); }
+    finally { setMoving(null); }
   };
 
   return (
@@ -51,7 +55,7 @@ export default function ExpressMyOrders() {
             <p className="text-sm font-bold text-indigo-900">Express wallet</p>
             <p className="text-lg font-black text-indigo-700">₹{wallet.balance}</p>
           </div>
-          <p className="text-[11px] text-indigo-500">Refunds for items a store could not supply land here. Use it at your next Express checkout.</p>
+          <p className="text-[11px] text-indigo-500">Refunds for items a store could not supply land here and are used automatically at your next Express checkout. Want it back on your card/UPI instead? Open the order below and tap “Send to original payment”.</p>
           {wallet.transactions?.slice(0, 3).map((t, i) => (
             <p key={i} className="text-[11px] text-gray-500 mt-1">{t.type === 'credit' ? '+' : '−'}₹{t.amount} · {t.note || t.category} · {new Date(t.at).toLocaleDateString('en-IN')}</p>
           ))}
@@ -102,15 +106,10 @@ export default function ExpressMyOrders() {
                   </div>
                 )}
 
-                {o.paymentStatus === 'paid' && open && !o.isDemoOrder && (
-                  <div className="mt-2 flex items-center gap-1.5 text-[11px] text-gray-500">
-                    If an item is unavailable, refund to:
-                    {['wallet', 'source'].map(k => (
-                      <button key={k} onClick={() => o.refundPreference !== k && changePref(o, k)}
-                        className={`px-2 py-0.5 rounded-full font-bold ${o.refundPreference === k ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600'}`}>
-                        {k === 'wallet' ? 'Wallet' : 'Original payment'}
-                      </button>
-                    ))}
+                {o.sourceRefundable > 0 && (
+                  <div className="mt-2 flex items-center gap-2 flex-wrap bg-indigo-50 border border-indigo-100 rounded-lg p-2">
+                    <p className="text-[11px] text-indigo-900 flex-1 min-w-[160px]">₹{o.sourceRefundable} from this order is in your wallet. You can use it on your next order, or send it back to your original payment.</p>
+                    <button disabled={moving === o._id} onClick={() => sendToSource(o)} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold disabled:opacity-50">{moving === o._id ? 'Sending…' : 'Send to original payment'}</button>
                   </div>
                 )}
 
