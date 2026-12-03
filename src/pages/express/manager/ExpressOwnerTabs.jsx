@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { FiPlus, FiSearch, FiToggleLeft, FiToggleRight, FiTrash2 } from 'react-icons/fi';
 import expressManagerApi from '../../../utils/expressManagerApi';
 import OwnerProductCard from '../../../components/express/OwnerProductCard';
+import CategoryManager from '../../../components/express/CategoryManager';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/express/StoreDeliveryPanels';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -59,6 +60,10 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [saving, setSaving] = useState(false);
   const [loadErr, setLoadErr] = useState('');
   const [photo, setPhoto] = useState(null);       // { file, preview }
+  const [cats, setCats] = useState([]); const [catAdmin, setCatAdmin] = useState(false); const [showCats, setShowCats] = useState(false);
+  const [catFilter, setCatFilter] = useState('');
+  const loadCats = () => expressManagerApi.get('/owner/categories').then(({ data }) => { setCats(data.categories || []); setCatAdmin(!!data.isAdmin); }).catch(() => {});
+  useEffect(() => { loadCats(); }, []);
 
   const load = () => expressManagerApi.get('/owner/catalog')
     .then(({ data }) => { setItems(data.items || []); setLoadErr(''); })
@@ -70,6 +75,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
     const t = q.trim().toLowerCase();
     return items.filter(it => {
       if (t && !String(it.name || '').toLowerCase().includes(t)) return false;
+      if (catFilter && (it.category || '') !== catFilter) return false;
       if (filter === 'mine') return it.inStore;
       if (filter === 'online') return it.inStore && it.isEnabled;
       if (filter === 'stock') return it.inStore && !(it.stockQty > 5);
@@ -78,8 +84,8 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
       if (filter === 'own') return it.isOwn;
       return true;
     });
-  }, [items, q, filter]);
-  useEffect(() => { setLimit(40); }, [q, filter]);
+  }, [items, q, filter, catFilter]);
+  useEffect(() => { setLimit(40); }, [q, filter, catFilter]);
   useEffect(() => { setFilter(initialFilter); }, [initialFilter]);
 
   // Products already in the catalogue with a similar name — suggest using
@@ -138,7 +144,15 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products…" className="w-full border rounded-lg pl-8 pr-3 py-2 text-sm bg-white" />
         </div>
         <button onClick={() => setShowNew(s => !s)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold"><FiPlus size={13} /> New product</button>
+        <button onClick={() => setShowCats(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Categories</button>
       </div>
+      {showCats && <CategoryManager categories={cats} isAdmin={catAdmin} reload={() => { loadCats(); load(); }} onClose={() => setShowCats(false)} />}
+      {cats.length > 0 && (
+        <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-white mb-3 w-full sm:w-auto">
+          <option value="">All categories</option>
+          {[...new Set([...cats.map(c => c.name), ...items.map(i => i.category).filter(Boolean)])].sort().map(n => <option key={n} value={n}>{n}</option>)}
+        </select>
+      )}
       {loadErr && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-3 text-xs text-red-700 flex items-center justify-between gap-2">
           <span>Couldn't load the catalogue: {loadErr}</span>
@@ -174,7 +188,11 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
           <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm">
             {UNITS.map(u => <option key={u} value={u}>per {u}</option>)}
           </select>
-          <input placeholder="Category (optional)" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
+          <select value={form.category} onChange={e => { const v = e.target.value; if (v === '__new') { const n = (window.prompt('New category name') || '').trim(); if (!n) return; expressManagerApi.post('/owner/categories', { name: n }).then(() => { loadCats(); setForm(f => ({ ...f, category: n })); }).catch(e2 => { toast.error(errMsg(e2, 'Could not add category')); }); } else setForm(f => ({ ...f, category: v })); }} className="border rounded-lg px-3 py-2 text-sm">
+            <option value="">Category (optional)</option>
+            {cats.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
+            <option value="__new">+ New category…</option>
+          </select>
           <input type="number" min="0" placeholder="Your cost price" value={form.procurementBaseCost} onChange={e => setForm(f => ({ ...f, procurementBaseCost: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <input type="number" min="0" placeholder="Selling price" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <input type="number" min="0" step="any" placeholder="Opening stock" value={form.stock} onChange={e => setForm(f => ({ ...f, stock: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
@@ -191,7 +209,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
 
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
-          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} it={it} onSaved={load} uploadPhoto={uploadPhoto} />)}
+          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />)}
           {shown.length === 0 && (
             <p className="text-sm text-gray-400">
               {filter === 'mine' ? 'Nothing in your store yet — open "Add from Koyambedu" to inherit products, or create your own.' : 'No products match.'}

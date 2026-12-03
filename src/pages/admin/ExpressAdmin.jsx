@@ -17,7 +17,8 @@ import {
   FiBluetooth, FiPrinter, FiPauseCircle, FiPlayCircle, FiLink2, FiClock,
 } from 'react-icons/fi';
 import api from '../../utils/api';
-import { setActAsStore } from '../../utils/expressManagerApi';
+import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
+import { OwnerCatalogTab } from '../express/manager/ExpressOwnerTabs';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../components/express/StoreDeliveryPanels';
 import { isBluetoothSupported, connectPrinter, disconnectPrinter, isPrinterConnected, printPluList, printReceipt } from '../../utils/expressThermalPrinter';
 
@@ -1553,15 +1554,22 @@ function StoreOwnerPanel({ store }) {
 // ══════════════════════════════════════════════
 const WS_TABS = [
   { key: 'people',    label: 'Owner & POS Users' },
-  { key: 'catalog',   label: 'Catalogue & Online' },
-  { key: 'stock',     label: 'Stock' },
+  { key: 'products',  label: 'Products & Stock' },
   { key: 'tools',     label: 'Bulk Product Tools' },
-  { key: 'create',    label: 'Create Product/Combo' },
+  { key: 'create',    label: 'Create Combo' },
   { key: 'expenses',  label: 'Expenses' },
   { key: 'requests',  label: 'Stock Requests' },
   { key: 'copy',      label: 'Copy Items' },
   { key: 'costs',     label: 'Shared Product Costs' },
 ];
+
+// The store owner's own Products screen (categories, products, prices, stock, online/counter on-off), opened
+// for the selected store — admin and owner use exactly the same screen.
+function StoreProductsPanel({ store }) {
+  useState(() => { setActAsStore(store); return true; });
+  useEffect(() => { setActAsStore(store); return () => { if (getActAsStore()?._id === store._id) clearActAsStore(); }; }, [store]);
+  return <OwnerCatalogTab />;
+}
 
 function StoreWorkspaceTab({ stores, reload, storeId, setStoreId }) {
   const [sub, setSub] = useState('people');
@@ -1607,8 +1615,7 @@ function StoreWorkspaceTab({ stores, reload, storeId, setStoreId }) {
                 <POSUsersTab stores={[store]} /></div>
             </div>
           )}
-          {sub === 'catalog'  && <OnlineCatalogTab key={store._id} stores={[store]} reload={reload} />}
-          {sub === 'stock'    && <StoreInventoryTab key={store._id} stores={[store]} />}
+          {sub === 'products' && <StoreProductsPanel key={store._id} store={store} />}
           {sub === 'tools'    && <ProductManagementTab key={store._id} stores={[store]} />}
           {sub === 'create'   && <CreateProductTab key={store._id} storeId={store._id} />}
           {sub === 'expenses' && <ExpensesTab key={store._id} stores={[store]} />}

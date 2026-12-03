@@ -27,7 +27,7 @@ const marginOf = (cost, price, mode) => {
   return mode === 'rupees' ? Math.round((p - c) * 100) / 100 : Math.round(((p - c) / c) * 1000) / 10;
 };
 
-export default function OwnerProductCard({ it, onSaved, uploadPhoto }) {
+export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [] }) {
   const a88 = it.a88?.linked ? it.a88 : null;
   const a88Item = !!(a88 && !a88.notStocked);          // stocked from A88
   const cost = a88Item ? a88.landing : it.costPrice;
@@ -224,6 +224,15 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto }) {
                 <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-3 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-50">Save</button>
                 {it.pluIsCustom && <button disabled={busy} onClick={() => savePlu(null)} className="px-3 py-2.5 rounded-xl border text-xs text-gray-600">Reset</button>}
               </div>
+              {it.isOwn && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-gray-500 w-20">Category</span>
+                  <select disabled={busy} value={it.category || ''} onChange={e => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { category: e.target.value }), 'Category updated')} className={`${field} flex-1`}>
+                    <option value="">None</option>
+                    {[...new Set([...categories.map(c => c.name), it.category].filter(Boolean))].map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+              )}
               <div className="flex gap-2">
                 {it.isOwn && (
                   <label className="px-3 py-2.5 rounded-xl border text-xs font-bold cursor-pointer text-indigo-600 bg-white">{it.image ? 'Change photo' : 'Add photo'}
