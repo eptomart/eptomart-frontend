@@ -558,7 +558,7 @@ export default function ExpressCheckout() {
   );
 
   return (
-    <div className="max-w-lg mx-auto p-4 pb-28">
+    <div className="max-w-lg mx-auto p-4 pb-6">
       <div className="flex items-center gap-2 mb-4">
         <FiZap className="text-amber-500" size={20} />
         <h1 className="text-xl font-black text-indigo-900">Checkout</h1>
@@ -844,16 +844,25 @@ export default function ExpressCheckout() {
         </div>
       )}
 
-      {quote && (
-        <button onClick={placeOrder} disabled={placing}
-          className="above-bottom-nav fixed left-4 right-4 max-w-lg mx-auto py-4 rounded-2xl font-extrabold text-white text-base flex items-center justify-center gap-2 disabled:opacity-50 z-[9970] shadow-2xl"
-          style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)', marginBottom: '1rem' }}>
-          {placing
-            ? <span className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-            : <FiCheck size={20} />}
-          {placing ? 'Placing order…' : (quote.walletApplied > 0 && quote.payable <= 0 ? `Pay ₹${quote.total} from wallet` : `Pay ₹${quote.payable ?? quote.total}`)}
-        </button>
-      )}
+      {/* Pay bar: `sticky` (not `fixed`) so it can never be pushed off-screen by iOS Safari / in-app
+          browsers (transformed ancestors, dynamic toolbars, keyboard) — worst case it sits at the end
+          of the page where it is always reachable by scrolling. Sits above the bottom nav + safe area. */}
+      <div className="sticky z-[9970] mt-4" style={{ bottom: 'calc(var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)' }}>
+        {quote ? (
+          <button onClick={placeOrder} disabled={placing}
+            className="w-full py-4 rounded-2xl font-extrabold text-white text-base flex items-center justify-center gap-2 disabled:opacity-50 shadow-2xl"
+            style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)' }}>
+            {placing
+              ? <span className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+              : <FiCheck size={20} />}
+            {placing ? 'Placing order…' : (quote.walletApplied > 0 && quote.payable <= 0 ? `Pay ₹${quote.total} from wallet` : `Pay ₹${quote.payable ?? quote.total}`)}
+          </button>
+        ) : (
+          <button type="button" disabled className="w-full py-4 rounded-2xl font-extrabold text-white text-base bg-gray-400 opacity-70">
+            Pay — choose a delivery slot and address first
+          </button>
+        )}
+      </div>
     </div>
   );
 }
