@@ -12,6 +12,7 @@ import expressManagerApi from '../../../utils/expressManagerApi';
 import OwnerProductCard from '../../../components/express/OwnerProductCard';
 import CategoryManager from '../../../components/express/CategoryManager';
 import AiDescription from '../../../components/express/AiDescription';
+import ShopLayoutPanel from '../../../components/express/ShopLayoutPanel';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/express/StoreDeliveryPanels';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -61,7 +62,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [saving, setSaving] = useState(false);
   const [loadErr, setLoadErr] = useState('');
   const [photo, setPhoto] = useState(null);       // { file, preview }
-  const [cats, setCats] = useState([]); const [catAdmin, setCatAdmin] = useState(false); const [showCats, setShowCats] = useState(false);
+  const [cats, setCats] = useState([]); const [catAdmin, setCatAdmin] = useState(false); const [showCats, setShowCats] = useState(false); const [showLayout, setShowLayout] = useState(false);
   const [catFilter, setCatFilter] = useState('');
   const loadCats = () => expressManagerApi.get('/owner/categories').then(({ data }) => { setCats(data.categories || []); setCatAdmin(!!data.isAdmin); }).catch(() => {});
   useEffect(() => { loadCats(); }, []);
@@ -146,7 +147,9 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
         </div>
         <button onClick={() => setShowNew(s => !s)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold"><FiPlus size={13} /> New product</button>
         <button onClick={() => setShowCats(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Categories</button>
+        <button onClick={() => setShowLayout(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Shop layout</button>
       </div>
+      {showLayout && <ShopLayoutPanel categoryNames={[...new Set([...items.filter(i => i.inStore).map(i => (i.category === 'Combo' ? 'Combos' : i.category)).filter(Boolean)])].sort()} onClose={() => setShowLayout(false)} />}
       {showCats && <CategoryManager categories={cats} isAdmin={catAdmin} reload={() => { loadCats(); load(); }} onClose={() => setShowCats(false)} />}
       {cats.length > 0 && (
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-white mb-3 w-full sm:w-auto">

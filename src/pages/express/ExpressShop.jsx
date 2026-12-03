@@ -94,6 +94,9 @@ export default function ExpressShop() {
   const [catalogue, setCatalogue] = useState(() => {
     try { return catCacheKey ? (JSON.parse(localStorage.getItem(catCacheKey) || 'null') || []) : []; } catch { return []; }
   });
+  const catalogueRef = useRef([]);
+  const DEFAULT_LAYOUT = { view: 'grid', columns: 2, categoryStyle: 'chips', categoryOrder: [], hiddenCategories: [] };
+  const [layout, setLayout] = useState(() => { try { return { ...DEFAULT_LAYOUT, ...(JSON.parse(localStorage.getItem(`express_layout_${selectedStore?._id}`) || 'null') || {}) }; } catch { return DEFAULT_LAYOUT; } });
   const [loading, setLoading] = useState(() => { try { return !(catCacheKey && localStorage.getItem(catCacheKey)); } catch { return true; } });
   // isPaused/pauseMessage come fresh from the online-catalogue response (not
   // the possibly-stale selectedStore in context) so a store put on hold
@@ -137,19 +140,28 @@ export default function ExpressShop() {
       return;
     }
     let cancelled = false;
+    // Quiet background refresh: only touches state when something actually changed, so the page never
+    // flickers or re-lays-out while the customer is browsing. The skeleton shows only when nothing is cached.
+    const sameJson = (a, b) => { try { return JSON.stringify(a) === JSON.stringify(b); } catch { return false; } };
     const loadCatalogue = (showSpinner) => {
       if (showSpinner) setLoading(true);
       api.get(`/express/stores/${selectedStore._id}/online-catalogue`)
         .then(({ data }) => {
           if (cancelled) return;
-          setCatalogue(data.catalogue || []);
-          try { localStorage.setItem(`express_cat_${selectedStore._id}`, JSON.stringify(data.catalogue || [])); } catch { /* storage full */ }
-          setStoreStatus({ isPaused: !!data.store?.isPaused, pauseMessage: data.store?.pauseMessage || null });
+          const next = data.catalogue || [];
+          setCatalogue(prev => (sameJson(prev, next) ? prev : next));
+          try { localStorage.setItem(`express_cat_${selectedStore._id}`, JSON.stringify(next)); } catch { /* storage full */ }
+          const st = { isPaused: !!data.store?.isPaused, pauseMessage: data.store?.pauseMessage || null };
+          setStoreStatus(prev => (prev.isPaused === st.isPaused && prev.pauseMessage === st.pauseMessage ? prev : st));
+          if (data.layout) {
+            setLayout(prev => (sameJson(prev, data.layout) ? prev : data.layout));
+            try { localStorage.setItem(`express_layout_${selectedStore._id}`, JSON.stringify(data.layout)); } catch { /* ignore */ }
+          }
         })
         .catch(() => { if (!cancelled && showSpinner) toast.error('Failed to load products'); })
         .finally(() => { if (!cancelled) setLoading(false); });
     };
-    loadCatalogue(true);
+    loadCatalogue(catalogueRef.current.length === 0);
     fetchCart();
     api.get('/express/banners', { params: { storeId: selectedStore._id } }).then(({ data }) => setBanners(data.banners || [])).catch(() => {});
 
@@ -162,7 +174,7 @@ export default function ExpressShop() {
     // within a shop visit instead of requiring one.
     const poll = setInterval(() => loadCatalogue(false), 30000);
     return () => { cancelled = true; clearInterval(poll); };
-  }, [selectedStore]);
+  }, [selectedStore?._id]);
 
   // The "Delivery in ~X min" badge was computed once, at the moment the
   // customer picked their store (or picked from the list with no location
@@ -189,7 +201,9 @@ export default function ExpressShop() {
       api.get(`/express/stores/${selectedStore._id}/eta`, { params: { lat, lng } })
         .then(({ data }) => {
           if (cancelled) return;
-          setSelectedStore({ ...selectedStore, distanceKm: data.distanceKm, estimatedDeliveryMinutes: data.estimatedDeliveryMinutes });
+          if (selectedStore.distanceKm !== data.distanceKm || selectedStore.estimatedDeliveryMinutes !== data.estimatedDeliveryMinutes) {
+            setSelectedStore({ ...selectedStore, distanceKm: data.distanceKm, estimatedDeliveryMinutes: data.estimatedDeliveryMinutes });
+          }
         })
         .catch(() => {});
     };
@@ -242,26 +256,46 @@ export default function ExpressShop() {
   // even if a particular combo's category text isn't literally "Combos"
   // (e.g. a Koyambedu-linked combo) — matched by isCombo, not just the
   // category string, so it never silently disappears.
+  catalogueRef.current = catalogue;
+  const hiddenSet = useMemo(() => new Set(layout.hiddenCategories || []), [layout]);
+  const visibleCatalogue = useMemo(
+    () => catalogue.filter(({ product }) => !hiddenSet.has(product.isCombo ? 'Combos' : (product.category || ''))),
+    [catalogue, hiddenSet]);
   const categories = useMemo(() => {
     const names = new Set();
     let hasCombo = false;
-    catalogue.forEach(({ product }) => {
+    visibleCatalogue.forEach(({ product }) => {
       if (product.isCombo) hasCombo = true;
       else if (product.category) names.add(product.category);
     });
-    const sorted = [...names].sort((a, b) => a.localeCompare(b));
-    return ['All', ...sorted, ...(hasCombo ? ['Combos'] : [])];
-  }, [catalogue]);
+    const all = [...names, ...(hasCombo ? ['Combos'] : [])];
+    const order = layout.categoryOrder || [];
+    all.sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b); });
+    return ['All', ...all];
+  }, [visibleCatalogue, layout]);
 
   // Search is confined to THIS store's Express catalogue (no Koyambedu / other apps). While searching it
   // looks across all categories.
   const filteredCatalogue = useMemo(() => {
     const t = search.trim().toLowerCase();
-    if (t) return catalogue.filter(({ product }) => `${product.name || ''} ${product.category || ''}`.toLowerCase().includes(t));
-    if (activeCategory === 'All') return catalogue;
-    if (activeCategory === 'Combos') return catalogue.filter(({ product }) => product.isCombo);
-    return catalogue.filter(({ product }) => product.category === activeCategory);
-  }, [catalogue, activeCategory, search]);
+    if (t) return visibleCatalogue.filter(({ product }) => `${product.name || ''} ${product.category || ''}`.toLowerCase().includes(t));
+    if (activeCategory === 'All') return visibleCatalogue;
+    if (activeCategory === 'Combos') return visibleCatalogue.filter(({ product }) => product.isCombo);
+    return visibleCatalogue.filter(({ product }) => product.category === activeCategory);
+  }, [visibleCatalogue, activeCategory, search]);
+
+  const sectionGroups = useMemo(() => {
+    if (layout.categoryStyle !== 'sections' || search.trim()) return null;
+    const by = new Map();
+    for (const e of filteredCatalogue) {
+      const name = e.product.isCombo ? 'Combos' : (e.product.category || 'More items');
+      if (!by.has(name)) by.set(name, []);
+      by.get(name).push(e);
+    }
+    const order = layout.categoryOrder || [];
+    return [...by.entries()].map(([name, items]) => ({ name, items }))
+      .sort((a, b) => { const ia = order.indexOf(a.name), ib = order.indexOf(b.name); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.name.localeCompare(b.name); });
+  }, [filteredCatalogue, layout, search]);
 
   const selectCategory = (cat) => {
     setActiveCategory(cat);
@@ -333,6 +367,88 @@ export default function ExpressShop() {
   };
 
   if (!selectedStore) return null;
+
+  // ── Layout chosen by the store owner / admin (arrives with the catalogue) ──
+  const gridCls = layout.view === 'list' ? 'grid grid-cols-1 gap-3'
+    : layout.columns === 3 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
+
+  // One product card (shared by grid / list / sections layouts)
+  const renderCard = ({ product, pricePerUnit, mrp, discountPercent, stockQty }) => {
+            const qty = qtyInCart(product._id);
+            const isKg = product.unit === 'kg';
+            const minOrderQty = product.minOrderQty || 0.25;
+            const maxOrderQty = product.maxOrderQty;
+            const addCeiling = effectiveMax(stockQty, maxOrderQty);
+            const weightOptions = isKg ? weightOptionsFor(minOrderQty) : [];
+            return (
+              <div key={product._id} className="bg-white border rounded-xl p-3 flex flex-col transition hover:shadow-md">
+                <Link to={`/express/product/${product._id}`} className="block">
+                  <div className="w-full aspect-square rounded-lg bg-gray-100 mb-2 flex items-center justify-center overflow-hidden">
+                    {product.image
+                      ? <img src={imgCard(product.image)} alt={product.name} loading="lazy" className="w-full h-full object-cover" />
+                      : <FiZap className="text-gray-300" size={24} />}
+                  </div>
+                  <p className="font-bold text-sm text-gray-800 truncate">{product.name}</p>
+                </Link>
+                <p className="text-xs text-gray-400 mb-2 flex items-center gap-1 flex-wrap">
+                  <span>₹{pricePerUnit}/{product.unit}</span>
+                  {mrp > pricePerUnit && (
+                    <>
+                      <span className="line-through text-gray-300">₹{mrp}</span>
+                      <span className="text-[10px] font-bold text-emerald-600">{discountPercent}% off</span>
+                    </>
+                  )}
+                </p>
+
+                {/* Pack-size selector stays visible and editable even once the
+                    item is in the cart (it used to disappear after the first
+                    Add, leaving the customer stuck incrementing by whatever
+                    size they happened to pick first, with no way to tell what
+                    each +/- tap was adding) — so the customer can switch from
+                    adding 250 g at a time to 1 kg at a time without having to
+                    remove the item and start over. */}
+                {isKg && qty === 0 && (
+                  <select value={stepFor(product._id, minOrderQty)} onChange={e => setWeightStep(w => ({ ...w, [product._id]: Number(e.target.value) }))}
+                    className="mb-1 border rounded-lg px-2 py-1 text-xs">
+                    {weightOptions.map(s => <option key={s.kg} value={s.kg}>{s.label}</option>)}
+                  </select>
+                )}
+                {isKg && qty > 0 && (
+                  // Exact quantity in the cart — pick 1 kg directly even if
+                  // 250 g is already added.
+                  <select value={qty} onChange={e => updateItem(product._id, Math.min(Number(e.target.value), addCeiling))}
+                    className="mb-1 border rounded-lg px-2 py-1 text-xs">
+                    {qtyOptionsFor(minOrderQty, addCeiling, qty).map(q => <option key={q} value={q}>{formatWeight(q)}</option>)}
+                  </select>
+                )}
+                {isKg && (
+                  <p className="text-[10px] text-gray-400 mb-1.5">
+                    {`Min ${formatWeight(minOrderQty)}`}{maxOrderQty != null ? ` · Max ${formatWeight(maxOrderQty)}` : ''}
+                    {qty > 0 ? ` · +/- adjusts by ${formatWeight(minOrderQty)}` : ''}
+                  </p>
+                )}
+
+                {/* Browsing and building a cart stay fully usable even while
+                    the store is on hold — only checkout (below) is gated,
+                    so nobody loses the items they picked out while waiting. */}
+                {qty === 0 ? (
+                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0}
+                    className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-40">
+                    {stockQty === 0 ? 'Out of stock' : 'Add'}
+                  </button>
+                ) : (
+                  <div className="mt-auto flex items-center justify-between bg-indigo-50 rounded-lg px-1 py-1">
+                    <button onClick={() => handleQtyChange(product._id, product.unit, -1, minOrderQty, stockQty, maxOrderQty)}
+                      className="w-7 h-7 rounded-md flex items-center justify-center bg-white text-indigo-700 shadow-sm active:scale-90 transition"><FiMinus size={14} /></button>
+                    <span className="font-bold text-sm text-indigo-900">{qty}{isKg ? ' kg' : ''}</span>
+                    <button onClick={() => handleQtyChange(product._id, product.unit, 1, minOrderQty, stockQty, maxOrderQty)}
+                      disabled={qty >= addCeiling}
+                      className="w-7 h-7 rounded-md flex items-center justify-center bg-white text-indigo-700 shadow-sm active:scale-90 transition disabled:opacity-30 disabled:active:scale-100"><FiPlus size={14} /></button>
+                  </div>
+                )}
+              </div>
+            );
+  };
 
   return (
     <div className="max-w-4xl mx-auto p-4 pb-28">
@@ -481,7 +597,7 @@ export default function ExpressShop() {
         </div>
       )}
 
-      {!loading && !search.trim() && categories.length > 1 && (
+      {!loading && !search.trim() && categories.length > 1 && layout.categoryStyle === 'chips' && (
         <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4 scrollbar-hide">
           {categories.map(cat => (
             <button key={cat} onClick={() => selectCategory(cat)}
@@ -492,6 +608,22 @@ export default function ExpressShop() {
               {cat}
             </button>
           ))}
+        </div>
+      )}
+      {!loading && !search.trim() && categories.length > 1 && layout.categoryStyle === 'tiles' && (
+        <div className="flex gap-3 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
+          {categories.map(cat => {
+            const sample = cat === 'All' ? null : visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image;
+            const on = activeCategory === cat;
+            return (
+              <button key={cat} onClick={() => selectCategory(cat)} className="shrink-0 w-[72px] text-center">
+                <span className={`block w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 flex items-center justify-center bg-indigo-50 ${on ? 'border-indigo-600' : 'border-transparent'}`}>
+                  {sample ? <img src={imgCard(sample)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <FiZap className="text-indigo-300" size={24} />}
+                </span>
+                <span className={`block text-[11px] mt-1 leading-tight ${on ? 'font-bold text-indigo-700' : 'text-gray-600'}`}>{cat}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -516,88 +648,18 @@ export default function ExpressShop() {
             </div>
           ))}
         </div>
-      ) : catalogue.length === 0 ? (
+      ) : visibleCatalogue.length === 0 ? (
         <p className="text-sm text-gray-400">No products available at this store right now.</p>
       ) : filteredCatalogue.length === 0 ? (
         <p ref={productGridRef} className="text-sm text-gray-400">{search.trim() ? `No Express items match "${search.trim()}".` : `No products in "${activeCategory}" right now.`}</p>
       ) : (
-        <div ref={productGridRef} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {filteredCatalogue.map(({ product, pricePerUnit, mrp, discountPercent, stockQty }) => {
-            const qty = qtyInCart(product._id);
-            const isKg = product.unit === 'kg';
-            const minOrderQty = product.minOrderQty || 0.25;
-            const maxOrderQty = product.maxOrderQty;
-            const addCeiling = effectiveMax(stockQty, maxOrderQty);
-            const weightOptions = isKg ? weightOptionsFor(minOrderQty) : [];
-            return (
-              <div key={product._id} className="bg-white border rounded-xl p-3 flex flex-col transition hover:shadow-md">
-                <Link to={`/express/product/${product._id}`} className="block">
-                  <div className="w-full aspect-square rounded-lg bg-gray-100 mb-2 flex items-center justify-center overflow-hidden">
-                    {product.image
-                      ? <img src={imgCard(product.image)} alt={product.name} loading="lazy" className="w-full h-full object-cover" />
-                      : <FiZap className="text-gray-300" size={24} />}
-                  </div>
-                  <p className="font-bold text-sm text-gray-800 truncate">{product.name}</p>
-                </Link>
-                <p className="text-xs text-gray-400 mb-2 flex items-center gap-1 flex-wrap">
-                  <span>₹{pricePerUnit}/{product.unit}</span>
-                  {mrp > pricePerUnit && (
-                    <>
-                      <span className="line-through text-gray-300">₹{mrp}</span>
-                      <span className="text-[10px] font-bold text-emerald-600">{discountPercent}% off</span>
-                    </>
-                  )}
-                </p>
-
-                {/* Pack-size selector stays visible and editable even once the
-                    item is in the cart (it used to disappear after the first
-                    Add, leaving the customer stuck incrementing by whatever
-                    size they happened to pick first, with no way to tell what
-                    each +/- tap was adding) — so the customer can switch from
-                    adding 250 g at a time to 1 kg at a time without having to
-                    remove the item and start over. */}
-                {isKg && qty === 0 && (
-                  <select value={stepFor(product._id, minOrderQty)} onChange={e => setWeightStep(w => ({ ...w, [product._id]: Number(e.target.value) }))}
-                    className="mb-1 border rounded-lg px-2 py-1 text-xs">
-                    {weightOptions.map(s => <option key={s.kg} value={s.kg}>{s.label}</option>)}
-                  </select>
-                )}
-                {isKg && qty > 0 && (
-                  // Exact quantity in the cart — pick 1 kg directly even if
-                  // 250 g is already added.
-                  <select value={qty} onChange={e => updateItem(product._id, Math.min(Number(e.target.value), addCeiling))}
-                    className="mb-1 border rounded-lg px-2 py-1 text-xs">
-                    {qtyOptionsFor(minOrderQty, addCeiling, qty).map(q => <option key={q} value={q}>{formatWeight(q)}</option>)}
-                  </select>
-                )}
-                {isKg && (
-                  <p className="text-[10px] text-gray-400 mb-1.5">
-                    {`Min ${formatWeight(minOrderQty)}`}{maxOrderQty != null ? ` · Max ${formatWeight(maxOrderQty)}` : ''}
-                    {qty > 0 ? ` · +/- adjusts by ${formatWeight(minOrderQty)}` : ''}
-                  </p>
-                )}
-
-                {/* Browsing and building a cart stay fully usable even while
-                    the store is on hold — only checkout (below) is gated,
-                    so nobody loses the items they picked out while waiting. */}
-                {qty === 0 ? (
-                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0}
-                    className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-40">
-                    {stockQty === 0 ? 'Out of stock' : 'Add'}
-                  </button>
-                ) : (
-                  <div className="mt-auto flex items-center justify-between bg-indigo-50 rounded-lg px-1 py-1">
-                    <button onClick={() => handleQtyChange(product._id, product.unit, -1, minOrderQty, stockQty, maxOrderQty)}
-                      className="w-7 h-7 rounded-md flex items-center justify-center bg-white text-indigo-700 shadow-sm active:scale-90 transition"><FiMinus size={14} /></button>
-                    <span className="font-bold text-sm text-indigo-900">{qty}{isKg ? ' kg' : ''}</span>
-                    <button onClick={() => handleQtyChange(product._id, product.unit, 1, minOrderQty, stockQty, maxOrderQty)}
-                      disabled={qty >= addCeiling}
-                      className="w-7 h-7 rounded-md flex items-center justify-center bg-white text-indigo-700 shadow-sm active:scale-90 transition disabled:opacity-30 disabled:active:scale-100"><FiPlus size={14} /></button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div ref={productGridRef}>
+          {sectionGroups ? sectionGroups.map(g => (
+            <div key={g.name} className="mb-5">
+              <h2 className="text-sm font-black text-indigo-900 mb-2">{g.name} <span className="text-gray-400 font-semibold">· {g.items.length}</span></h2>
+              <div className={gridCls}>{g.items.map(renderCard)}</div>
+            </div>
+          )) : <div className={gridCls}>{filteredCatalogue.map(renderCard)}</div>}
         </div>
       )}
 
