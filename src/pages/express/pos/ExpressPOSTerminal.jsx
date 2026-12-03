@@ -887,7 +887,7 @@ export default function ExpressPOSTerminal() {
 
   // ── Online orders for this store ──────────────────────────────────
   const STATUS_STYLE = {
-    confirmed: 'bg-blue-100 text-blue-700', placed: 'bg-blue-100 text-blue-700', preparing: 'bg-amber-100 text-amber-700',
+    confirmed: 'bg-blue-100 text-blue-700', placed: 'bg-blue-100 text-blue-700', preparing: 'bg-amber-100 text-amber-700', packed: 'bg-orange-100 text-orange-700',
     out_for_delivery: 'bg-purple-100 text-purple-700', delivered: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-700',
   };
   const renderOrders = () => (
@@ -1138,7 +1138,7 @@ export default function ExpressPOSTerminal() {
       {/* View tabs */}
       <div className="bg-white border-b px-4 flex gap-1">
         {[['billing'], ['orders'], ['activity']].map(([k]) => {
-          const pending = k === 'orders' ? onlineOrders.filter(o => ['confirmed', 'placed', 'preparing'].includes(o.orderStatus)).length : 0;
+          const pending = k === 'orders' ? onlineOrders.filter(o => ['confirmed', 'placed', 'preparing', 'packed'].includes(o.orderStatus)).length : 0;
           return (
             <button key={k} onClick={() => setView(k)}
               className={`px-3 py-2 text-xs font-bold border-b-2 ${view === k ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-gray-500'}`}>

@@ -8,16 +8,8 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FiSearch, FiZap, FiPackage, FiFileText } from 'react-icons/fi';
 import api from '../../utils/api';
-
-const STATUS_LABEL = {
-  placed: 'Placed', confirmed: 'Confirmed', preparing: 'Preparing',
-  out_for_delivery: 'Out for Delivery', delivered: 'Delivered', cancelled: 'Cancelled',
-};
-const STATUS_COLOR = {
-  placed: 'bg-gray-100 text-gray-600', confirmed: 'bg-blue-100 text-blue-700',
-  preparing: 'bg-amber-100 text-amber-700', out_for_delivery: 'bg-indigo-100 text-indigo-700',
-  delivered: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-700',
-};
+import OrderPhaseStepper from '../../components/express/OrderPhaseStepper';
+import { STATUS_LABEL, STATUS_COLOR } from '../../utils/expressPhases';
 
 export default function ExpressMyOrders() {
   const [orders, setOrders] = useState(null);
@@ -83,6 +75,12 @@ export default function ExpressMyOrders() {
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 mb-2">{new Date(o.createdAt).toLocaleString('en-IN')}</p>
+                {o.paymentStatus === 'paid' && <OrderPhaseStepper order={o} />}
+                {o.rider?.name && o.orderStatus === 'out_for_delivery' && (
+                  <p className="text-xs bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-2 text-indigo-900">
+                    🛵 <b>{o.rider.name}</b> is bringing your order{o.rider.phone ? <> · <a href={`tel:${o.rider.phone}`} className="font-bold underline">Call {o.rider.phone}</a></> : null}
+                  </p>
+                )}
                 <ul className="text-xs text-gray-600 mb-2">
                   {o.items?.map((it, i) => it.status === 'declined'
                     ? <li key={i} className="text-red-500"><span className="line-through">{it.name} × {it.quantity}</span> — not available{it.declineReason ? ` (${it.declineReason})` : ''} · refund ₹{it.refundAmount}</li>

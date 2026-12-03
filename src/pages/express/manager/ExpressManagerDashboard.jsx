@@ -13,6 +13,8 @@ import {
   FiBluetooth, FiPrinter, FiBell,
 } from 'react-icons/fi';
 import OrderMapPin from '../../../components/express/OrderMapPin';
+import OrderPhaseStepper from '../../../components/express/OrderPhaseStepper';
+import { STATUS_LABEL, STATUS_COLOR, nextPhase, laterPhases } from '../../../utils/expressPhases';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../../components/express/OrderSearch';
 import { OwnerOverview, OwnerCatalogTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
@@ -179,31 +181,31 @@ export default function ExpressManagerDashboard() {
   );
 }
 
-const NEXT_STATUS = {
-  confirmed: 'preparing',
-  preparing: 'out_for_delivery',
-  out_for_delivery: 'delivered',
-};
-const NEXT_LABEL = {
-  confirmed: 'Start Preparing',
-  preparing: 'Out for Delivery',
-  out_for_delivery: 'Mark Delivered',
-};
-
 export function OrdersTab({ readOnly = false }) {
   const [expenseForm, setExpenseForm] = useState({}); // orderId -> { partner, amount }
   // Store-level orders: the backend scopes this to the caller's own store.
   const [filters, setFilters] = useState({ ...blankFilters });
   const { orders, summary, total, hasMore, loading, reload: load, loadMore } = useOrderSearch(expressManagerApi, '/orders', filters);
 
-  const advance = async (order) => {
-    const next = NEXT_STATUS[order.orderStatus];
-    if (!next) return;
+  // Move an order to a later phase. Going out for delivery asks for the rider (name + mobile, remembered for next time).
+  const [riderFor, setRiderFor] = useState(null); // { order, status }
+  const [rider, setRider] = useState(() => { try { return JSON.parse(localStorage.getItem('express_last_rider') || '{}'); } catch { return {}; } });
+  const setPhase = async (order, status, extra = {}) => {
     try {
-      await expressManagerApi.patch(`/orders/${order._id}/status`, { status: next });
-      toast.success(`Order marked ${next.replace(/_/g, ' ')}`);
-      load();
-    } catch { toast.error('Failed to update order'); }
+      await expressManagerApi.patch(`/orders/${order._id}/status`, { status, ...extra });
+      toast.success(`Order marked ${(STATUS_LABEL[status] || status).toLowerCase()}`);
+      setRiderFor(null); load();
+    } catch (e) { toast.error(e?.response?.data?.message || 'Failed to update order'); }
+  };
+  const advance = (order, status) => {
+    const next = status || nextPhase(order.orderStatus)?.key;
+    if (!next) return;
+    if (next === 'out_for_delivery') { setRiderFor({ order, status: next }); return; }
+    setPhase(order, next);
+  };
+  const sendOut = () => {
+    try { localStorage.setItem('express_last_rider', JSON.stringify(rider)); } catch { /* ignore */ }
+    setPhase(riderFor.order, 'out_for_delivery', { riderName: rider.name || '', riderPhone: rider.phone || '' });
   };
 
   const saveExpense = async (orderId) => {
@@ -226,8 +228,9 @@ export function OrdersTab({ readOnly = false }) {
         <div key={o._id} className="bg-white border rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
             <p className="font-bold text-gray-800">{o.orderId}</p>
-            <span className="text-xs font-bold px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">{o.orderStatus.replace(/_/g, ' ')}</span>
+            <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_COLOR[o.orderStatus] || 'bg-indigo-100 text-indigo-700'}`}>{STATUS_LABEL[o.orderStatus] || o.orderStatus.replace(/_/g, ' ')}</span>
           </div>
+          <OrderPhaseStepper order={o} />
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
           <p className="text-xs text-gray-500 mb-1">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
           <OrderMapPin order={o} />
@@ -241,10 +244,33 @@ export function OrdersTab({ readOnly = false }) {
           {!readOnly && <DeclinePanel order={o} onDone={load} />}
           {o.paymentStatus === 'paid' && <a href={`/express/invoice/${o.orderId}`} target="_blank" rel="noreferrer" className="inline-block mb-2 mr-2 text-xs font-bold text-indigo-600 underline">View invoice</a>}
 
-          {!readOnly && NEXT_STATUS[o.orderStatus] && (
-            <button onClick={() => advance(o)} className="mb-2 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">
-              {NEXT_LABEL[o.orderStatus]}
-            </button>
+          {o.rider?.name && <p className="text-xs text-gray-600 mb-2">🛵 Rider: <b>{o.rider.name}</b>{o.rider.phone ? <> · <a href={`tel:${o.rider.phone}`} className="text-indigo-600 underline">{o.rider.phone}</a></> : null}</p>}
+          {!readOnly && nextPhase(o.orderStatus) && o.orderStatus !== 'cancelled' && (
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <button onClick={() => advance(o)} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+                {nextPhase(o.orderStatus).action}
+              </button>
+              {laterPhases(o.orderStatus).length > 1 && (
+                <select value="" onChange={e => e.target.value && advance(o, e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs text-gray-600 bg-white">
+                  <option value="">Jump to…</option>
+                  {laterPhases(o.orderStatus).slice(1).map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+                </select>
+              )}
+            </div>
+          )}
+          {riderFor?.order._id === o._id && (
+            <div className="mb-2 border border-indigo-200 bg-indigo-50 rounded-xl p-3 grid gap-2">
+              <p className="text-xs font-bold text-indigo-900">Who is delivering this order?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <input placeholder="Rider name" value={rider.name || ''} onChange={e => setRider(r => ({ ...r, name: e.target.value }))} className="border rounded-lg px-2.5 py-2 text-sm bg-white" />
+                <input placeholder="Rider mobile" inputMode="numeric" value={rider.phone || ''} onChange={e => setRider(r => ({ ...r, phone: e.target.value }))} className="border rounded-lg px-2.5 py-2 text-sm bg-white" />
+              </div>
+              <div className="flex gap-2">
+                <button onClick={sendOut} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Send out for delivery</button>
+                <button onClick={() => setRiderFor(null)} className="px-3 py-1.5 rounded-lg border text-xs">Cancel</button>
+              </div>
+              <p className="text-[11px] text-indigo-700">The customer sees the rider's name and number. You can leave them blank.</p>
+            </div>
           )}
 
           {!readOnly && <div className="flex items-center gap-2 pt-2 border-t mt-2">
@@ -274,7 +300,7 @@ function DeclinePanel({ order, onDone }) {
   const [reason, setReason] = useState('');
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
-  const canDecline = order.paymentStatus === 'paid' && ['confirmed', 'preparing'].includes(order.orderStatus);
+  const canDecline = order.paymentStatus === 'paid' && ['confirmed', 'preparing', 'packed'].includes(order.orderStatus);
   const active = (order.items || []).filter(i => i.status !== 'declined');
   if (!canDecline || active.length === 0) return null;
 

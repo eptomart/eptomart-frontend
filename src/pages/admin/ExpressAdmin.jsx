@@ -211,17 +211,17 @@ function DashboardTab({ stores }) {
 // is built from.
 // ══════════════════════════════════════════════
 const ORDER_STATUS_LABELS = {
-  placed: 'Placed', confirmed: 'Confirmed', preparing: 'Preparing',
+  placed: 'Placed', confirmed: 'Confirmed', preparing: 'Picking & packing', packed: 'Packed',
   out_for_delivery: 'Out for Delivery', delivered: 'Delivered', cancelled: 'Cancelled',
 };
 const ORDER_STATUS_COLORS = {
   placed: { bg: '#f3f4f6', fg: '#4b5563' }, confirmed: { bg: '#dbeafe', fg: '#1d4ed8' },
-  preparing: { bg: '#fef3c7', fg: '#b45309' }, out_for_delivery: { bg: '#e0e7ff', fg: '#4338ca' },
+  preparing: { bg: '#fef3c7', fg: '#b45309' }, packed: { bg: '#ffedd5', fg: '#c2410c' }, out_for_delivery: { bg: '#e0e7ff', fg: '#4338ca' },
   delivered: { bg: '#dcfce7', fg: '#16a34a' }, cancelled: { bg: '#fee2e2', fg: '#dc2626' },
 };
 // Forward-only next step for the "Advance" button — mirrors ADMIN_ORDER_STEPS
 // in expressAdminController.js; cancelling is offered separately.
-const NEXT_ORDER_STEP = { placed: 'confirmed', confirmed: 'preparing', preparing: 'out_for_delivery', out_for_delivery: 'delivered' };
+const NEXT_ORDER_STEP = { placed: 'confirmed', confirmed: 'preparing', preparing: 'packed', packed: 'out_for_delivery', out_for_delivery: 'delivered' };
 
 function OrdersTab({ stores }) {
   // Cross-store search: date, store, item, location, status, payment, customer.

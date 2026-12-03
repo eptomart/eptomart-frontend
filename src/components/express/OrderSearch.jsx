@@ -9,7 +9,7 @@ import toast from 'react-hot-toast';
 import { FiDownload, FiSearch } from 'react-icons/fi';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
-const STATUS_OPTIONS = [['', 'All statuses'], ['placed', 'Placed'], ['confirmed', 'Confirmed'], ['preparing', 'Preparing'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+const STATUS_OPTIONS = [['', 'All statuses'], ['placed', 'Placed'], ['confirmed', 'Confirmed'], ['preparing', 'Picking & packing'], ['packed', 'Packed'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
 const STATUS_LABEL = Object.fromEntries(STATUS_OPTIONS.filter(([k]) => k));
 
 // Calendar day in IST as YYYY-MM-DD, `offset` days from today
