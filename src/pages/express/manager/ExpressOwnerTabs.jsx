@@ -11,6 +11,7 @@ import { FiPlus, FiSearch, FiToggleLeft, FiToggleRight, FiTrash2 } from 'react-i
 import expressManagerApi from '../../../utils/expressManagerApi';
 import OwnerProductCard from '../../../components/express/OwnerProductCard';
 import CategoryManager from '../../../components/express/CategoryManager';
+import AiDescription from '../../../components/express/AiDescription';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/express/StoreDeliveryPanels';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -199,7 +200,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
           <input type="number" min="0" max="28" step="any" placeholder="GST % (blank = store default)" value={form.gstRate} onChange={e => setForm(f => ({ ...f, gstRate: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <input placeholder="HSN code (optional)" value={form.hsnCode} onChange={e => setForm(f => ({ ...f, hsnCode: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <label className="flex items-center gap-2 text-xs text-gray-600"><input type="checkbox" checked={form.online} onChange={e => setForm(f => ({ ...f, online: e.target.checked }))} /> Show in online shop</label>
-          <textarea placeholder="Description (optional)" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm col-span-2" rows={2} />
+          <AiDescription className="col-span-2" value={form.description} onChange={v => setForm(f => ({ ...f, description: v }))} name={form.name} category={form.category} unit={form.unit} />
           <div className="col-span-2 flex gap-2">
             <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold disabled:opacity-50">{saving ? 'Saving…' : 'Create & add'}</button>
             <button type="button" onClick={() => setShowNew(false)} className="px-4 py-2 rounded-lg border text-sm">Cancel</button>

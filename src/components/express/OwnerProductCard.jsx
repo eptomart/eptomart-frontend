@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import expressManagerApi from '../../utils/expressManagerApi';
+import AiDescription from './AiDescription';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const errMsg = (e, d) => e?.response?.data?.message || d;
@@ -44,6 +45,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
   const [refill, setRefill] = useState(it.autoRefillTo ?? '');
   const [plu, setPlu] = useState(it.plu ?? '');
   const [minQ, setMinQ] = useState(it.minQty ?? ''); const [maxQ, setMaxQ] = useState(it.maxQty ?? '');
+  const [desc, setDesc] = useState(it.description || '');
   const effCost = a88Item ? (a88.landing ?? '') : costIn;
 
   useEffect(() => {
@@ -224,6 +226,13 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                 <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-3 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-50">Save</button>
                 {it.pluIsCustom && <button disabled={busy} onClick={() => savePlu(null)} className="px-3 py-2.5 rounded-xl border text-xs text-gray-600">Reset</button>}
               </div>
+              {it.isOwn && (
+                <div>
+                  <p className="text-[11px] text-gray-500 mb-1">Description (shown to customers)</p>
+                  <AiDescription value={desc} onChange={setDesc} name={it.name} category={it.category} unit={it.unit} rows={3} />
+                  {desc !== (it.description || '') && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { description: desc }), 'Description saved')} className="mt-1 px-3 py-1.5 rounded-lg border text-xs font-bold">Save description</button>}
+                </div>
+              )}
               {it.isOwn && (
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-gray-500 w-20">Category</span>
