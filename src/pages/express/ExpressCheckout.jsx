@@ -252,7 +252,7 @@ export default function ExpressCheckout() {
   // Express wallet (refunds from declined items land here) + where future
   // refunds should go: back to the wallet (instant) or the original payment.
   const [useWallet, setUseWallet] = useState(false);
-  const [refundPreference, setRefundPreference] = useState('wallet');
+  const refundPreference = 'wallet'; // refunds always land in the wallet; the customer can send them to the original payment from My Orders
 
   const [quote, setQuote] = useState(null);
   const [quoting, setQuoting] = useState(false);
@@ -829,18 +829,7 @@ export default function ExpressCheckout() {
             </div>
           )}
 
-          <div className="mt-3 pt-3 border-t">
-            <p className="text-xs font-bold text-gray-600 mb-1.5">If an item is unavailable, refund me to</p>
-            <div className="grid grid-cols-2 gap-2">
-              {[['wallet', 'Eptomart wallet', 'Instant'], ['source', 'Original payment', '5–7 working days']].map(([k, l, s]) => (
-                <button key={k} type="button" onClick={() => setRefundPreference(k)}
-                  className={`px-3 py-2 rounded-xl border-2 text-left text-xs transition ${refundPreference === k ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-100 text-gray-600'}`}>
-                  <span className="block font-bold">{l}</span><span className="text-[10px] text-gray-400">{s}</span>
-                </button>
-              ))}
-            </div>
-            <p className="text-[10px] text-gray-400 mt-1">You can change this later from My Orders. Amounts paid from your wallet always return to the wallet.</p>
-          </div>
+          <p className="text-[11px] text-gray-500 mt-3 pt-3 border-t">If a store can't supply an item, its value is credited to your Eptomart wallet instantly and used automatically at your next Express checkout. You can send it back to your original payment from My Orders.</p>
           {slot && (
             <p className="text-xs text-indigo-600 font-semibold mt-2">
               Delivering {slot.isNextDay ? 'tomorrow' : 'today'}, {slot.label}
