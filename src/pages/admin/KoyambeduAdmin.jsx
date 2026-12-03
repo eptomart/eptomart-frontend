@@ -64,7 +64,7 @@ function generateReportHtml(title, subtitle, content) {
     .summary-row { display: flex; justify-content: space-between; padding: 3px 0; }
     .label { color: #6b7280; }
     .value { font-weight: bold; color: #14532d; }
-    .sa-header { background: #ecfdf5; padding: 6px 10px; margin: 14px 0 6px; border-left: 3px solid #16a34a; font-weight: bold; font-size: 13px; }
+    .sa-header { background: #ecfdf5; padding: 6px 10px; margin: 14px 0 6px; border-left: 3px solid var(--brand-2,#16a34a); font-weight: bold; font-size: 13px; }
     .page-break { page-break-before: always; }
     @media print { button { display: none; } }
   </style>
@@ -1989,7 +1989,7 @@ export default function KoyambeduAdmin() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#14532d,#16a34a)' }} className="px-4 pt-8 pb-4">
+      <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-8 pb-4">
         <div className="flex items-center gap-3 mb-2">
           <button onClick={() => navigate(-1)} className="text-white">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -2057,7 +2057,7 @@ export default function KoyambeduAdmin() {
               const fmt = n => Number(n || 0).toLocaleString('en-IN');
               return (
                 <div className="mb-6 rounded-3xl p-5 text-white relative overflow-hidden"
-                  style={{ background: 'linear-gradient(135deg,#14532d 0%,#16a34a 55%,#65a30d 100%)', boxShadow: '0 10px 30px rgba(22,163,74,0.35)' }}>
+                  style={{ background: 'linear-gradient(135deg,#14532d 0%,var(--brand-2,#16a34a) 55%,#65a30d 100%)', boxShadow: '0 10px 30px rgba(22,163,74,0.35)' }}>
                   <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-green-100">Koyambedu Daily · Our journey so far</p>
                   <div className="grid grid-cols-2 gap-4 mt-3">
                     <div>
@@ -2149,7 +2149,7 @@ export default function KoyambeduAdmin() {
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs" />
               <button onClick={saveHeroVideo} disabled={heroSaving}
                 className="text-xs font-bold text-white px-4 py-2 rounded-xl active:scale-95 transition disabled:opacity-60"
-                style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+                style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
                 {heroSaving ? 'Saving…' : 'Save Video Settings'}
               </button>
             </div>
@@ -4404,7 +4404,7 @@ export default function KoyambeduAdmin() {
                     {/* Summary cards */}
                     <div className="grid grid-cols-2 gap-2">
                       {[
-                        ['Amount Received',    `₹${s.totalReceived?.toFixed(0)}`,          '#f0fdf4','#16a34a'],
+                        ['Amount Received',    `₹${s.totalReceived?.toFixed(0)}`,          '#f0fdf4','var(--brand-2,#16a34a)'],
                         ['Procurement to SA',  `₹${s.totalProcurement?.toFixed(0)}`,        '#eff6ff','#2563eb'],
                         ['SA Commission',      `₹${s.totalSaCommission?.toFixed(0)}`,       '#faf5ff','#9333ea'],
                         ['Eptomart Comm.',     `₹${s.totalEptomartCommission?.toFixed(0)}`, '#fff7ed','#ea580c'],

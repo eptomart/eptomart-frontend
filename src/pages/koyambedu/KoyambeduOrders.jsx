@@ -17,7 +17,7 @@ const STATUS_CONFIG = {
   pending_confirmation:   { label: 'Awaiting Confirmation', color: '#d97706', bg: '#fffbeb',   Icon: FiClock },
   sa_review_submitted:    { label: 'Under Review',          color: '#9333ea', bg: '#faf5ff',   Icon: FiClock },
   price_revision_pending: { label: 'Price Revision',        color: '#ea580c', bg: '#fff7ed',   Icon: FiAlertTriangle },
-  confirmed:              { label: 'Confirmed',             color: '#16a34a', bg: '#f0fdf4',   Icon: FiCheckCircle },
+  confirmed:              { label: 'Confirmed',             color: 'var(--brand-2,#16a34a)', bg: '#f0fdf4',   Icon: FiCheckCircle },
   packing:                { label: 'Packing',               color: '#9333ea', bg: '#faf5ff',   Icon: FiPackage },
   dispatched:             { label: 'On the Way',            color: '#0284c7', bg: '#e0f2fe',   Icon: FiTruck },
   delivered:              { label: 'Delivered',             color: '#059669', bg: '#d1fae5',   Icon: FiHome },
@@ -265,11 +265,11 @@ export default function KoyambeduOrders() {
                       return (
                         <div key={s} className="flex items-center gap-1 shrink-0">
                           <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition`}
-                            style={{ background: done ? '#16a34a' : '#e5e7eb', color: done ? '#fff' : '#9ca3af' }}>
+                            style={{ background: done ? 'var(--brand-2,#16a34a)' : '#e5e7eb', color: done ? '#fff' : '#9ca3af' }}>
                             {i + 1}
                           </div>
                           {i < arr.length - 1 && (
-                            <div className="w-6 h-0.5 rounded-full" style={{ background: done ? '#16a34a' : '#e5e7eb' }} />
+                            <div className="w-6 h-0.5 rounded-full" style={{ background: done ? 'var(--brand-2,#16a34a)' : '#e5e7eb' }} />
                           )}
                         </div>
                       );

@@ -17,15 +17,15 @@ export default function EptoFreshCart() {
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center"
         style={{ background: '#F5F4F2', paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="w-24 h-24 rounded-3xl flex items-center justify-center mb-2"
-          style={{ background: '#fff4e6', border: '1.5px solid rgba(244,148,28,0.15)' }}>
-          <FiShoppingBag size={40} style={{ color: '#f4941c', opacity: 0.5 }} />
+          style={{ background: '#fff4e6', border: '1.5px solid rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
+          <FiShoppingBag size={40} style={{ color: 'var(--brand,#f4941c)', opacity: 0.5 }} />
         </div>
         <p className="text-gray-900 font-bold text-xl">Your cart is empty</p>
         <p className="text-gray-400 text-sm">Add fresh proteins from nearby shops</p>
         <button
           onClick={() => navigate('/eptofresh')}
           className="mt-2 px-8 py-3.5 rounded-2xl font-bold text-white text-sm"
-          style={{ background: '#f4941c', boxShadow: '0 6px 20px rgba(244,148,28,0.4)' }}>
+          style={{ background: 'var(--brand,#f4941c)', boxShadow: '0 6px 20px rgb(var(--c-primary-500,244 148 28) / 0.4)' }}>
           Browse Sellers
         </button>
       </div>
@@ -89,7 +89,7 @@ export default function EptoFreshCart() {
               {item.image
                 ? <img src={imgThumb(item.image)} alt={item.name} className="w-12 h-12 rounded-xl object-cover shrink-0 bg-gray-100" />
                 : <div className="w-12 h-12 rounded-xl shrink-0 flex items-center justify-center" style={{ background: '#fff4e6' }}>
-                    <FiShoppingBag size={20} style={{ color: '#f4941c', opacity: 0.6 }} />
+                    <FiShoppingBag size={20} style={{ color: 'var(--brand,#f4941c)', opacity: 0.6 }} />
                   </div>}
 
               <div className="flex-1 min-w-0">
@@ -102,14 +102,14 @@ export default function EptoFreshCart() {
                 <button
                   onClick={() => updateQuantity({ productId: pid, variantId: item.variantId, quantity: item.quantity - 1, price: item.price, name: item.name, image: item.image, weight: item.weight, label: item.label, cutType: item.cutType, sellerId: cart?.seller?._id })}
                   className="w-7 h-7 rounded-full flex items-center justify-center"
-                  style={{ background: '#fff4e6', border: '1.5px solid #f4941c' }}>
-                  {item.quantity === 1 ? <FiTrash2 size={12} style={{ color: '#f4941c' }} /> : <FiMinus size={12} style={{ color: '#f4941c' }} />}
+                  style={{ background: '#fff4e6', border: '1.5px solid var(--brand,#f4941c)' }}>
+                  {item.quantity === 1 ? <FiTrash2 size={12} style={{ color: 'var(--brand,#f4941c)' }} /> : <FiMinus size={12} style={{ color: 'var(--brand,#f4941c)' }} />}
                 </button>
                 <span className="text-gray-900 font-black text-sm w-4 text-center">{item.quantity}</span>
                 <button
                   onClick={() => updateQuantity({ productId: pid, variantId: item.variantId, quantity: item.quantity + 1, price: item.price, name: item.name, image: item.image, weight: item.weight, label: item.label, cutType: item.cutType, sellerId: cart?.seller?._id })}
                   className="w-7 h-7 rounded-full flex items-center justify-center"
-                  style={{ background: '#f4941c', boxShadow: '0 3px 8px rgba(244,148,28,0.4)' }}>
+                  style={{ background: 'var(--brand,#f4941c)', boxShadow: '0 3px 8px rgb(var(--c-primary-500,244 148 28) / 0.4)' }}>
                   <FiPlus size={12} className="text-white" />
                 </button>
               </div>
@@ -147,7 +147,7 @@ export default function EptoFreshCart() {
         <button
           onClick={handleCheckout}
           className="w-full py-4 rounded-2xl font-bold text-white text-base"
-          style={{ background: 'linear-gradient(135deg,#f97316,#f4941c)', boxShadow: '0 8px 28px rgba(244,148,28,0.45)' }}>
+          style={{ background: 'linear-gradient(135deg,#f97316,var(--brand,#f4941c))', boxShadow: '0 8px 28px rgb(var(--c-primary-500,244 148 28) / 0.45)' }}>
           {isLoggedIn() ? `Proceed to Checkout  ₹${cartTotal.toFixed(0)} →` : `Login to Checkout  ₹${cartTotal.toFixed(0)} →`}
         </button>
       </div>

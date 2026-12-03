@@ -261,7 +261,7 @@ export default function KoyambeduScheduleAdmin() {
           <div className="col-span-1">
             <button onClick={handleGenerate} disabled={generating}
               className="w-full h-full rounded-xl text-white text-xs font-bold transition active:scale-95"
-              style={{ background: 'linear-gradient(135deg,#16a34a,#059669)', minHeight: 60 }}>
+              style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)', minHeight: 60 }}>
               {generating ? 'Generating…' : '+ Generate\nNext 14 Days'}
             </button>
           </div>
@@ -319,7 +319,7 @@ export default function KoyambeduScheduleAdmin() {
           <p className="text-gray-400 text-sm mb-3">No schedules found.</p>
           <button onClick={handleGenerate} disabled={generating}
             className="text-white font-bold px-5 py-2.5 rounded-xl text-sm"
-            style={{ background: 'linear-gradient(135deg,#16a34a,#059669)' }}>
+            style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)' }}>
             {generating ? 'Generating…' : '+ Generate Next 14 Days'}
           </button>
         </div>
@@ -582,7 +582,7 @@ function BookingSettings({ onChanged }) {
       </div>
 
       <button onClick={save} disabled={saving}
-        className="text-white text-xs font-bold px-5 py-2 rounded-xl disabled:opacity-50" style={{ background: 'linear-gradient(135deg,#16a34a,#059669)' }}>
+        className="text-white text-xs font-bold px-5 py-2 rounded-xl disabled:opacity-50" style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)' }}>
         {saving ? 'Saving…' : 'Save booking settings'}
       </button>
 

@@ -763,7 +763,7 @@ export default function FruitBasketCheckout() {
               {quote.couponDiscount > 0 && (
                 <div className="flex justify-between text-sm py-1">
                   <span className="text-gray-600">Coupon ({quote.couponCode})</span>
-                  <span className="font-semibold" style={{ color: '#16a34a' }}>− ₹{quote.couponDiscount}</span>
+                  <span className="font-semibold" style={{ color: 'var(--brand-2,#16a34a)' }}>− ₹{quote.couponDiscount}</span>
                 </div>
               )}
               {quote.deliveryChargePending && (

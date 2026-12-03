@@ -17,8 +17,8 @@ import toast from 'react-hot-toast';
 import { imgThumb } from '../utils/cloudinary';
 
 const TABS = [
-  { key: 'eptomart',   label: 'Eptomart',        emoji: '🛒', color: '#f4941c' },
-  { key: 'koyambedu',  label: 'Koyambedu Daily',  emoji: '🥬', color: '#16a34a' },
+  { key: 'eptomart',   label: 'Eptomart',        emoji: '🛒', color: 'var(--brand,#f4941c)' },
+  { key: 'koyambedu',  label: 'Koyambedu Daily',  emoji: '🥬', color: 'var(--brand-2,#16a34a)' },
   { key: 'eptofresh',  label: 'EptoFresh',         emoji: '🥩', color: '#ea580c' },
   { key: 'uzhavar',    label: 'Uzhavar',           emoji: '🌾', color: '#0d9488' },
 ];

@@ -276,7 +276,7 @@ export default function KoyambeduWallet() {
                 </button>
                 <button type="submit" disabled={submitting}
                   className="flex-1 py-3 rounded-xl text-sm font-bold text-white active:scale-95 transition disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+                  style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
                   {submitting ? 'Submitting…' : 'Submit Request'}
                 </button>
               </div>

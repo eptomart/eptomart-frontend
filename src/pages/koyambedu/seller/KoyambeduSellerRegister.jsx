@@ -54,7 +54,7 @@ export default function KoyambeduSellerRegister() {
   return (
     <div className="min-h-screen bg-green-50 pb-20">
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#14532d,#16a34a)' }} className="px-4 pt-10 pb-6 text-white">
+      <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-10 pb-6 text-white">
         <button onClick={() => step > 1 ? setStep(s => s-1) : navigate('/koyambedu')} className="mb-3 text-white/80 text-sm flex items-center gap-1">
           ← Back
         </button>

@@ -19,10 +19,10 @@ const VERTICALS = [
     name: 'Koyambedu Daily',
     tagline: 'Fresh fruits & vegetables',
     emoji: '🥬',
-    gradient: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+    gradient: 'linear-gradient(135deg, var(--brand-2,#16a34a) 0%, #15803d 100%)',
     bg: '#f0fdf4',
     border: '#86efac',
-    accent: '#16a34a',
+    accent: 'var(--brand-2,#16a34a)',
     path: '/koyambedu/shop',
     hasCats: true,
   },
@@ -69,7 +69,7 @@ const PALETTE = [
   { bg: '#fff7ed', icon: '#f97316' },
   { bg: '#fdf4ff', icon: '#a855f7' },
   { bg: '#ecfeff', icon: '#06b6d4' },
-  { bg: '#f0fdf4', icon: '#16a34a' },
+  { bg: '#f0fdf4', icon: 'var(--brand-2,#16a34a)' },
   { bg: '#fefce8', icon: '#d97706' },
   { bg: '#fff1f2', icon: '#e11d48' },
   { bg: '#eff6ff', icon: '#2563eb' },
@@ -206,9 +206,9 @@ export default function Categories() {
                 onClick={() => handleCatTabChange('koyambedu')}
                 className="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all"
                 style={{
-                  background: activeId === 'koyambedu' ? '#16a34a' : '#f0fdf4',
-                  color:      activeId === 'koyambedu' ? '#fff' : '#16a34a',
-                  border:     `1.5px solid ${activeId === 'koyambedu' ? '#16a34a' : '#86efac'}`,
+                  background: activeId === 'koyambedu' ? 'var(--brand-2,#16a34a)' : '#f0fdf4',
+                  color:      activeId === 'koyambedu' ? '#fff' : 'var(--brand-2,#16a34a)',
+                  border:     `1.5px solid ${activeId === 'koyambedu' ? 'var(--brand-2,#16a34a)' : '#86efac'}`,
                 }}>
                 🥬 Koyambedu Daily
               </button>

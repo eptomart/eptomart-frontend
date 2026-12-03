@@ -335,7 +335,7 @@ export default function KoyambeduProductDetail() {
           {product.category?.name && (
             <div className="mb-2">
               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}>
+                style={{ background: '#f0fdf4', color: 'var(--brand-2,#16a34a)', border: '1px solid #bbf7d0' }}>
                 <FiTag size={9} /> {product.category.name}
               </span>
             </div>
@@ -582,7 +582,7 @@ export default function KoyambeduProductDetail() {
               {/* Tap hint when no variant picked yet */}
               {!activeVariant && (
                 <div className="mt-3 rounded-xl px-4 py-3 text-center"
-                  style={{ background: '#f0fdf4', border: '1.5px dashed #16a34a' }}>
+                  style={{ background: '#f0fdf4', border: '1.5px dashed var(--brand-2,#16a34a)' }}>
                   <p className="text-green-700 text-sm font-bold">👆 Tap a range above to set quantity</p>
                 </div>
               )}
@@ -590,7 +590,7 @@ export default function KoyambeduProductDetail() {
               {activeVariant && (
                 <button onClick={() => setShowQtySheet(true)}
                   className="mt-3 w-full flex items-center justify-between rounded-xl px-4 py-3 active:scale-[0.98] transition"
-                  style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '2px solid #16a34a' }}>
+                  style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '2px solid var(--brand-2,#16a34a)' }}>
                   <div className="text-left">
                     <p className="text-[10px] text-green-600 font-bold uppercase tracking-wide">Selected</p>
                     <p className="text-green-800 font-black text-base">{qty} {product.unit}
@@ -652,7 +652,7 @@ export default function KoyambeduProductDetail() {
                   onClick={() => setQty(q => Math.min(product.maxQty || 500, parseFloat((q + step).toFixed(2))))}
                   disabled={qty >= (product.maxQty || 500)}
                   className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl text-white active:scale-90 transition disabled:opacity-40"
-                  style={{ background: '#16a34a', boxShadow: '0 4px 12px rgba(22,163,74,0.35)' }}>
+                  style={{ background: 'var(--brand-2,#16a34a)', boxShadow: '0 4px 12px rgba(22,163,74,0.35)' }}>
                   +
                 </button>
               </div>
@@ -709,8 +709,8 @@ export default function KoyambeduProductDetail() {
             className="flex items-center gap-1 font-bold px-3 py-2 rounded-xl text-xs transition active:scale-95 disabled:opacity-60 shrink-0"
             style={{
               background: '#f0fdf4',
-              color: '#16a34a',
-              border: '1.5px solid #16a34a',
+              color: 'var(--brand-2,#16a34a)',
+              border: '1.5px solid var(--brand-2,#16a34a)',
             }}
           >
             <FiShoppingCart size={12} />
@@ -771,7 +771,7 @@ export default function KoyambeduProductDetail() {
             {/* Active tier badge */}
             {activeVariant && (
               <div className="mb-3 rounded-xl px-3 py-2 flex items-center gap-2"
-                style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '1.5px solid #16a34a' }}>
+                style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '1.5px solid var(--brand-2,#16a34a)' }}>
                 <span className="text-green-700 text-xs font-black">
                   ✓ {activeVariant.toQty
                     ? `${activeVariant.fromQty}–${activeVariant.toQty} ${product.unit}`
@@ -856,7 +856,7 @@ export default function KoyambeduProductDetail() {
                 }}
                 disabled={!isOpenEndedActive && qty >= (maxQty ?? Infinity)}
                 className="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-2xl text-white active:scale-90 transition disabled:opacity-40 shrink-0"
-                style={{ background: 'linear-gradient(135deg,#16a34a,#059669)', boxShadow: '0 4px 16px rgba(22,163,74,0.4)' }}>
+                style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)', boxShadow: '0 4px 16px rgba(22,163,74,0.4)' }}>
                 +
               </button>
             </div>
@@ -888,7 +888,7 @@ export default function KoyambeduProductDetail() {
                 onClick={() => { handleAddToCart(); setShowQtySheet(false); }}
                 disabled={cartLoading || qtyInvalid}
                 className="flex-1 flex items-center justify-center gap-2 font-bold py-3.5 rounded-2xl text-sm transition active:scale-95 disabled:opacity-60"
-                style={{ background: '#f0fdf4', color: '#16a34a', border: '2px solid #16a34a' }}>
+                style={{ background: '#f0fdf4', color: 'var(--brand-2,#16a34a)', border: '2px solid var(--brand-2,#16a34a)' }}>
                 <FiShoppingCart size={15} />
                 {cartLoading ? '…' : cartQty > 0 ? 'Update Cart' : 'Add to Cart'}
               </button>

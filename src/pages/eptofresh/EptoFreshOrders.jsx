@@ -15,8 +15,8 @@ const STATUS_LABELS = {
   packed:           { label: 'Packed',           color: '#a78bfa', bg: 'rgba(167,139,250,0.1)' },
   admin_approved:   { label: 'Approved',         color: '#34d399', bg: 'rgba(52,211,153,0.1)' },
   porter_assigned:  { label: 'Driver Assigned',  color: '#60a5fa', bg: 'rgba(96,165,250,0.1)' },
-  picked_up:        { label: 'Picked Up',        color: '#f4941c', bg: 'rgba(244,148,28,0.1)' },
-  out_for_delivery: { label: 'On The Way',       color: '#f4941c', bg: 'rgba(244,148,28,0.1)' },
+  picked_up:        { label: 'Picked Up',        color: 'var(--brand,#f4941c)', bg: 'rgb(var(--c-primary-500,244 148 28) / 0.1)' },
+  out_for_delivery: { label: 'On The Way',       color: 'var(--brand,#f4941c)', bg: 'rgb(var(--c-primary-500,244 148 28) / 0.1)' },
   delivered:        { label: 'Delivered',        color: '#34d399', bg: 'rgba(52,211,153,0.1)' },
   cancelled:        { label: 'Cancelled',        color: '#f87171', bg: 'rgba(248,113,113,0.1)' },
   rejected:         { label: 'Rejected',         color: '#f87171', bg: 'rgba(248,113,113,0.1)' },
@@ -59,7 +59,7 @@ export default function EptoFreshOrders() {
         <div className="text-center py-20">
           <FiPackage size={40} className="text-gray-600 mx-auto mb-3" />
           <p className="text-gray-400">No orders yet</p>
-          <button onClick={() => navigate('/eptofresh')} className="mt-4 px-5 py-2 rounded-2xl text-sm font-bold" style={{ background: '#f4941c', color: '#fff' }}>Order Now</button>
+          <button onClick={() => navigate('/eptofresh')} className="mt-4 px-5 py-2 rounded-2xl text-sm font-bold" style={{ background: 'var(--brand,#f4941c)', color: '#fff' }}>Order Now</button>
         </div>
       )}
 
@@ -94,7 +94,7 @@ export default function EptoFreshOrders() {
                 <div className="flex gap-2">
                   {canTrack && (
                     <button onClick={e => { e.stopPropagation(); navigate(`/eptofresh/orders/${order._id}/tracking`); }}
-                      className="px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1" style={{ background: 'rgba(244,148,28,0.12)', color: '#f4941c' }}>
+                      className="px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)', color: 'var(--brand,#f4941c)' }}>
                       <FiMapPin size={10} /> Track
                     </button>
                   )}
@@ -171,12 +171,12 @@ export function EptoFreshOrderDetail() {
 
         {/* OTP Delivery confirmation */}
         {order.orderStatus === 'out_for_delivery' && (
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(244,148,28,0.08)', border: '1px solid rgba(244,148,28,0.2)' }}>
+          <div className="rounded-2xl p-4" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.08)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.2)' }}>
             <p className="text-orange-400 font-semibold mb-2">Confirm Delivery</p>
             <p className="text-gray-400 text-xs mb-3">Enter the OTP shown by the delivery person</p>
             <div className="flex gap-2">
               <input type="text" inputMode="numeric" maxLength={6} value={otp} onChange={e => setOtp(e.target.value)} placeholder="6-digit OTP" className="flex-1 px-3 py-2 rounded-xl text-gray-900 outline-none text-center tracking-widest font-bold text-lg" style={{ background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(255,255,255,0.1)', fontSize: '18px' }} />
-              <button onClick={confirmDelivery} disabled={confirming || otp.length < 4} className="px-4 py-2 rounded-xl font-bold text-gray-900 disabled:opacity-50" style={{ background: '#f4941c' }}>
+              <button onClick={confirmDelivery} disabled={confirming || otp.length < 4} className="px-4 py-2 rounded-xl font-bold text-gray-900 disabled:opacity-50" style={{ background: 'var(--brand,#f4941c)' }}>
                 {confirming ? '...' : 'Confirm'}
               </button>
             </div>

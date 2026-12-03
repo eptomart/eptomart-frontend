@@ -69,7 +69,7 @@ const SkeletonCard = () => (
 );
 
 // ── Section Header ─────────────────────────────────────────────
-function SectionHeader({ Icon, iconColor = '#f4941c', title, link, linkLabel = 'See all', dotColor = 'bg-orange-500' }) {
+function SectionHeader({ Icon, iconColor = 'var(--brand,#f4941c)', title, link, linkLabel = 'See all', dotColor = 'bg-orange-500' }) {
   return (
     <div className="flex items-center justify-between mb-1.5 px-4">
       <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ function SectionHeader({ Icon, iconColor = '#f4941c', title, link, linkLabel = '
 }
 
 // ── Product grid card (Blinkit-style) ─────────────────────────
-function ProductGridCard({ product: p, accent = '#f4941c', index = 0 }) {
+function ProductGridCard({ product: p, accent = 'var(--brand,#f4941c)', index = 0 }) {
   const navigate = useNavigate();
   const orig = p.price || 0;
   const disc = p.discountPrice && p.discountPrice < orig ? p.discountPrice : null;
@@ -882,8 +882,8 @@ function PromoBannersRow() {
 // TRUST STRIP — horizontal scroll on mobile
 // ══════════════════════════════════════════════════════════════
 const TRUST_ITEMS = [
-  { Icon: FiTruck,       color: '#f4941c', label: 'Direct Sourcing' },
-  { Icon: FiCheckCircle, color: '#16a34a', label: 'Fresh Quality' },
+  { Icon: FiTruck,       color: 'var(--brand,#f4941c)', label: 'Direct Sourcing' },
+  { Icon: FiCheckCircle, color: 'var(--brand-2,#16a34a)', label: 'Fresh Quality' },
   { Icon: FiShield,      color: '#3b82f6', label: 'Verified Sellers' },
   { Icon: FiTag,         color: '#9333ea', label: 'Secure Payments' },
   { Icon: FiRefreshCw,   color: '#0d9488', label: 'Reliable Delivery' },
@@ -912,7 +912,7 @@ function TrustStrip() {
 // ══════════════════════════════════════════════════════════════
 const PROMOS = [
   {
-    bg:   'linear-gradient(130deg, #065f46 0%, #16a34a 60%, #4ade80 100%)',
+    bg:   'linear-gradient(130deg, #065f46 0%, var(--brand-2,#16a34a) 60%, #4ade80 100%)',
     glow: 'rgba(74,222,128,0.4)',
     Icon: FiTruck,
     tag: '🚚 Limited Time',
@@ -1018,7 +1018,7 @@ const EPTOMART_CATS = [
   { name: 'Snacks & Namkeen',     short: 'Snacks',     slug: 'snacks-namkeen',     Icon: FaCookieBite,     color: '#ec4899', img: '/categories/snacks.jpg' },
   { name: 'Dry Fruits & Nuts',    short: 'Dry Fruits', slug: 'dry-fruits-nuts',    Icon: FaSeedling,       color: '#92400e', img: '/categories/dryfruits.jpg' },
   { name: 'Oils & Ghee',          short: 'Oils',       slug: 'oils-ghee',          Icon: FaWineBottle,     color: '#d97706', img: '/categories/oils.jpg' },
-  { name: 'Pickles & Condiments', short: 'Pickles',    slug: 'pickles-condiments', Icon: FaLemon,          color: '#16a34a', img: '/categories/pickles.jpg' },
+  { name: 'Pickles & Condiments', short: 'Pickles',    slug: 'pickles-condiments', Icon: FaLemon,          color: 'var(--brand-2,#16a34a)', img: '/categories/pickles.jpg' },
   { name: 'Bakery & Dairy',       short: 'Bakery',     slug: 'bakery-dairy',       Icon: FaBreadSlice,     color: '#f59e0b', img: '/categories/bakery.jpg' },
   { name: 'Health & Organic',     short: 'Organic',    slug: 'health-organic',     Icon: FaLeaf,           color: '#059669', img: '/categories/organic.jpg' },
 ];
@@ -1028,7 +1028,7 @@ function MobileCategoryStrip() {
   const { pathname } = useLocation();
 
   const cats = [
-    { key: 'all', label: 'All', img: null, Icon: FiGrid, color: '#f4941c', to: '/shop' },
+    { key: 'all', label: 'All', img: null, Icon: FiGrid, color: 'var(--brand,#f4941c)', to: '/shop' },
     ...EPTOMART_CATS.map(c => ({ key: c.slug, label: c.short, img: c.img, Icon: c.Icon, color: c.color, to: `/shop/${c.slug}` })),
   ];
 
@@ -1172,18 +1172,18 @@ function MobileHero() {
       <Link to="/shop"
         className="relative rounded-2xl overflow-hidden block active:scale-[0.99] transition-transform"
         style={{
-          background: 'radial-gradient(ellipse 120% 140% at 100% 0%, #1b4a7a 0%, #123660 38%, #0B1729 100%)',
+          background: 'radial-gradient(ellipse 120% 140% at 100% 0%, #1b4a7a 0%, #123660 38%, var(--nav-bg,#0B1729) 100%)',
           border: '1px solid rgba(255,255,255,0.06)',
         }}
       >
-        <div className="absolute pointer-events-none" style={{ width: 160, height: 160, borderRadius: '50%', top: -70, right: -40, background: 'radial-gradient(circle, rgba(244,148,28,0.22) 0%, transparent 65%)' }} />
+        <div className="absolute pointer-events-none" style={{ width: 160, height: 160, borderRadius: '50%', top: -70, right: -40, background: 'radial-gradient(circle, rgb(var(--c-primary-500,244 148 28) / 0.22) 0%, transparent 65%)' }} />
         <div className="relative z-10 px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="font-semibold" style={{ color: 'rgba(255,255,255,0.50)', fontSize: 10.5 }}>
               {greeting}{first ? `, ${first}` : ' 👋'}
             </p>
             <p className="text-white font-extrabold leading-tight tracking-tight" style={{ fontSize: 17 }}>
-              Fresh groceries, <span style={{ color: '#f4941c' }}>delivered fast</span>
+              Fresh groceries, <span style={{ color: 'var(--brand,#f4941c)' }}>delivered fast</span>
             </p>
             <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 10 }} className="mt-0.5 font-medium flex items-center gap-1.5 truncate">
               <FiTruck size={10} style={{ color: '#6DB651' }} className="flex-shrink-0" />
@@ -1191,7 +1191,7 @@ function MobileHero() {
             </p>
           </div>
           <span className="flex-shrink-0 text-white text-[10px] font-bold pl-3 pr-2.5 py-1.5 rounded-xl whitespace-nowrap inline-flex items-center gap-1"
-            style={{ background: 'linear-gradient(135deg,#ff9d30,#f4941c)', boxShadow: '0 4px 14px rgba(244,148,28,0.35)' }}>
+            style={{ background: 'linear-gradient(135deg,#ff9d30,var(--brand,#f4941c))', boxShadow: '0 4px 14px rgb(var(--c-primary-500,244 148 28) / 0.35)' }}>
             Shop now <FiArrowRight size={11} />
           </span>
         </div>
@@ -1210,7 +1210,7 @@ const HERO_SLIDES = [
     cta: 'Shop Now', to: '/shop',
   },
   {
-    gradient: 'linear-gradient(135deg, #15803d 0%, #16a34a 55%, #4ade80 100%)',
+    gradient: 'linear-gradient(135deg, #15803d 0%, var(--brand-2,#16a34a) 55%, #4ade80 100%)',
     tag: 'Market Fresh · Direct Delivery',
     title: 'Koyambedu\nDaily Fresh',
     sub: 'Vegetables · Fruits · Flowers · Temple',
@@ -1256,7 +1256,7 @@ function DesktopHero() {
           <p className="text-white/75 text-sm mt-2 font-medium">{s.sub}</p>
           <button onClick={() => navigate(s.to)}
             className="mt-4 inline-flex items-center gap-2 bg-white font-black text-sm px-6 py-2.5 rounded-2xl w-fit hover:shadow-xl hover:scale-105 transition-all active:scale-95"
-            style={{ color: '#f4941c' }}>
+            style={{ color: 'var(--brand,#f4941c)' }}>
             {s.cta} <FiArrowRight size={15} />
           </button>
         </div>
@@ -1287,7 +1287,7 @@ function DesktopHero() {
 function DesktopPromoGrid({ onScrollTo }) {
   const navigate = useNavigate();
   const banners = [
-    { gradient: 'linear-gradient(135deg,#14532d,#16a34a,#4ade80)', tag: 'MARKET FRESH',  Icon: FaCarrot,        title: 'Koyambedu Daily',    sub: 'Fresh Veggies · Fruits · Flowers', cta: 'Order Now', action: () => navigate('/koyambedu/choose') },
+    { gradient: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a),#4ade80)', tag: 'MARKET FRESH',  Icon: FaCarrot,        title: 'Koyambedu Daily',    sub: 'Fresh Veggies · Fruits · Flowers', cta: 'Order Now', action: () => navigate('/koyambedu/choose') },
     // Farmer Fresh / Proteins tiles — HIDDEN FOR NOW per request. Left here,
     // commented out, so they can be restored exactly as-is at launch.
     // { gradient: 'linear-gradient(135deg,#134e4a,#0f766e,#2dd4bf)', tag: 'FARM DIRECT',  Icon: FaTractor,        title: 'Farmer Fresh',       sub: 'உழவர் சந்தை · No middlemen',     cta: 'Explore',   action: () => navigate('/uzhavar') },
@@ -1818,7 +1818,7 @@ function KoyambeduShowcase() {
           style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '1.5px dashed #86efac' }}>
           <span style={{ fontSize: 36 }}>🌿</span>
           <p className="font-black text-sm" style={{ color: '#166534' }}>Fresh arrivals coming soon!</p>
-          <p className="text-xs text-center px-6" style={{ color: '#16a34a' }}>
+          <p className="text-xs text-center px-6" style={{ color: 'var(--brand-2,#16a34a)' }}>
             We're sourcing the best produce from Koyambedu market. Check back shortly.
           </p>
           <Link to="/koyambedu"
@@ -2043,8 +2043,8 @@ export default function Home() {
           {/* Desktop trust strip */}
           <div className="flex items-center justify-between gap-2 bg-white rounded-2xl px-5 py-2.5 border border-gray-100 shadow-sm mb-4">
             {[
-              { Icon: FiTruck,       color: '#f4941c', label: 'Fast Pan-India Delivery' },
-              { Icon: FiCheckCircle, color: '#16a34a', label: 'Verified Sellers' },
+              { Icon: FiTruck,       color: 'var(--brand,#f4941c)', label: 'Fast Pan-India Delivery' },
+              { Icon: FiCheckCircle, color: 'var(--brand-2,#16a34a)', label: 'Verified Sellers' },
               { Icon: FiRefreshCw,   color: '#3b82f6', label: '7-Day Easy Returns' },
               { Icon: FiTag,         color: '#9333ea', label: 'Direct Seller Prices' },
               { Icon: FiShield,      color: '#0d9488', label: 'Secure Razorpay Checkout' },

@@ -434,7 +434,7 @@ export default function KoyambeduSellerAdminDashboard() {
       )}
 
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#14532d,#16a34a)' }} className="px-4 pt-10 pb-4">
+      <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-10 pb-4">
         <div className="flex items-center gap-3 mb-1">
           <button onClick={() => navigate('/koyambedu')} className="text-white">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

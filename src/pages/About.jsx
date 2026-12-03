@@ -44,10 +44,10 @@ export default function About() {
 
       <main>
         {/* Hero */}
-        <section style={{ background: '#0B1729' }} className="py-20 px-4 text-center">
+        <section style={{ background: 'var(--nav-bg,#0B1729)' }} className="py-20 px-4 text-center">
           <div className="max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
-              About <span style={{ color: '#F4941C' }}>Eptomart</span>
+              About <span style={{ color: 'var(--brand,#f4941c)' }}>Eptomart</span>
             </h1>
             <p className="text-lg text-gray-300 leading-relaxed">
               Eptomart is a premium quality-focused ecommerce platform from <strong className="text-white">Eptosi Group of Companies</strong>.
@@ -88,7 +88,7 @@ export default function About() {
         {/* Brand statement */}
         <section className="py-16 px-4 bg-white">
           <div className="max-w-3xl mx-auto">
-            <div className="rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, #0B1729 0%, #0F2236 100%)' }}>
+            <div className="rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, var(--nav-bg,#0B1729) 0%, #0F2236 100%)' }}>
               <h2 className="text-2xl font-bold text-white mb-4">The Eptomart Promise</h2>
               <p className="text-gray-300 leading-relaxed">
                 Every product listed on Eptomart comes with our promise of authenticity.

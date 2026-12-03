@@ -1,6 +1,8 @@
 // ============================================
 // NAVBAR — Logo · Search (full-screen on mobile) · Cart · User
 // ============================================
+import FestiveLogo from './FestiveLogo';
+import HeaderLights from './HeaderLights';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -176,7 +178,7 @@ function MobileSearchOverlay({ onClose }) {
                 ))}
                 <button onClick={() => submit(query, 'koyambedu')}
                   className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold border-b border-gray-100"
-                  style={{ color: '#16a34a', background: '#f0fdf4' }}>
+                  style={{ color: 'var(--brand-2,#16a34a)', background: '#f0fdf4' }}>
                   <FiSearch size={14} /> All Koyambedu results for "{query}"
                 </button>
               </>
@@ -203,12 +205,12 @@ function MobileSearchOverlay({ onClose }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-gray-800 line-clamp-1">{p.name}</p>
                     </div>
-                    <span className="text-sm font-bold flex-shrink-0" style={{ color: '#f4941c' }}>
+                    <span className="text-sm font-bold flex-shrink-0" style={{ color: 'var(--brand,#f4941c)' }}>
                       ₹{p.price?.toLocaleString('en-IN')}
                     </span>
                   </button>
                 ))}
-                <button onClick={() => submit()} className="w-full flex items-center gap-2 px-4 py-3.5 text-sm font-bold" style={{ color: '#f4941c', background: '#fff7ed' }}>
+                <button onClick={() => submit()} className="w-full flex items-center gap-2 px-4 py-3.5 text-sm font-bold" style={{ color: 'var(--brand,#f4941c)', background: '#fff7ed' }}>
                   <FiSearch size={14} /> See all Eptomart results for "{query}"
                 </button>
               </>
@@ -222,7 +224,7 @@ function MobileSearchOverlay({ onClose }) {
             <p className="text-3xl mb-2">🔍</p>
             <p className="text-gray-700 font-semibold text-sm">No results for "{query}"</p>
             <p className="text-gray-400 text-xs mt-1 mb-4">We don't stock it yet — but we can source it!</p>
-            <button onClick={() => submit()} className="px-5 py-2.5 rounded-2xl text-sm font-bold text-white" style={{ background: '#f4941c' }}>
+            <button onClick={() => submit()} className="px-5 py-2.5 rounded-2xl text-sm font-bold text-white" style={{ background: 'var(--brand,#f4941c)' }}>
               📬 Notify Team
             </button>
           </div>
@@ -342,7 +344,8 @@ export default function Navbar() {
     <>
       {mobileSearchOpen && <MobileSearchOverlay onClose={() => setMobileSearchOpen(false)} />}
 
-      <header className="sticky top-0 z-50 safe-top shadow-lg" style={{ background: '#0B1729' }}>
+      <header className="sticky top-0 z-50 safe-top shadow-lg relative" style={{ background: 'var(--nav-bg,#0B1729)' }}>
+        <HeaderLights />
         <div className="max-w-7xl mx-auto px-3">
           <div className="flex items-center h-14 gap-2">
 
@@ -357,8 +360,7 @@ export default function Navbar() {
 
             {/* Logo */}
             <Link to="/" className="flex items-center flex-shrink-0" style={{ lineHeight: 0 }}>
-              <img src="/logo-v3.png?v=3" alt="Eptomart"
-                style={{ height: 34, width: 'auto', objectFit: 'contain', display: 'block' }} />
+              <FestiveLogo height={34} />
             </Link>
 
             {/* Mobile: search trigger pill */}
@@ -441,7 +443,7 @@ export default function Navbar() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-gray-800 line-clamp-1">{p.name}</p>
-                            <p className="text-xs font-bold" style={{ color: '#f4941c' }}>₹{p.price?.toLocaleString('en-IN')}</p>
+                            <p className="text-xs font-bold" style={{ color: 'var(--brand,#f4941c)' }}>₹{p.price?.toLocaleString('en-IN')}</p>
                           </div>
                         </Link>
                       ))}
@@ -472,7 +474,7 @@ export default function Navbar() {
                 className="relative p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
                 <FiShoppingCart size={20} />
                 {totalCartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold" style={{ background: '#f4941c' }}>
+                  <span className="absolute -top-1 -right-1 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold" style={{ background: 'var(--brand,#f4941c)' }}>
                     {totalCartCount > 9 ? '9+' : totalCartCount}
                   </span>
                 )}
@@ -483,7 +485,7 @@ export default function Navbar() {
                   <button onClick={() => setShowUserMenu(!showUserMenu)}
                     className="flex items-center gap-1.5 pl-1.5 pr-2 py-1.5 rounded-xl hover:bg-white/10 transition-colors">
                     <div className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs text-white flex-shrink-0"
-                      style={{ background: '#f4941c' }}>
+                      style={{ background: 'var(--brand,#f4941c)' }}>
                       {user?.name?.charAt(0).toUpperCase()}
                     </div>
                     <span className="hidden sm:block text-sm font-medium text-gray-200 whitespace-nowrap">
@@ -502,16 +504,16 @@ export default function Navbar() {
                       <Link to="/orders" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm text-gray-700" onClick={() => setShowUserMenu(false)}><FiPackage size={15} /> My Orders</Link>
                       <Link to="/cart" className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm text-gray-700" onClick={() => setShowUserMenu(false)}>
                         <span className="flex items-center gap-3"><FiShoppingCart size={15} /> My Cart</span>
-                        {totalCartCount > 0 && <span className="text-xs font-bold text-white px-1.5 py-0.5 rounded-full" style={{ background: '#f4941c' }}>{totalCartCount}</span>}
+                        {totalCartCount > 0 && <span className="text-xs font-bold text-white px-1.5 py-0.5 rounded-full" style={{ background: 'var(--brand,#f4941c)' }}>{totalCartCount}</span>}
                       </Link>
                       <Link to="/wishlist" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm text-gray-700" onClick={() => setShowUserMenu(false)}><FiHeart size={15} /> Wishlist</Link>
                       {(isSeller || isSuperAdmin) && (
-                        <Link to="/seller/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: '#f4941c' }} onClick={() => setShowUserMenu(false)}>
+                        <Link to="/seller/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: 'var(--brand,#f4941c)' }} onClick={() => setShowUserMenu(false)}>
                           <FiGrid size={15} /> Seller Portal
                         </Link>
                       )}
                       {isEpfSeller && (
-                        <Link to="/eptofresh/seller" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: '#f4941c' }} onClick={() => setShowUserMenu(false)}><span>🥩</span> Protein Seller Portal</Link>
+                        <Link to="/eptofresh/seller" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: 'var(--brand,#f4941c)' }} onClick={() => setShowUserMenu(false)}><span>🥩</span> Protein Seller Portal</Link>
                       )}
                       {isKoyambeduSeller && (
                         <Link to="/koyambedu/seller" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-50 text-sm font-semibold text-green-700" onClick={() => setShowUserMenu(false)}><span>🥬</span> Koyambedu Seller</Link>
@@ -520,7 +522,7 @@ export default function Navbar() {
                         <Link to="/koyambedu/seller-admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-50 text-sm font-semibold text-green-700" onClick={() => setShowUserMenu(false)}><span>🏪</span> Koyambedu Admin</Link>
                       )}
                       {isAdmin && (
-                        <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: '#f4941c' }} onClick={() => setShowUserMenu(false)}>
+                        <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: 'var(--brand,#f4941c)' }} onClick={() => setShowUserMenu(false)}>
                           <FiSettings size={15} /> Admin Panel
                         </Link>
                       )}
@@ -532,7 +534,7 @@ export default function Navbar() {
                   )}
                 </div>
               ) : (
-                <Link to="/login" className="ml-1 px-3 py-1.5 rounded-xl text-xs font-bold text-white transition-all whitespace-nowrap" style={{ background: '#f4941c' }}>
+                <Link to="/login" className="ml-1 px-3 py-1.5 rounded-xl text-xs font-bold text-white transition-all whitespace-nowrap" style={{ background: 'var(--brand,#f4941c)' }}>
                   Login
                 </Link>
               )}
@@ -565,7 +567,7 @@ export default function Navbar() {
               <div className="flex-1" />
               <Link to="/seller/profile"
                 className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all hover:brightness-110 inline-flex items-center gap-1.5"
-                style={{ color: '#f4941c', background: 'rgba(244,148,28,0.10)', border: '1px solid rgba(244,148,28,0.25)' }}>
+                style={{ color: 'var(--brand,#f4941c)', background: 'rgb(var(--c-primary-500,244 148 28) / 0.10)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.25)' }}>
                 <FiShoppingBag size={12} /> Sell on Eptomart
               </Link>
               <span className="text-[11px] text-gray-500 font-medium whitespace-nowrap pl-2 inline-flex items-center gap-1.5">

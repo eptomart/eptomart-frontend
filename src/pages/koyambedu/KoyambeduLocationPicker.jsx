@@ -188,7 +188,7 @@ export default function KoyambeduLocationPicker() {
       </p>
       <button onClick={() => navigate(-1)}
         className="px-6 py-2.5 rounded-2xl text-white font-bold text-sm active:scale-95 transition"
-        style={{ background: '#16a34a' }}>
+        style={{ background: 'var(--brand-2,#16a34a)' }}>
         Go Back
       </button>
     </div>
@@ -271,7 +271,7 @@ export default function KoyambeduLocationPicker() {
             style={{ transform: mapMoving ? 'translateY(-14px) scale(1.1)' : 'translateY(0) scale(1)' }}>
             <div className="w-12 h-12 rounded-full flex items-center justify-center"
               style={{
-                background: '#16a34a',
+                background: 'var(--brand-2,#16a34a)',
                 border: '3px solid #fff',
                 boxShadow: mapMoving
                   ? '0 8px 28px rgba(22,163,74,0.6), 0 3px 10px rgba(0,0,0,0.3)'
@@ -279,7 +279,7 @@ export default function KoyambeduLocationPicker() {
               }}>
               <FiMapPin className="text-white" size={20} />
             </div>
-            <div className="w-0.5 h-4 mx-auto" style={{ background: 'linear-gradient(#16a34a, transparent)' }} />
+            <div className="w-0.5 h-4 mx-auto" style={{ background: 'linear-gradient(var(--brand-2,#16a34a), transparent)' }} />
           </div>
           <div className="rounded-full transition-all duration-200"
             style={{ width: mapMoving ? 6 : 14, height: mapMoving ? 3 : 5, background: 'rgba(0,0,0,0.2)', filter: 'blur(2px)', marginTop: -2 }} />
@@ -331,7 +331,7 @@ export default function KoyambeduLocationPicker() {
           className="w-full py-4 rounded-2xl font-extrabold text-white text-base flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40"
           style={{
             background: (shortAddr && !mapMoving && mapReady)
-              ? 'linear-gradient(135deg, #16a34a, #059669)'
+              ? 'linear-gradient(135deg, var(--brand-2,#16a34a), #059669)'
               : '#d1d5db',
             boxShadow: (shortAddr && !mapMoving && mapReady)
               ? '0 4px 16px rgba(22,163,74,0.4)'

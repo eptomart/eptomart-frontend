@@ -352,14 +352,14 @@ const EmbeddedMapPicker = forwardRef(function EmbeddedMapPicker({ initialCenter,
                 style={{ transform: mapMoving ? 'translateY(-10px) scale(1.1)' : 'translateY(0) scale(1)' }}>
                 <div className="w-10 h-10 rounded-full flex items-center justify-center"
                   style={{
-                    background: '#16a34a', border: '3px solid #fff',
+                    background: 'var(--brand-2,#16a34a)', border: '3px solid #fff',
                     boxShadow: mapMoving
                       ? '0 8px 24px rgba(22,163,74,0.6)'
                       : '0 4px 14px rgba(22,163,74,0.5)',
                   }}>
                   <FiMapPin className="text-white" size={18} />
                 </div>
-                <div className="w-0.5 h-3 mx-auto" style={{ background: 'linear-gradient(#16a34a, transparent)' }} />
+                <div className="w-0.5 h-3 mx-auto" style={{ background: 'linear-gradient(var(--brand-2,#16a34a), transparent)' }} />
               </div>
               <div className="rounded-full"
                 style={{ width: mapMoving ? 4 : 12, height: mapMoving ? 2 : 4, background: 'rgba(0,0,0,0.18)', filter: 'blur(2px)', marginTop: -1 }} />
@@ -1017,7 +1017,7 @@ export default function KoyambeduCheckout() {
             },
           },
           prefill: { name: addr.fullName, contact: addr.phone, email: user?.email || '' },
-          theme:   { color: '#16a34a' },
+          theme:   { color: 'var(--brand-2,#16a34a)' },
         });
         rzpModal.open();
       };
@@ -1098,7 +1098,7 @@ export default function KoyambeduCheckout() {
       <button
         onClick={() => setTestPayFailed(false)}
         className="w-full max-w-xs py-3 rounded-2xl font-extrabold text-white mb-3"
-        style={{ background: 'linear-gradient(135deg, #16a34a, #059669)' }}>
+        style={{ background: 'linear-gradient(135deg, var(--brand-2,#16a34a), #059669)' }}>
         Retry Payment
       </button>
       <button onClick={() => navigate('/koyambedu/cart')} className="text-gray-500 text-sm font-semibold">
@@ -1409,7 +1409,7 @@ export default function KoyambeduCheckout() {
                   className="flex-1 py-4 flex flex-col items-center gap-0.5 transition relative"
                   style={{
                     background: deliveryTab === 'today' ? '#f0fdf4' : '#fff',
-                    borderBottom: `3px solid ${deliveryTab === 'today' ? '#16a34a' : 'transparent'}`,
+                    borderBottom: `3px solid ${deliveryTab === 'today' ? 'var(--brand-2,#16a34a)' : 'transparent'}`,
                     opacity: todayDisabled ? 0.4 : 1,
                     cursor: todayDisabled ? 'not-allowed' : 'pointer',
                   }}>
@@ -1418,7 +1418,7 @@ export default function KoyambeduCheckout() {
                     Today
                   </span>
                   <span className="text-[11px] font-semibold"
-                    style={{ color: deliveryTab === 'today' ? '#16a34a' : '#9ca3af' }}>
+                    style={{ color: deliveryTab === 'today' ? 'var(--brand-2,#16a34a)' : '#9ca3af' }}>
                     {fmtDisplayDate(todayIST)}
                   </span>
                   {todayDisabled && (
@@ -1437,14 +1437,14 @@ export default function KoyambeduCheckout() {
                   className="flex-1 py-4 flex flex-col items-center gap-0.5 transition"
                   style={{
                     background: deliveryTab === 'tomorrow' ? '#f0fdf4' : '#fff',
-                    borderBottom: `3px solid ${deliveryTab === 'tomorrow' ? '#16a34a' : 'transparent'}`,
+                    borderBottom: `3px solid ${deliveryTab === 'tomorrow' ? 'var(--brand-2,#16a34a)' : 'transparent'}`,
                   }}>
                   <span className="text-xs font-black tracking-wide uppercase"
                     style={{ color: deliveryTab === 'tomorrow' ? '#166534' : '#6b7280' }}>
                     Tomorrow
                   </span>
                   <span className="text-[11px] font-semibold"
-                    style={{ color: deliveryTab === 'tomorrow' ? '#16a34a' : '#9ca3af' }}>
+                    style={{ color: deliveryTab === 'tomorrow' ? 'var(--brand-2,#16a34a)' : '#9ca3af' }}>
                     {fmtDisplayDate(tomorrowIST)}
                   </span>
                 </button>
@@ -1463,9 +1463,9 @@ export default function KoyambeduCheckout() {
                     return (
                       <button key={dateISO} onClick={() => pickLaterDate(dateISO)}
                         className="shrink-0 rounded-xl px-3 py-2 text-center transition"
-                        style={{ background: active ? '#f0fdf4' : '#f9fafb', border: `2px solid ${active ? '#16a34a' : '#e5e7eb'}` }}>
+                        style={{ background: active ? '#f0fdf4' : '#f9fafb', border: `2px solid ${active ? 'var(--brand-2,#16a34a)' : '#e5e7eb'}` }}>
                         <span className="block text-[10px] font-black uppercase" style={{ color: active ? '#166534' : '#6b7280' }}>{d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
-                        <span className="block text-xs font-bold" style={{ color: active ? '#16a34a' : '#374151' }}>{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
+                        <span className="block text-xs font-bold" style={{ color: active ? 'var(--brand-2,#16a34a)' : '#374151' }}>{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
                       </button>
                     );
                   })}
@@ -1523,13 +1523,13 @@ export default function KoyambeduCheckout() {
                       className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                       style={{
                         background: selectedSlot === sl.key ? '#f0fdf4' : '#f9fafb',
-                        border: `2px solid ${selectedSlot === sl.key ? '#16a34a' : '#e5e7eb'}`,
+                        border: `2px solid ${selectedSlot === sl.key ? 'var(--brand-2,#16a34a)' : '#e5e7eb'}`,
                         color: selectedSlot === sl.key ? '#166534' : '#374151',
                       }}>
                       <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
                         style={{
-                          borderColor: selectedSlot === sl.key ? '#16a34a' : '#d1d5db',
-                          background: selectedSlot === sl.key ? '#16a34a' : 'white',
+                          borderColor: selectedSlot === sl.key ? 'var(--brand-2,#16a34a)' : '#d1d5db',
+                          background: selectedSlot === sl.key ? 'var(--brand-2,#16a34a)' : 'white',
                         }}>
                         {selectedSlot === sl.key && <div className="w-2 h-2 rounded-full bg-white" />}
                       </div>
@@ -1625,7 +1625,7 @@ export default function KoyambeduCheckout() {
                 goToMapStep();
               }}
               className="w-full py-3.5 rounded-2xl font-extrabold text-white text-sm transition active:scale-[0.98]"
-              style={{ background: 'linear-gradient(135deg, #16a34a, #059669)', boxShadow: '0 4px 16px rgba(22,163,74,0.4)' }}>
+              style={{ background: 'linear-gradient(135deg, var(--brand-2,#16a34a), #059669)', boxShadow: '0 4px 16px rgba(22,163,74,0.4)' }}>
               Next: Pin Location on Map →
             </button>
           </div>
@@ -1647,7 +1647,7 @@ export default function KoyambeduCheckout() {
                 style={{
                   background: mapBtnState.disabled
                     ? '#d1d5db'
-                    : 'linear-gradient(135deg,#16a34a,#059669)',
+                    : 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)',
                   boxShadow: mapBtnState.disabled
                     ? 'none'
                     : '0 4px 16px rgba(22,163,74,0.4)',
@@ -1675,7 +1675,7 @@ export default function KoyambeduCheckout() {
                 }}
                 disabled={!selectedSlot}
                 className="flex-1 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-40 transition"
-                style={{ background: selectedSlot ? 'linear-gradient(135deg, #16a34a, #059669)' : '#9ca3af' }}>
+                style={{ background: selectedSlot ? 'linear-gradient(135deg, var(--brand-2,#16a34a), #059669)' : '#9ca3af' }}>
                 {selectedSlot ? 'Continue to Payment →' : 'Select a Slot First'}
               </button>
             </div>
@@ -1747,7 +1747,7 @@ export default function KoyambeduCheckout() {
                   className="w-full p-3.5 rounded-xl text-left flex items-center gap-3 transition"
                   style={{
                     background: paymentMethod === opt.val ? '#f0fdf4' : '#f9fafb',
-                    border: `2px solid ${paymentMethod === opt.val ? '#16a34a' : '#e5e7eb'}`,
+                    border: `2px solid ${paymentMethod === opt.val ? 'var(--brand-2,#16a34a)' : '#e5e7eb'}`,
                   }}>
                   <span className="text-2xl">{opt.icon}</span>
                   <div className="flex-1">
@@ -1963,7 +1963,7 @@ export default function KoyambeduCheckout() {
                     onClick={handleTestPaySuccess}
                     disabled={loading}
                     className="flex-1 py-3 rounded-xl font-bold text-sm transition active:scale-[0.97] disabled:opacity-50"
-                    style={{ background: '#16a34a', color: '#fff' }}>
+                    style={{ background: 'var(--brand-2,#16a34a)', color: '#fff' }}>
                     {loading ? 'Processing…' : '✅ Complete Payment (Test)'}
                   </button>
                   <button
@@ -2044,7 +2044,7 @@ export default function KoyambeduCheckout() {
                 Your order is under {lowWeightPromo.thresholdKg} kg. Here's a promo you can apply right now:
               </p>
               <div className="rounded-2xl p-4 flex items-center justify-between gap-3"
-                style={{ background: '#f0fdf4', border: '2px dashed #16a34a' }}>
+                style={{ background: '#f0fdf4', border: '2px dashed var(--brand-2,#16a34a)' }}>
                 <div className="min-w-0">
                   <p className="font-black text-green-700 text-lg tracking-wide">{lowWeightPromo.couponCode}</p>
                   <p className="text-xs text-gray-600">

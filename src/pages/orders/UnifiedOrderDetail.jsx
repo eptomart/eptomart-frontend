@@ -176,7 +176,7 @@ export default function UnifiedOrderDetail() {
         {/* ── Items Confirmed (only when different from ordered) ── */}
         {order.itemsDeclined?.length > 0 && (
           <ItemsList title="Items Confirmed (deliverable)" items={order.itemsConfirmed}
-            accent="#16a34a" emptyText="No items confirmed." />
+            accent="var(--brand-2,#16a34a)" emptyText="No items confirmed." />
         )}
 
         {/* ── Payment Summary ── */}

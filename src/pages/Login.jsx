@@ -12,15 +12,15 @@ import EptomartLogo from '../components/common/EptomartLogo';
 
 // ── Exact brand colours extracted from logo ──────────────────────────────────
 const C = {
-  orange:     '#F4941C',
+  orange:     'var(--brand,#f4941c)',
   orangeHov:  '#E2850E',
-  orangeGlow: 'rgba(244,148,28,0.22)',
+  orangeGlow: 'rgb(var(--c-primary-500,244 148 28) / 0.22)',
   green:      '#6DB651',
   navy:       '#0B1928',
   navyLight:  '#0F2236',
   navyCard:   'rgba(255,255,255,0.05)',
   border:     'rgba(255,255,255,0.10)',
-  borderFocus:'rgba(244,148,28,0.55)',
+  borderFocus:'rgb(var(--c-primary-500,244 148 28) / 0.55)',
   textPrimary:'#F0F4F8',
   textMuted:  '#8899AA',
   textDim:    '#4A5A6A',
@@ -287,7 +287,7 @@ export default function Login() {
         <div style={{
           position:'absolute', width:600, height:600, borderRadius:'50%',
           top:-100, left:'50%', transform:'translateX(-50%)',
-          background:'radial-gradient(circle, rgba(244,148,28,0.06) 0%, transparent 65%)',
+          background:'radial-gradient(circle, rgb(var(--c-primary-500,244 148 28) / 0.06) 0%, transparent 65%)',
           pointerEvents:'none', zIndex:0,
         }}/>
         <div style={{
@@ -421,9 +421,9 @@ export default function Login() {
                     <div style={{
                       display:'inline-flex', alignItems:'center', gap:5,
                       marginTop:8, padding:'4px 10px', borderRadius:20, fontSize:11, fontWeight:600,
-                      background: accountExists ? 'rgba(109,182,81,0.12)' : 'rgba(244,148,28,0.12)',
+                      background: accountExists ? 'rgba(109,182,81,0.12)' : 'rgb(var(--c-primary-500,244 148 28) / 0.12)',
                       color: accountExists ? C.green : C.orange,
-                      border: `1px solid ${accountExists ? 'rgba(109,182,81,0.3)' : 'rgba(244,148,28,0.3)'}`,
+                      border: `1px solid ${accountExists ? 'rgba(109,182,81,0.3)' : 'rgb(var(--c-primary-500,244 148 28) / 0.3)'}`,
                     }}>
                       {accountExists ? '✓ Existing account found — logging you in' : '✦ New account will be created'}
                     </div>

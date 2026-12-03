@@ -80,7 +80,7 @@ function ListingCard({ listing }) {
           onClick={callFarmer}
           disabled={revealing}
           className="w-full mt-3 py-2.5 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)' }}
+          style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#15803d)' }}
         >
           {isLoggedIn
             ? <><FiPhoneCall size={15} /> {revealing ? 'Connecting…' : `Call now — grab this harvest`}</>

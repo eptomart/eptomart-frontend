@@ -56,10 +56,10 @@ function PromoSection() {
     <div>
       <button onClick={() => setOpen(v=>!v)}
         className="w-full flex items-center justify-between rounded-2xl px-4 py-3 transition-all"
-        style={{ background:'rgba(244,148,28,0.07)', border:'1px solid rgba(244,148,28,0.18)' }}>
+        style={{ background:'rgb(var(--c-primary-500,244 148 28) / 0.07)', border:'1px solid rgb(var(--c-primary-500,244 148 28) / 0.18)' }}>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background:'rgba(244,148,28,0.15)' }}>
-            <FiTag size={15} style={{ color:'#f4941c' }} />
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background:'rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
+            <FiTag size={15} style={{ color:'var(--brand,#f4941c)' }} />
           </div>
           <div className="text-left">
             <p className="text-gray-900 text-sm font-semibold">Promo Codes</p>
@@ -69,7 +69,7 @@ function PromoSection() {
             <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold" style={{ background:'rgba(251,191,36,0.2)',color:'#fbbf24' }}>PENDING</span>
           )}
         </div>
-        {open ? <FiChevronUp size={16} style={{ color:'#f4941c' }} /> : <FiChevronDown size={16} style={{ color:'#f4941c' }} />}
+        {open ? <FiChevronUp size={16} style={{ color:'var(--brand,#f4941c)' }} /> : <FiChevronDown size={16} style={{ color:'var(--brand,#f4941c)' }} />}
       </button>
 
       {open && (
@@ -78,7 +78,7 @@ function PromoSection() {
             <p className="text-gray-400 text-xs">Request a % discount promo from admin</p>
             <button onClick={() => setShowForm(v=>!v)}
               className="flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-bold text-gray-900"
-              style={{ background:'#f4941c' }}>
+              style={{ background:'var(--brand,#f4941c)' }}>
               <FiPlus size={11} /> Request
             </button>
           </div>
@@ -104,7 +104,7 @@ function PromoSection() {
               <div className="flex gap-2">
                 <button onClick={submit} disabled={submitting}
                   className="flex-1 py-2.5 rounded-xl font-bold text-gray-900 text-sm disabled:opacity-50"
-                  style={{ background:'#f4941c' }}>
+                  style={{ background:'var(--brand,#f4941c)' }}>
                   {submitting ? 'Submitting…' : 'Submit'}
                 </button>
                 <button onClick={() => setShowForm(false)}
@@ -183,7 +183,7 @@ export default function EptoFreshSellerDashboard() {
       <p className="text-gray-400 text-sm mb-5">Please contact support for more information.</p>
       <button onClick={() => navigate('/eptofresh')}
         className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-900"
-        style={{ background:'#f4941c' }}>Back to EptoFresh</button>
+        style={{ background:'var(--brand,#f4941c)' }}>Back to EptoFresh</button>
     </div>
   );
 
@@ -210,10 +210,10 @@ export default function EptoFreshSellerDashboard() {
           <div className="flex items-start justify-between mb-5">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
-                style={{ background:'linear-gradient(135deg,#1a0e06,#2a1a0a)', border:'1px solid rgba(244,148,28,0.2)' }}>
+                style={{ background:'linear-gradient(135deg,#1a0e06,#2a1a0a)', border:'1px solid rgb(var(--c-primary-500,244 148 28) / 0.2)' }}>
                 {seller?.shopImage
                   ? <img src={seller.shopImage} className="w-full h-full object-cover" alt="shop" />
-                  : <FiShoppingBag size={20} style={{ color:'rgba(244,148,28,0.6)' }} />}
+                  : <FiShoppingBag size={20} style={{ color:'rgb(var(--c-primary-500,244 148 28) / 0.6)' }} />}
               </div>
               <div>
                 <h1 className="text-gray-900 font-extrabold text-base leading-tight">{seller?.shopName}</h1>
@@ -277,7 +277,7 @@ export default function EptoFreshSellerDashboard() {
       {/* ── QUICK ACTIONS ── */}
       <div className="px-4 mt-4 grid grid-cols-2 gap-3">
         {[
-          { label:'Add Product',    sub:'List new items',      Icon:FiPlus,     color:'#f4941c', to:'/eptofresh/seller/products' },
+          { label:'Add Product',    sub:'List new items',      Icon:FiPlus,     color:'var(--brand,#f4941c)', to:'/eptofresh/seller/products' },
           { label:'View Orders',    sub:`${stats.pendingOrders||0} pending`,     Icon:FiShoppingBag, color:'#60a5fa', to:'/eptofresh/seller/orders' },
           { label:'Update Location',sub:'Pin your shop',       Icon:FiMapPin,   color:'#34d399', to:'/eptofresh/seller/location' },
           { label:'Payouts',        sub:'Track earnings',      Icon:FiTrendingUp,color:'#a78bfa',to:'/eptofresh/seller/payouts' },
@@ -320,12 +320,12 @@ export default function EptoFreshSellerDashboard() {
       <div className="px-4 mt-4">
         <button onClick={() => setShowSettings(v => !v)}
           className="w-full flex items-center justify-between rounded-2xl px-4 py-3"
-          style={{ background:'rgba(244,148,28,0.07)', border:'1px solid rgba(244,148,28,0.18)' }}>
+          style={{ background:'rgb(var(--c-primary-500,244 148 28) / 0.07)', border:'1px solid rgb(var(--c-primary-500,244 148 28) / 0.18)' }}>
           <div className="text-left">
             <p className="text-gray-900 text-sm font-semibold">Store settings</p>
             <p className="text-gray-400 text-[10px]">Delivery charges, minimum order, radius, GST invoice</p>
           </div>
-          {showSettings ? <FiChevronUp size={16} style={{ color:'#f4941c' }} /> : <FiChevronDown size={16} style={{ color:'#f4941c' }} />}
+          {showSettings ? <FiChevronUp size={16} style={{ color:'var(--brand,#f4941c)' }} /> : <FiChevronDown size={16} style={{ color:'var(--brand,#f4941c)' }} />}
         </button>
         {showSettings && <div className="mt-2"><EptoFreshStoreSettings /></div>}
       </div>
@@ -341,7 +341,7 @@ export default function EptoFreshSellerDashboard() {
           <p className="text-gray-900 font-bold text-sm">Recent Orders</p>
           <Link to="/eptofresh/seller/orders"
             className="flex items-center gap-0.5 text-xs font-semibold"
-            style={{ color:'#f4941c' }}>
+            style={{ color:'var(--brand,#f4941c)' }}>
             View All <FiChevronRight size={12} />
           </Link>
         </div>
@@ -393,10 +393,10 @@ export default function EptoFreshSellerDashboard() {
                 className="flex-1 flex flex-col items-center py-2.5 gap-0.5 relative">
                 {active && (
                   <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full"
-                    style={{ background:'#f4941c' }} />
+                    style={{ background:'var(--brand,#f4941c)' }} />
                 )}
-                <t.Icon size={20} style={{ color: active ? '#f4941c' : 'rgba(255,255,255,0.28)' }} />
-                <span className="text-[9px] font-bold" style={{ color: active ? '#f4941c' : 'rgba(255,255,255,0.28)' }}>
+                <t.Icon size={20} style={{ color: active ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.28)' }} />
+                <span className="text-[9px] font-bold" style={{ color: active ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.28)' }}>
                   {t.label}
                 </span>
               </button>

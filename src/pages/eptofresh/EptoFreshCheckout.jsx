@@ -187,7 +187,7 @@ export default function EptoFreshCheckout() {
         name:        'EptoFresh Proteins',
         description: `Order #${data.orderNumber}`,
         prefill:     { name: user?.name, email: user?.email, contact: address.phone },
-        theme:       { color: '#f4941c' },
+        theme:       { color: 'var(--brand,#f4941c)' },
         handler: async (response) => {
           handlerCalled = true;
           try {
@@ -243,11 +243,11 @@ export default function EptoFreshCheckout() {
               <li>Product freshness may be affected depending on weather and travel conditions.</li>
               <li>Long-distance delivery charges are <span className="text-red-400 font-semibold">non-refundable</span> once the order is accepted and dispatched.</li>
             </ul>
-            <div className="rounded-xl p-3 mb-4 flex justify-between items-center" style={{ background: 'rgba(244,148,28,0.08)', border: '1px solid rgba(244,148,28,0.2)' }}>
+            <div className="rounded-xl p-3 mb-4 flex justify-between items-center" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.08)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.2)' }}>
               <span className="text-gray-400 text-sm">Distance</span>
               <span className="text-gray-900 font-semibold">{deliveryInfo?.distanceKm} km</span>
             </div>
-            <div className="rounded-xl p-3 mb-5 flex justify-between items-center" style={{ background: 'rgba(244,148,28,0.08)', border: '1px solid rgba(244,148,28,0.2)' }}>
+            <div className="rounded-xl p-3 mb-5 flex justify-between items-center" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.08)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.2)' }}>
               <span className="text-gray-400 text-sm">Delivery Charge</span>
               <span className="text-orange-400 font-bold">₹{deliveryInfo?.charge}</span>
             </div>
@@ -274,7 +274,7 @@ export default function EptoFreshCheckout() {
                 disabled={!consentChecked}
                 onClick={() => { setConfirmedFar(true); setShowConsentModal(false); setStep(1); }}
                 className="flex-1 py-3 rounded-2xl font-bold text-gray-900 text-sm disabled:opacity-40"
-                style={{ background: '#f4941c' }}
+                style={{ background: 'var(--brand,#f4941c)' }}
               >
                 Accept & Continue
               </button>
@@ -295,11 +295,11 @@ export default function EptoFreshCheckout() {
         {STEPS.map((s, i) => (
           <div key={s} className="flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold"
-              style={{ background: i <= step ? '#f4941c' : 'rgba(255,255,255,0.1)', color: i <= step ? '#fff' : 'rgba(255,255,255,0.3)' }}>
+              style={{ background: i <= step ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.1)', color: i <= step ? '#fff' : 'rgba(255,255,255,0.3)' }}>
               {i < step ? <FiCheck size={12} /> : i + 1}
             </div>
-            <span className="text-xs" style={{ color: i <= step ? '#f4941c' : 'rgba(255,255,255,0.3)' }}>{s}</span>
-            {i < STEPS.length - 1 && <div className="w-6 h-px" style={{ background: i < step ? '#f4941c' : 'rgba(255,255,255,0.1)' }} />}
+            <span className="text-xs" style={{ color: i <= step ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.3)' }}>{s}</span>
+            {i < STEPS.length - 1 && <div className="w-6 h-px" style={{ background: i < step ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.1)' }} />}
           </div>
         ))}
       </div>
@@ -360,7 +360,7 @@ export default function EptoFreshCheckout() {
               onClick={checkDelivery}
               disabled={checkingDelivery || !address.fullName || !INDIAN_MOBILE.test(address.phone) || !address.addressLine1 || !address.pincode}
               className="w-full py-3 rounded-2xl font-bold text-gray-900 mt-4 disabled:opacity-50"
-              style={{ background: '#f4941c' }}
+              style={{ background: 'var(--brand,#f4941c)' }}
             >
               {checkingDelivery ? 'Checking...' : 'Continue'}
             </button>
@@ -411,7 +411,7 @@ export default function EptoFreshCheckout() {
               </label>
             )}
 
-            <button onClick={() => setStep(2)} className="w-full py-3 rounded-2xl font-bold text-gray-900" style={{ background: '#f4941c' }}>
+            <button onClick={() => setStep(2)} className="w-full py-3 rounded-2xl font-bold text-gray-900" style={{ background: 'var(--brand,#f4941c)' }}>
               Continue to Payment
             </button>
           </div>
@@ -440,7 +440,7 @@ export default function EptoFreshCheckout() {
                     className="flex-1 px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none"
                     style={{ background: 'rgba(0,0,0,0.05)', border: '1px solid rgba(255,255,255,0.1)', fontSize: '16px' }}
                   />
-                  <button onClick={validateCoupon} className="px-4 py-2 rounded-xl text-sm font-bold text-gray-900" style={{ background: '#f4941c' }}>
+                  <button onClick={validateCoupon} className="px-4 py-2 rounded-xl text-sm font-bold text-gray-900" style={{ background: 'var(--brand,#f4941c)' }}>
                     Apply
                   </button>
                 </div>
@@ -467,7 +467,7 @@ export default function EptoFreshCheckout() {
                   { key: 'razorpay', label: '💳 Card / UPI / Net Banking', desc: 'Pay securely online' },
                   { key: 'cod', label: '💵 Cash on Delivery', desc: 'Pay when delivered' },
                 ].map(m => (
-                  <label key={m.key} className="flex items-center gap-3 rounded-xl p-3 cursor-pointer" style={{ background: paymentMethod === m.key ? 'rgba(244,148,28,0.12)' : 'rgba(0,0,0,0.02)', border: `1px solid ${paymentMethod === m.key ? 'rgba(244,148,28,0.3)' : 'rgba(0,0,0,0.05)'}` }}>
+                  <label key={m.key} className="flex items-center gap-3 rounded-xl p-3 cursor-pointer" style={{ background: paymentMethod === m.key ? 'rgb(var(--c-primary-500,244 148 28) / 0.12)' : 'rgba(0,0,0,0.02)', border: `1px solid ${paymentMethod === m.key ? 'rgb(var(--c-primary-500,244 148 28) / 0.3)' : 'rgba(0,0,0,0.05)'}` }}>
                     <input type="radio" name="payment" value={m.key} checked={paymentMethod === m.key} onChange={() => setPaymentMethod(m.key)} className="accent-orange-400" />
                     <div>
                       <p className="text-gray-900 text-sm font-semibold">{m.label}</p>
@@ -482,7 +482,7 @@ export default function EptoFreshCheckout() {
               onClick={placeOrder}
               disabled={placing}
               className="w-full py-4 rounded-2xl font-bold text-gray-900 text-sm disabled:opacity-60"
-              style={{ background: 'linear-gradient(135deg, #f4941c 0%, #e07b10 100%)', boxShadow: '0 8px 24px rgba(244,148,28,0.35)' }}
+              style={{ background: 'linear-gradient(135deg, var(--brand,#f4941c) 0%, #e07b10 100%)', boxShadow: '0 8px 24px rgb(var(--c-primary-500,244 148 28) / 0.35)' }}
             >
               {placing ? 'Placing Order...' : `Place Order — ₹${getTotal().toFixed(2)}`}
             </button>

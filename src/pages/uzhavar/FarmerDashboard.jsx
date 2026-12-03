@@ -87,7 +87,7 @@ function FarmerPromoSection() {
     } finally { setSubmitting(false); }
   };
 
-  const statusColor = { pending: '#d97706', approved: '#16a34a', rejected: '#dc2626', admin_created: '#16a34a' };
+  const statusColor = { pending: '#d97706', approved: 'var(--brand-2,#16a34a)', rejected: '#dc2626', admin_created: 'var(--brand-2,#16a34a)' };
 
   return (
     <div className="space-y-4">

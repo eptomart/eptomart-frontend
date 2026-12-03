@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../../utils/api';
-import { applyTheme, clearTheme, readCache, writeCache, getPreview, setPreview } from '../../utils/theme';
+import { applyTheme, clearTheme, readCache, writeCache, getPreview, setPreview, publishTheme } from '../../utils/theme';
 import ThemeBanner from './ThemeBanner';
 import ThemeEffects from './ThemeEffects';
 
@@ -17,14 +17,14 @@ export default function FestivalTheme() {
 
   useEffect(() => {
     const preview = getPreview();
-    if (preview) { applyTheme(preview); setTheme(preview); return; }
-    const cached = readCache()?.theme; if (cached) applyTheme(cached);   // (index.html already did this before paint)
+    if (preview) { applyTheme(preview); setTheme(preview); publishTheme(preview); return; }
+    const cached = readCache()?.theme; if (cached) { applyTheme(cached); publishTheme(cached); }   // (index.html already did this before paint)
     let off = false;
     api.get('/theme/active').then(({ data }) => {
       if (off) return;
       const t = data.theme || null;
       if (JSON.stringify(t) !== JSON.stringify(cached || null)) { t ? applyTheme(t) : clearTheme(); }
-      writeCache(t); setTheme(t);
+      writeCache(t); setTheme(t); publishTheme(t);
     }).catch(() => {});
     return () => { off = true; };
   }, []);

@@ -37,7 +37,7 @@ function PromoRequestSection() {
     } finally { setSubmitting(false); }
   };
 
-  const statusColor = { pending: '#d97706', approved: '#16a34a', rejected: '#dc2626', admin_created: '#16a34a' };
+  const statusColor = { pending: '#d97706', approved: 'var(--brand-2,#16a34a)', rejected: '#dc2626', admin_created: 'var(--brand-2,#16a34a)' };
 
   return (
     <div className="mx-4 mt-3">
@@ -197,7 +197,7 @@ export default function KoyambeduSellerDashboard() {
   return (
     <div className="min-h-screen bg-green-50 pb-10">
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#14532d,#16a34a)' }} className="px-4 pt-10 pb-5 text-white">
+      <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-10 pb-5 text-white">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-green-200 text-xs">Seller Dashboard</p>

@@ -9,22 +9,23 @@ const EFFECTS = [['none', 'None'], ['snow', 'Snow ❄'], ['confetti', 'Confetti 
 
 // Starting points — everything can be edited. Dates are set by the admin each year.
 const TEMPLATES = [
-  { name: 'Christmas', emoji: '🎄', primary: '#c62828', accent: '#2e7d32', dark: '#1b2a1f', pageBg: '#fff7f5', effect: 'snow', text: 'Merry Christmas from Eptomart! 🎅 Fresh fruits & hampers for your celebration' },
-  { name: 'New Year', emoji: '🎆', primary: '#7b1fa2', accent: '#f9a825', dark: '#140a24', pageBg: '#fbf7ff', effect: 'confetti', text: 'Happy New Year! Start the year fresh with Eptomart' },
-  { name: 'Pongal', emoji: '🌾', primary: '#f9a825', accent: '#2e7d32', dark: '#3e2a05', pageBg: '#fffbea', effect: 'sparkle', text: 'இனிய பொங்கல் வாழ்த்துகள்! Happy Pongal — fresh produce for the festival' },
-  { name: 'Diwali', emoji: '🪔', primary: '#ef6c00', accent: '#b71c1c', dark: '#2d1300', pageBg: '#fff8ef', effect: 'lanterns', text: 'Happy Diwali! Light up the festival with Eptomart gift hampers' },
-  { name: 'Eid', emoji: '🌙', primary: '#00897b', accent: '#c9a227', dark: '#062b2b', pageBg: '#f3fbf9', effect: 'sparkle', text: 'Eid Mubarak! Fresh fruits & dry fruits for your celebration' },
-  { name: 'Independence Day', emoji: '🇮🇳', primary: '#ff9933', accent: '#138808', dark: '#000080', pageBg: '', effect: 'confetti', text: 'Happy Independence Day from Eptomart 🇮🇳' },
-  { name: 'Republic Day', emoji: '🇮🇳', primary: '#ff9933', accent: '#138808', dark: '#0b1b6b', pageBg: '', effect: 'confetti', text: 'Happy Republic Day from Eptomart 🇮🇳' },
-  { name: "Valentine's Day", emoji: '💝', primary: '#e91e63', accent: '#8e24aa', dark: '#2a0a18', pageBg: '#fff5f8', effect: 'hearts', text: "Happy Valentine's Day! Fruit baskets & gifts for your loved ones" },
-  { name: 'Holi', emoji: '🎨', primary: '#8e24aa', accent: '#00acc1', dark: '#1f0a2b', pageBg: '#fdf6ff', effect: 'confetti', text: 'Happy Holi! Colourful fresh fruits from Eptomart' },
-  { name: 'Onam', emoji: '🌼', primary: '#f9a825', accent: '#2e7d32', dark: '#3b2a06', pageBg: '#fffcec', effect: 'flowers', text: 'Happy Onam! Fresh vegetables for the Sadya' },
-  { name: 'Tamil New Year', emoji: '🌺', primary: '#e65100', accent: '#2e7d32', dark: '#2b1305', pageBg: '#fff8f1', effect: 'flowers', text: 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துகள்! Happy Tamil New Year' },
-  { name: 'Navratri', emoji: '🪷', primary: '#d81b60', accent: '#f57c00', dark: '#2b0a18', pageBg: '#fff6f9', effect: 'sparkle', text: 'Happy Navratri! Fresh fruits for your vrat' },
+  { name: 'Christmas', secondary: '#2e7d32', badge: '🎄 Holiday Season', logoEmoji: '🎅', ornament: '⭐', lights: true, iconTint: true, emoji: '🎄', primary: '#c62828', accent: '#2e7d32', dark: '#1b2a1f', pageBg: '#fff7f5', effect: 'snow', text: 'Merry Christmas from Eptomart! 🎅 Fresh fruits & hampers for your celebration' },
+  { name: 'New Year', secondary: '#f9a825', badge: '🎆 Happy New Year', logoEmoji: '🥳', ornament: '✨', lights: true, iconTint: true, emoji: '🎆', primary: '#7b1fa2', accent: '#f9a825', dark: '#140a24', pageBg: '#fbf7ff', effect: 'confetti', text: 'Happy New Year! Start the year fresh with Eptomart' },
+  { name: 'Pongal', secondary: '#558b2f', badge: '🌾 Pongal', logoEmoji: '🌾', ornament: '🍯', lights: false, iconTint: true, emoji: '🌾', primary: '#f9a825', accent: '#2e7d32', dark: '#3e2a05', pageBg: '#fffbea', effect: 'sparkle', text: 'இனிய பொங்கல் வாழ்த்துகள்! Happy Pongal — fresh produce for the festival' },
+  { name: 'Diwali', secondary: '#f9a825', badge: '🪔 Festival of Lights', logoEmoji: '🪔', ornament: '✨', lights: true, iconTint: true, emoji: '🪔', primary: '#ef6c00', accent: '#b71c1c', dark: '#2d1300', pageBg: '#fff8ef', effect: 'lanterns', text: 'Happy Diwali! Light up the festival with Eptomart gift hampers' },
+  { name: 'Eid', secondary: '#00695c', badge: '🌙 Eid Mubarak', logoEmoji: '🌙', ornament: '⭐', lights: true, iconTint: true, emoji: '🌙', primary: '#00897b', accent: '#c9a227', dark: '#062b2b', pageBg: '#f3fbf9', effect: 'sparkle', text: 'Eid Mubarak! Fresh fruits & dry fruits for your celebration' },
+  { name: 'Independence Day', secondary: '#138808', badge: '🇮🇳 Jai Hind', logoEmoji: '🇮🇳', ornament: '🇮🇳', lights: false, iconTint: true, emoji: '🇮🇳', primary: '#ff9933', accent: '#138808', dark: '#000080', pageBg: '', effect: 'confetti', text: 'Happy Independence Day from Eptomart 🇮🇳' },
+  { name: 'Republic Day', secondary: '#138808', badge: '🇮🇳 Republic Day', logoEmoji: '🇮🇳', ornament: '🇮🇳', lights: false, iconTint: true, emoji: '🇮🇳', primary: '#ff9933', accent: '#138808', dark: '#0b1b6b', pageBg: '', effect: 'confetti', text: 'Happy Republic Day from Eptomart 🇮🇳' },
+  { name: "Valentine's Day", secondary: '#ad1457', badge: '💝 Valentine’s', logoEmoji: '💘', ornament: '💗', lights: false, iconTint: true, emoji: '💝', primary: '#e91e63', accent: '#8e24aa', dark: '#2a0a18', pageBg: '#fff5f8', effect: 'hearts', text: "Happy Valentine's Day! Fruit baskets & gifts for your loved ones" },
+  { name: 'Holi', secondary: '#00acc1', badge: '🎨 Happy Holi', logoEmoji: '🎨', ornament: '🌈', lights: false, iconTint: true, emoji: '🎨', primary: '#8e24aa', accent: '#00acc1', dark: '#1f0a2b', pageBg: '#fdf6ff', effect: 'confetti', text: 'Happy Holi! Colourful fresh fruits from Eptomart' },
+  { name: 'Onam', secondary: '#2e7d32', badge: '🌼 Happy Onam', logoEmoji: '🌼', ornament: '🌸', lights: false, iconTint: true, emoji: '🌼', primary: '#f9a825', accent: '#2e7d32', dark: '#3b2a06', pageBg: '#fffcec', effect: 'flowers', text: 'Happy Onam! Fresh vegetables for the Sadya' },
+  { name: 'Tamil New Year', secondary: '#2e7d32', badge: '🌺 Puthandu', logoEmoji: '🌺', ornament: '🥭', lights: false, iconTint: true, emoji: '🌺', primary: '#e65100', accent: '#2e7d32', dark: '#2b1305', pageBg: '#fff8f1', effect: 'flowers', text: 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துகள்! Happy Tamil New Year' },
+  { name: 'Navratri', secondary: '#f57c00', badge: '🪷 Navratri', logoEmoji: '🪷', ornament: '✨', lights: true, iconTint: true, emoji: '🪷', primary: '#d81b60', accent: '#f57c00', dark: '#2b0a18', pageBg: '#fff6f9', effect: 'sparkle', text: 'Happy Navratri! Fresh fruits for your vrat' },
 ];
-const blank = { name: '', emoji: '🎉', primary: '#f4941c', accent: '#4f46e5', dark: '#0b1928', pageBg: '', bannerText: '', bannerLink: '', bannerEnabled: true, effect: 'none', effectIntensity: 'low', autoApply: false, startAt: '', endAt: '' };
+const blank = { name: '', emoji: '🎉', primary: '#f4941c', accent: '#4f46e5', dark: '#0b1928', pageBg: '', secondary: '', badge: '', logoEmoji: '', ornament: '', lights: false, iconTint: false, bannerText: '', bannerLink: '', bannerEnabled: true, effect: 'none', effectIntensity: 'low', autoApply: false, startAt: '', endAt: '' };
 const toLocal = (d) => { if (!d) return ''; const x = new Date(d); const p = (n) => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };
-const toTheme = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, effect: f.effect, effectIntensity: f.effectIntensity,
+const FEST = (f) => ({ secondary: f.secondary, badge: f.badge, logoEmoji: f.logoEmoji, ornament: f.ornament, lights: f.lights, iconTint: f.iconTint });
+const toTheme = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, ...FEST(f), effect: f.effect, effectIntensity: f.effectIntensity,
   banner: { enabled: f.bannerEnabled, text: f.bannerText, link: f.bannerLink } });
 
 function Swatches({ t }) {
@@ -42,8 +43,8 @@ export default function Themes() {
   useEffect(() => { load(); }, []);
 
   const startNew = (tpl) => { setEditId(null); setForm(tpl ? { ...blank, ...tpl, bannerText: tpl.text } : { ...blank }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const startEdit = (t) => { setEditId(t._id); setForm({ name: t.name, emoji: t.emoji, primary: t.primary, accent: t.accent, dark: t.dark, pageBg: t.pageBg || '', bannerText: t.banner?.text || '', bannerLink: t.banner?.link || '', bannerEnabled: t.banner?.enabled !== false, effect: t.effect, effectIntensity: t.effectIntensity, autoApply: !!t.autoApply, startAt: toLocal(t.startAt), endAt: toLocal(t.endAt) }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const payload = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, effect: f.effect, effectIntensity: f.effectIntensity,
+  const startEdit = (t) => { setEditId(t._id); setForm({ name: t.name, emoji: t.emoji, primary: t.primary, accent: t.accent, dark: t.dark, pageBg: t.pageBg || '', secondary: t.secondary || '', badge: t.badge || '', logoEmoji: t.logoEmoji || '', ornament: t.ornament || '', lights: !!t.lights, iconTint: !!t.iconTint, bannerText: t.banner?.text || '', bannerLink: t.banner?.link || '', bannerEnabled: t.banner?.enabled !== false, effect: t.effect, effectIntensity: t.effectIntensity, autoApply: !!t.autoApply, startAt: toLocal(t.startAt), endAt: toLocal(t.endAt) }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const payload = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, ...FEST(f), effect: f.effect, effectIntensity: f.effectIntensity,
     banner: { enabled: f.bannerEnabled, text: f.bannerText, link: f.bannerLink }, autoApply: f.autoApply, startAt: f.startAt || null, endAt: f.endAt ? `${f.endAt}T23:59:59` : null });
   const save = async (e) => {
     e.preventDefault(); setBusy(true);
@@ -95,10 +96,11 @@ export default function Themes() {
             <label className="text-xs font-semibold text-gray-500">Emoji<input value={form.emoji} onChange={F('emoji')} className={`${field} mt-1 text-center`} /></label>
             <label className="text-xs font-semibold text-gray-500">Name<input value={form.name} onChange={F('name')} placeholder="e.g. Christmas 2026" className={`${field} mt-1`} /></label>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <Color k="primary" label="Main colour" />
             <Color k="accent" label="Accent (Express)" />
             <Color k="dark" label="Dark (headers)" />
+            <Color k="secondary" label="Green replacement" optional />
             <Color k="pageBg" label="Page tint" optional />
           </div>
           {/* live mini preview of the generated palette */}
@@ -108,6 +110,23 @@ export default function Themes() {
               return <div key={n} className="flex">{Object.values(p).map((v, i) => <span key={i} className="w-6 h-6" style={{ background: `rgb(${v})` }} />)}</div>;
             })}
             <button type="button" className="px-4 py-1.5 rounded-lg text-white text-xs font-bold" style={{ background: form.primary }}>Add to cart</button>
+          </div>
+
+          <div className="rounded-xl border p-3 grid gap-3">
+            <p className="text-xs font-bold text-gray-600">Festive touches (all optional)</p>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <label className="text-xs font-semibold text-gray-500">Badge beside the logo
+                <input value={form.badge} onChange={F('badge')} maxLength={30} placeholder="🎄 Holiday Season" className={`${field} mt-1`} /></label>
+              <label className="text-xs font-semibold text-gray-500">Icon on the logo corner
+                <input value={form.logoEmoji} onChange={F('logoEmoji')} maxLength={8} placeholder="🎅" className={`${field} mt-1`} /></label>
+              <label className="text-xs font-semibold text-gray-500">Icon on every category
+                <input value={form.ornament} onChange={F('ornament')} maxLength={8} placeholder="⭐" className={`${field} mt-1`} /></label>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={form.lights} onChange={F('lights')} /> Twinkling lights under the header</label>
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={form.iconTint} onChange={F('iconTint')} /> Category icons use the theme colours</label>
+            </div>
+            <p className="text-[11px] text-gray-400">“Green replacement” recolours the app’s green (buttons, in-stock, success). Leave it blank to keep Eptomart green.</p>
           </div>
 
           <div className="grid gap-2">

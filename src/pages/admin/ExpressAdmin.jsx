@@ -217,7 +217,7 @@ const ORDER_STATUS_LABELS = {
 const ORDER_STATUS_COLORS = {
   placed: { bg: '#f3f4f6', fg: '#4b5563' }, confirmed: { bg: '#dbeafe', fg: '#1d4ed8' },
   preparing: { bg: '#fef3c7', fg: '#b45309' }, packed: { bg: '#ffedd5', fg: '#c2410c' }, out_for_delivery: { bg: '#e0e7ff', fg: '#4338ca' },
-  delivered: { bg: '#dcfce7', fg: '#16a34a' }, cancelled: { bg: '#fee2e2', fg: '#dc2626' },
+  delivered: { bg: '#dcfce7', fg: 'var(--brand-2,#16a34a)' }, cancelled: { bg: '#fee2e2', fg: '#dc2626' },
 };
 // Forward-only next step for the "Advance" button — mirrors ADMIN_ORDER_STEPS
 // in expressAdminController.js; cancelling is offered separately.
@@ -345,7 +345,7 @@ function OrdersTab({ stores }) {
         <h2 className="font-bold text-gray-700">Orders — All Stores</h2>
         <button onClick={togglePrinterConnection} disabled={connectingPrinter}
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50"
-          style={printerConnected ? { background: '#dcfce7', color: '#16a34a' } : { background: '#f3f4f6', color: '#4b5563' }}>
+          style={printerConnected ? { background: '#dcfce7', color: 'var(--brand-2,#16a34a)' } : { background: '#f3f4f6', color: '#4b5563' }}>
           <FiBluetooth size={12} /> {connectingPrinter ? 'Connecting…' : printerConnected ? 'Printer Connected' : 'Connect Printer'}
         </button>
       </div>
@@ -804,7 +804,7 @@ function ProductManagementTab({ stores }) {
                     <td className="px-3 py-2 text-center">
                       <button onClick={() => setOnline([it], !it.isEnabled)} disabled={busyId === id}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold disabled:opacity-50"
-                        style={it.isEnabled ? { background: '#dcfce7', color: '#16a34a' } : { background: '#f3f4f6', color: '#6b7280' }}>
+                        style={it.isEnabled ? { background: '#dcfce7', color: 'var(--brand-2,#16a34a)' } : { background: '#f3f4f6', color: '#6b7280' }}>
                         {it.isEnabled ? <FiToggleRight size={14} /> : <FiToggleLeft size={14} />}
                         {it.isEnabled ? 'Active' : 'Inactive'}
                       </button>
@@ -2587,7 +2587,7 @@ function OnlineCatalogTab({ stores, reload }) {
           <button onClick={toggleOnlineShop} disabled={togglingShop}
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold shrink-0 disabled:opacity-50"
             style={selectedStore?.onlineShopEnabled
-              ? { background: '#dcfce7', color: '#16a34a' }
+              ? { background: '#dcfce7', color: 'var(--brand-2,#16a34a)' }
               : { background: '#fee2e2', color: '#dc2626' }}>
             {selectedStore?.onlineShopEnabled ? <FiToggleRight size={18} /> : <FiToggleLeft size={18} />}
             {togglingShop ? 'Updating…' : selectedStore?.onlineShopEnabled ? 'Online Shop: ON' : 'Online Shop: OFF'}

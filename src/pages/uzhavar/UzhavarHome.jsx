@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 
 const CATEGORIES = ['All', 'vegetable', 'fruit', 'grain', 'herb', 'other'];
 const CAT_COLORS = {
-  All: '#16a34a', vegetable: '#16a34a', fruit: '#f97316',
+  All: 'var(--brand-2,#16a34a)', vegetable: 'var(--brand-2,#16a34a)', fruit: '#f97316',
   grain: '#d97706', herb: '#0d9488', other: '#6b7280',
 };
 const CAT_BG = {
@@ -188,7 +188,7 @@ export default function UzhavarHome() {
 
       {/* ── Compact sticky green header ── */}
       <div className="sticky top-0 z-30 relative overflow-hidden" style={{
-        background: 'linear-gradient(135deg, #064e3b 0%, #065f46 50%, #16a34a 100%)',
+        background: 'linear-gradient(135deg, #064e3b 0%, #065f46 50%, var(--brand-2,#16a34a) 100%)',
         boxShadow: '0 4px 24px rgba(22,163,74,0.3)',
         paddingTop: 'env(safe-area-inset-top)',
       }}>
@@ -259,7 +259,7 @@ export default function UzhavarHome() {
                 {/* GPS button */}
                 <button onClick={handleGPS} disabled={locLoading}
                   className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm text-white active:scale-95 transition disabled:opacity-60"
-                  style={{ background: 'linear-gradient(135deg,#16a34a,#059669)' }}>
+                  style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#059669)' }}>
                   {locLoading
                     ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     : <FiMapPin size={14} />}
@@ -300,7 +300,7 @@ export default function UzhavarHome() {
           <div className="flex gap-2 px-4 overflow-x-auto pb-3 scrollbar-hide">
             {CATEGORIES.map(c => {
               const active = category === c;
-              const color  = CAT_COLORS[c] || '#16a34a';
+              const color  = CAT_COLORS[c] || 'var(--brand-2,#16a34a)';
               const bg     = CAT_BG[c] || '#f0fdf4';
               return (
                 <button
@@ -403,7 +403,7 @@ export default function UzhavarHome() {
         {/* Trust strip */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           {[
-            { Icon: FaLeaf,    color: '#16a34a', title: 'Farm Fresh',    desc: 'Harvested today' },
+            { Icon: FaLeaf,    color: 'var(--brand-2,#16a34a)', title: 'Farm Fresh',    desc: 'Harvested today' },
             { Icon: FiZap,     color: '#f59e0b', title: 'Fast Delivery', desc: 'Same day' },
             { Icon: FiUsers,   color: '#3b82f6', title: 'Direct Farmer', desc: 'No middlemen' },
           ].map(item => (
@@ -420,7 +420,7 @@ export default function UzhavarHome() {
 
         {/* Subscription CTA */}
         <div className="mb-6 rounded-2xl p-5 text-white text-center"
-          style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+          style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
           <p className="font-bold text-sm mb-0.5 flex items-center justify-center gap-1.5">
             <FiPackage size={14} /> Farmer Fresh Subscription
           </p>

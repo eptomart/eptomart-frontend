@@ -167,7 +167,7 @@ export default function KoyambeduHome() {
             {categories.slice(0, 10).map(cat => (
               <Link key={cat._id} to={`/koyambedu/shop?category=${cat._id}`}
                 className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap active:scale-95 transition"
-                style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid rgba(22,163,74,0.15)', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+                style={{ background: '#f0fdf4', color: 'var(--brand-2,#16a34a)', border: '1px solid rgba(22,163,74,0.15)', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
                 {cat.icon || CAT_ICONS[cat.slug] || '🌿'} {cat.name}
               </Link>
             ))}
@@ -181,9 +181,9 @@ export default function KoyambeduHome() {
         {/* ── Feature 1: Last Product Update Time ── */}
         {lastUpdate && (
           <div className="mb-3 rounded-2xl px-4 py-3 flex items-center gap-3"
-            style={{ background: 'linear-gradient(135deg,#dcfce7,#bbf7d0)', border: '2px solid #16a34a', boxShadow: '0 3px 12px rgba(22,163,74,0.18)' }}>
+            style={{ background: 'linear-gradient(135deg,#dcfce7,#bbf7d0)', border: '2px solid var(--brand-2,#16a34a)', boxShadow: '0 3px 12px rgba(22,163,74,0.18)' }}>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg,#16a34a,#15803d)', boxShadow: '0 2px 8px rgba(22,163,74,0.35)' }}>
+              style={{ background: 'linear-gradient(135deg,var(--brand-2,#16a34a),#15803d)', boxShadow: '0 2px 8px rgba(22,163,74,0.35)' }}>
               <span style={{ fontSize: 18 }}>✅</span>
             </div>
             <div className="flex-1 min-w-0">
@@ -200,13 +200,13 @@ export default function KoyambeduHome() {
             <div className="rounded-2xl px-4 py-3 flex items-center gap-3"
               style={{
                 background: walletBalance > 0 ? 'linear-gradient(135deg,#f0fdf4,#dcfce7)' : '#fffbeb',
-                border: `1.5px solid ${walletBalance > 0 ? '#16a34a' : '#fbbf24'}`,
+                border: `1.5px solid ${walletBalance > 0 ? 'var(--brand-2,#16a34a)' : '#fbbf24'}`,
                 boxShadow: walletBalance > 0
                   ? '0 2px 12px rgba(22,163,74,0.15)'
                   : '0 2px 12px rgba(251,191,36,0.15)',
               }}>
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: walletBalance > 0 ? '#16a34a' : '#f59e0b' }}>
+                style={{ background: walletBalance > 0 ? 'var(--brand-2,#16a34a)' : '#f59e0b' }}>
                 <FaWallet size={15} className="text-white" />
               </div>
               <div className="flex-1 min-w-0">
@@ -215,13 +215,13 @@ export default function KoyambeduHome() {
                   {walletBalance > 0 ? '💚 Koyambedu Wallet Credits' : '⚠️ Wallet Adjustment Pending'}
                 </p>
                 <p className="text-[11px] mt-0.5"
-                  style={{ color: walletBalance > 0 ? '#16a34a' : '#d97706' }}>
+                  style={{ color: walletBalance > 0 ? 'var(--brand-2,#16a34a)' : '#d97706' }}>
                   {walletBalance > 0
                     ? `₹${walletBalance.toFixed(2)} will be applied on your next order`
                     : `₹${Math.abs(walletBalance).toFixed(2)} will be recovered on your next order`}
                 </p>
               </div>
-              <span className="text-xs font-bold" style={{ color: walletBalance > 0 ? '#16a34a' : '#d97706' }}>
+              <span className="text-xs font-bold" style={{ color: walletBalance > 0 ? 'var(--brand-2,#16a34a)' : '#d97706' }}>
                 History →
               </span>
             </div>
@@ -236,7 +236,7 @@ export default function KoyambeduHome() {
             className="w-full mb-4 rounded-2xl p-4 flex items-center gap-3 active:scale-[0.98] transition-transform"
             style={{ background: '#fff', boxShadow: '0 4px 20px rgba(6,95,70,0.14)', border: '1.5px solid rgba(6,95,70,0.12)' }}>
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
+              style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
               <FiMapPin className="text-white" size={19} />
             </div>
             <div className="text-left flex-1">

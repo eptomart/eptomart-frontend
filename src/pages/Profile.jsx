@@ -459,17 +459,17 @@ function DeleteAccountSection() {
 
 // ── Koyambedu Wallet tab component ───────────────────────────
 const WALLET_CATEGORY_LABELS = {
-  order_cancelled:         { label: 'Order Cancelled Refund',     color: '#16a34a', icon: '↩️' },
-  item_declined:           { label: 'Item Declined — Refund',     color: '#16a34a', icon: '↩️' },
-  price_adjustment_credit: { label: 'Price Adjustment — Credit',  color: '#16a34a', icon: '📉' },
+  order_cancelled:         { label: 'Order Cancelled Refund',     color: 'var(--brand-2,#16a34a)', icon: '↩️' },
+  item_declined:           { label: 'Item Declined — Refund',     color: 'var(--brand-2,#16a34a)', icon: '↩️' },
+  price_adjustment_credit: { label: 'Price Adjustment — Credit',  color: 'var(--brand-2,#16a34a)', icon: '📉' },
   price_adjustment_due:    { label: 'Price Adjustment — Due',     color: '#dc2626', icon: '📈' },
-  debt_recovery:           { label: 'Debt Recovery',              color: '#16a34a', icon: '🔄' },
+  debt_recovery:           { label: 'Debt Recovery',              color: 'var(--brand-2,#16a34a)', icon: '🔄' },
   wallet_applied:          { label: 'Applied at Checkout',        color: '#dc2626', icon: '🛒' },
-  cashback:                { label: 'Cashback',                   color: '#16a34a', icon: '🎁' },
-  manual_credit:           { label: 'Manual Credit',              color: '#16a34a', icon: '👤' },
+  cashback:                { label: 'Cashback',                   color: 'var(--brand-2,#16a34a)', icon: '🎁' },
+  manual_credit:           { label: 'Manual Credit',              color: 'var(--brand-2,#16a34a)', icon: '👤' },
   manual_debit:            { label: 'Manual Debit',               color: '#dc2626', icon: '👤' },
   refund_paid:             { label: 'Bank Refund',                color: '#dc2626', icon: '🏦' },
-  price_revision_credit:   { label: 'Daily Price Drop — Refunded',color: '#16a34a', icon: '📉' },
+  price_revision_credit:   { label: 'Daily Price Drop — Refunded',color: 'var(--brand-2,#16a34a)', icon: '📉' },
   price_revision_debit:    { label: 'Daily Price Rise — Recovered',color:'#dc2626', icon: '📈' },
   manual:                  { label: 'Transaction',                color: '#6b7280', icon: '💳' },
 };
@@ -583,7 +583,7 @@ function KbdWalletTab() {
       <button
         onClick={() => navigate('/koyambedu/wallet')}
         className="w-full py-3 rounded-2xl font-bold text-sm text-white transition active:scale-[0.98]"
-        style={{ background: 'linear-gradient(135deg,#064e3b,#16a34a)', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
+        style={{ background: 'linear-gradient(135deg,#064e3b,var(--brand-2,#16a34a))', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
         Open Full Wallet →
       </button>
     </div>

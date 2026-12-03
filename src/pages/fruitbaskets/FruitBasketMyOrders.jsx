@@ -15,7 +15,7 @@ const STATUS_META = {
   confirmed:        { label: 'Confirmed',       color: '#0ea5e9', Icon: FiCheckCircle },
   preparing:        { label: 'Preparing',       color: '#0ea5e9', Icon: FiClock },
   out_for_delivery: { label: 'Out for Delivery',color: '#8b5cf6', Icon: FiTruck },
-  delivered:        { label: 'Delivered',       color: '#16a34a', Icon: FiCheckCircle },
+  delivered:        { label: 'Delivered',       color: 'var(--brand-2,#16a34a)', Icon: FiCheckCircle },
   cancelled:        { label: 'Cancelled',       color: '#dc2626', Icon: FiXCircle },
 };
 

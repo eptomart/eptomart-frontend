@@ -37,7 +37,7 @@ const STATUS_LABEL = {
 
 const ITEM_STATUS_CONFIG = {
   pending:   { label: 'Pending',   color: '#d97706', bg: '#fffbeb' },
-  confirmed: { label: 'Confirmed', color: '#16a34a', bg: '#f0fdf4' },
+  confirmed: { label: 'Confirmed', color: 'var(--brand-2,#16a34a)', bg: '#f0fdf4' },
   declined:  { label: 'Declined',  color: '#dc2626', bg: '#fef2f2' },
   partial:   { label: 'Partial',   color: '#9333ea', bg: '#faf5ff' },
 };
@@ -334,7 +334,7 @@ export default function KoyambeduSellerAdminOrders() {
                     <button
                       onClick={() => confirmAll(order._id)}
                       className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 rounded-xl active:scale-95 transition"
-                      style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+                      style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
                       <FiCheckCircle size={12} /> Confirm All
                     </button>
                   )}
@@ -396,7 +396,7 @@ export default function KoyambeduSellerAdminOrders() {
                               </p>
                               {(item.itemStatus === 'partial' || item.confirmedQty != null) && (
                                 <p className="text-xs mt-0.5">
-                                  <span style={{ color: '#16a34a' }}>Confirmed: {confirmedQty} {item.unit}</span>
+                                  <span style={{ color: 'var(--brand-2,#16a34a)' }}>Confirmed: {confirmedQty} {item.unit}</span>
                                   {item.declinedQty > 0 && (
                                     <span style={{ color: '#dc2626', marginLeft: 8 }}>Declined: {item.declinedQty} {item.unit}</span>
                                   )}
@@ -427,7 +427,7 @@ export default function KoyambeduSellerAdminOrders() {
                                     <button
                                       onClick={() => openItemAction(order._id, itemId, 'confirm', item)}
                                       className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg active:scale-95 transition"
-                                      style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #86efac' }}>
+                                      style={{ background: '#f0fdf4', color: 'var(--brand-2,#16a34a)', border: '1px solid #86efac' }}>
                                       <FiCheckCircle size={11} /> Confirm
                                     </button>
                                   )}
@@ -556,7 +556,7 @@ export default function KoyambeduSellerAdminOrders() {
                     ? 'linear-gradient(135deg,#b91c1c,#dc2626)'
                     : itemAction.type === 'reduce'
                     ? 'linear-gradient(135deg,#b45309,#d97706)'
-                    : 'linear-gradient(135deg,#065f46,#16a34a)',
+                    : 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))',
                 }}>
                 {actionLoading ? 'Saving…'
                   : itemAction.type === 'confirm' ? 'Confirm Item'

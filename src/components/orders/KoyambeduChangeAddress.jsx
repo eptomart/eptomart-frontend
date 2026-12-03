@@ -116,7 +116,7 @@ export default function KoyambeduChangeAddress({ order, onChanged }) {
             finally { setBusy(false); }
           },
           modal: { ondismiss: () => { toast('Payment cancelled — address not changed', { icon: '💳' }); setBusy(false); } },
-          theme: { color: '#16a34a' },
+          theme: { color: 'var(--brand-2,#16a34a)' },
         });
         rz.open();
       };

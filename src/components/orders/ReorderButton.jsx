@@ -61,7 +61,7 @@ export default function ReorderButton({ order, compact = false }) {
     return (
       <button onClick={reorder} disabled={busy}
         className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg active:scale-95 transition disabled:opacity-50"
-        style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #86efac' }}>
+        style={{ background: '#f0fdf4', color: 'var(--brand-2,#16a34a)', border: '1px solid #86efac' }}>
         <FiRefreshCw size={11} className={busy ? 'animate-spin' : ''} />
         {busy ? 'Adding…' : 'Reorder'}
       </button>
@@ -71,7 +71,7 @@ export default function ReorderButton({ order, compact = false }) {
   return (
     <button onClick={reorder} disabled={busy}
       className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-white text-sm active:scale-[0.98] transition disabled:opacity-50"
-      style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
+      style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))', boxShadow: '0 4px 14px rgba(22,163,74,0.35)' }}>
       <FiRefreshCw size={15} className={busy ? 'animate-spin' : ''} />
       {busy ? 'Adding to cart…' : 'Reorder — add all items to cart'}
     </button>

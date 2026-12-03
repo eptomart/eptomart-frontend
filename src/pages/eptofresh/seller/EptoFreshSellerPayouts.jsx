@@ -45,7 +45,7 @@ export default function EptoFreshSellerPayouts() {
       </div>
 
       {/* Info box */}
-      <div className="mx-4 mt-4 rounded-xl p-3" style={{ background: 'rgba(244,148,28,0.06)', border: '1px solid rgba(244,148,28,0.12)' }}>
+      <div className="mx-4 mt-4 rounded-xl p-3" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.06)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.12)' }}>
         <p className="text-orange-400 text-xs font-semibold mb-1">Commission Structure</p>
         <p className="text-gray-400 text-xs">Platform fee: 10% + 18% GST on fee = 11.8% total deduction</p>
         <p className="text-gray-400 text-xs mt-0.5">Example: ₹1000 order → You receive ₹882</p>
@@ -55,7 +55,7 @@ export default function EptoFreshSellerPayouts() {
       <div className="flex gap-2 px-4 mt-4 overflow-x-auto">
         {['all','pending','settled','processing'].map(f => (
           <button key={f} onClick={() => setFilter(f)} className="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap capitalize"
-            style={{ background: filter === f ? '#f4941c' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+            style={{ background: filter === f ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
             {f}
           </button>
         ))}

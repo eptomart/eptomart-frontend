@@ -7,7 +7,7 @@ import EptomartLogo from './EptomartLogo';
 export default function Loader({ fullPage = true }) {
   if (fullPage) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center z-50" style={{background:'#0B1729'}}>
+      <div className="fixed inset-0 flex items-center justify-center z-50" style={{background:'var(--nav-bg,#0B1729)'}}>
         <div className="flex flex-col items-center gap-6">
           <EptomartLogo height={80} />
           <div className="flex gap-1.5">
@@ -15,7 +15,7 @@ export default function Loader({ fullPage = true }) {
               <div
                 key={i}
                 className="w-2.5 h-2.5 rounded-full animate-bounce"
-                style={{ background: '#f4941c', animationDelay: `${i * 0.15}s` }}
+                style={{ background: 'var(--brand,#f4941c)', animationDelay: `${i * 0.15}s` }}
               />
             ))}
           </div>

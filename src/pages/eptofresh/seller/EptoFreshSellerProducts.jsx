@@ -95,7 +95,7 @@ export default function EptoFreshSellerProducts() {
             <button onClick={() => navigate('/eptofresh/seller')} className="p-2 rounded-full" style={{ background: 'rgba(0,0,0,0.05)' }}><FiArrowLeft className="text-gray-900" /></button>
             <h1 className="text-gray-900 font-bold text-lg">My Products</h1>
           </div>
-          <button onClick={() => setShowForm(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold" style={{ background: '#f4941c', color: '#fff' }}>
+          <button onClick={() => setShowForm(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold" style={{ background: 'var(--brand,#f4941c)', color: '#fff' }}>
             <FiPlus size={14} /> Add
           </button>
         </div>
@@ -129,7 +129,7 @@ export default function EptoFreshSellerProducts() {
                 </div>
                 <div className="flex flex-col gap-1">
                   <button onClick={() => { setEditingStockId(p._id); setStockForm({ stock: p.stock, todayPrice: p.todayPrice || p.basePrice, freshToday: p.tags?.freshToday || false }); }}
-                    className="p-1.5 rounded-lg" style={{ background: 'rgba(244,148,28,0.12)', color: '#f4941c' }}>
+                    className="p-1.5 rounded-lg" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)', color: 'var(--brand,#f4941c)' }}>
                     <FiRefreshCw size={13} />
                   </button>
                 </div>
@@ -155,7 +155,7 @@ export default function EptoFreshSellerProducts() {
                   </label>
                   <div className="flex gap-2">
                     <button onClick={() => setEditingStockId(null)} className="flex-1 py-1.5 rounded-lg text-xs" style={{ background: 'rgba(0,0,0,0.05)', color: '#fff' }}>Cancel</button>
-                    <button onClick={() => updateStock(p._id)} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-gray-900" style={{ background: '#f4941c' }}>Update</button>
+                    <button onClick={() => updateStock(p._id)} className="flex-1 py-1.5 rounded-lg text-xs font-bold text-gray-900" style={{ background: 'var(--brand,#f4941c)' }}>Update</button>
                   </div>
                 </div>
               )}
@@ -195,7 +195,7 @@ export default function EptoFreshSellerProducts() {
             <label className="text-gray-400 text-xs">Description</label>
             <button type="button" onClick={aiWrite} disabled={aiBusy}
               className="text-[11px] font-bold px-2.5 py-1 rounded-lg disabled:opacity-50"
-              style={{ background: 'rgba(244,148,28,0.12)', color: '#f4941c' }}>
+              style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)', color: 'var(--brand,#f4941c)' }}>
               {aiBusy ? 'Writing…' : '✨ Write with AI'}
             </button>
           </div>
@@ -243,7 +243,7 @@ export default function EptoFreshSellerProducts() {
                 ...f, cutTypes: f.cutTypes.includes(c) ? f.cutTypes.filter(x => x !== c) : [...f.cutTypes, c],
               }))}
                 className="px-2.5 py-1 rounded-full text-xs capitalize transition-all"
-                style={{ background: form.cutTypes.includes(c) ? '#f4941c' : 'rgba(0,0,0,0.05)', color: form.cutTypes.includes(c) ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+                style={{ background: form.cutTypes.includes(c) ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)', color: form.cutTypes.includes(c) ? '#fff' : 'rgba(255,255,255,0.5)' }}>
                 {c.replace('_', ' ')}
               </button>
             ))}
@@ -294,7 +294,7 @@ export default function EptoFreshSellerProducts() {
           </label>
         </div>
 
-        <button onClick={handleSubmit} disabled={saving} className="w-full py-3.5 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: '#f4941c' }}>
+        <button onClick={handleSubmit} disabled={saving} className="w-full py-3.5 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: 'var(--brand,#f4941c)' }}>
           {saving ? 'Submitting...' : 'Submit for Approval'}
         </button>
       </div>

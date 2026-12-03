@@ -394,7 +394,7 @@ export default function KoyambeduShop() {
 
       {/* ── Compact sticky green header (no Navbar) ── */}
       <div className="sticky top-0 z-30 relative overflow-hidden" style={{
-        background: 'linear-gradient(135deg,#14532d,#16a34a)',
+        background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))',
         paddingTop: 'env(safe-area-inset-top)',
         boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
       }}>

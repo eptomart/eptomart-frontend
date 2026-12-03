@@ -1,6 +1,6 @@
 // ============================================
 // PREMIUM DARK BOTTOM NAV — 5 tabs (no search)
-// Navy glass matches main Navbar (#0B1729)
+// Navy glass matches main Navbar (var(--nav-bg,#0B1729))
 // ============================================
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -63,7 +63,7 @@ export default function BottomNav() {
     <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-[9980] md:hidden safe-bottom">
       {/* Hairline glow at top edge */}
       <div className="h-px"
-        style={{ background: 'linear-gradient(90deg, transparent 5%, rgba(244,148,28,0.18) 50%, transparent 95%)' }} />
+        style={{ background: 'linear-gradient(90deg, transparent 5%, rgb(var(--c-primary-500,244 148 28) / 0.18) 50%, transparent 95%)' }} />
 
       <div
         className="px-1 pt-2"
@@ -85,28 +85,28 @@ export default function BottomNav() {
                 className="relative flex flex-col items-center gap-1 px-2 py-0.5 rounded-2xl transition-all duration-200 active:scale-90 min-w-0 flex-1"
               >
                 {active && (
-                  <span className="absolute inset-0 rounded-2xl" style={{ background: 'rgba(244,148,28,0.12)' }} />
+                  <span className="absolute inset-0 rounded-2xl" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)' }} />
                 )}
 
                 <div className={`relative flex items-center justify-center w-8 h-6 transition-all duration-200 ${active ? 'scale-110' : 'scale-100'}`}>
                   <tab.Icon
                     size={active ? 20 : 19}
                     strokeWidth={active ? 2.5 : 1.8}
-                    style={{ color: active ? '#f4941c' : 'rgba(255,255,255,0.42)' }}
+                    style={{ color: active ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.42)' }}
                   />
                   {tab.badge > 0 && (
                     <span className="absolute -top-1.5 -right-1.5 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-black leading-none"
-                      style={{ background: '#f4941c' }}>
+                      style={{ background: 'var(--brand,#f4941c)' }}>
                       {tab.badge > 9 ? '9+' : tab.badge}
                     </span>
                   )}
                   {active && (
-                    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full" style={{ background: '#f4941c' }} />
+                    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full" style={{ background: 'var(--brand,#f4941c)' }} />
                   )}
                 </div>
 
                 <span className="text-[9px] font-bold tracking-tight leading-none truncate max-w-full transition-all duration-200"
-                  style={{ color: active ? '#f4941c' : 'rgba(255,255,255,0.35)' }}>
+                  style={{ color: active ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.35)' }}>
                   {tab.label}
                 </span>
               </button>

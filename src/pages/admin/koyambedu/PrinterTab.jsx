@@ -122,13 +122,13 @@ function OrderRow({ order, onPrintFull, onPrintSelected, onReset }) {
                 style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', background: 'none', border: 'none', cursor: isPrinted ? 'default' : 'pointer', textAlign: 'left', opacity: isPrinted ? 0.55 : 1 }}
               >
                 {isPrinted
-                  ? <FiCheck size={16} style={{ color: '#16a34a', flexShrink: 0 }} />
+                  ? <FiCheck size={16} style={{ color: 'var(--brand-2,#16a34a)', flexShrink: 0 }} />
                   : selected.has(it.name)
                     ? <FiCheckSquare size={16} style={{ color: '#065f46', flexShrink: 0 }} />
                     : <FiSquare size={16} style={{ color: '#9ca3af', flexShrink: 0 }} />}
                 <span style={{ fontSize: 13, flex: 1, textDecoration: isPrinted ? 'line-through' : 'none' }}>{it.name}{it.gradeName ? ` (${it.gradeName})` : ''}</span>
                 <span style={{ fontSize: 12, color: '#6b7280' }}>{it.qty}{it.unit ? ` ${it.unit}` : ''}</span>
-                {isPrinted && <span style={{ fontSize: 10, fontWeight: 700, color: '#16a34a' }}>PRINTED</span>}
+                {isPrinted && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand-2,#16a34a)' }}>PRINTED</span>}
               </button>
             );
           })}
@@ -143,7 +143,7 @@ function OrderRow({ order, onPrintFull, onPrintSelected, onReset }) {
             <button
               onClick={handlePrintSelected}
               disabled={selected.size === 0}
-              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 10px', background: selected.size ? '#f4941c' : '#f3f4f6', color: selected.size ? '#fff' : '#9ca3af', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 12.5, cursor: selected.size ? 'pointer' : 'not-allowed' }}
+              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 10px', background: selected.size ? 'var(--brand,#f4941c)' : '#f3f4f6', color: selected.size ? '#fff' : '#9ca3af', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 12.5, cursor: selected.size ? 'pointer' : 'not-allowed' }}
             >
               <FiPrinter size={14} /> Print Selected ({selected.size})
             </button>
@@ -297,7 +297,7 @@ export default function PrinterTab() {
               {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
-          <button onClick={loadOrders} disabled={loading} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: '#f4941c', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+          <button onClick={loadOrders} disabled={loading} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: 'var(--brand,#f4941c)', color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             {loading ? 'Loading…' : 'Load Orders'}
           </button>
         </div>

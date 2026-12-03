@@ -102,13 +102,13 @@ export default function EptoFreshTracking() {
 
         <a href={`/eptofresh/orders/${orderId}/invoice`}
           className="block text-center rounded-2xl py-3 text-sm font-bold"
-          style={{ background: 'rgba(244,148,28,0.1)', color: '#f4941c', border: '1px solid rgba(244,148,28,0.25)' }}>
+          style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.1)', color: 'var(--brand,#f4941c)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.25)' }}>
           View GST Invoice
         </a>
 
         {/* OTP */}
         {tracking?.deliveryOtp && (
-          <div className="rounded-2xl p-4 text-center" style={{ background: 'rgba(244,148,28,0.08)', border: '1px solid rgba(244,148,28,0.25)' }}>
+          <div className="rounded-2xl p-4 text-center" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.08)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.25)' }}>
             <p className="text-gray-400 text-xs mb-1">Show this OTP to the delivery person</p>
             <p className="text-4xl font-black tracking-[0.3em] text-orange-400">{tracking.deliveryOtp}</p>
             <p className="text-gray-400 text-xs mt-1">Do not share with anyone else</p>
@@ -126,7 +126,7 @@ export default function EptoFreshTracking() {
                 <div key={step.key} className="flex items-start gap-3">
                   <div className="flex flex-col items-center">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm transition-all ${isCurrent ? 'scale-110' : ''}`}
-                      style={{ background: isCompleted ? (isCurrent ? '#f4941c' : 'rgba(52,211,153,0.2)') : 'rgba(0,0,0,0.03)' }}>
+                      style={{ background: isCompleted ? (isCurrent ? 'var(--brand,#f4941c)' : 'rgba(52,211,153,0.2)') : 'rgba(0,0,0,0.03)' }}>
                       {isCompleted ? (isCurrent ? step.icon : '✓') : <span className="text-gray-600 text-xs">{idx + 1}</span>}
                     </div>
                     {idx < STATUS_STEPS.length - 1 && (
@@ -134,7 +134,7 @@ export default function EptoFreshTracking() {
                     )}
                   </div>
                   <div className="pb-5 pt-1">
-                    <p className="text-sm font-semibold" style={{ color: isCompleted ? (isCurrent ? '#f4941c' : '#34d399') : 'rgba(255,255,255,0.3)' }}>
+                    <p className="text-sm font-semibold" style={{ color: isCompleted ? (isCurrent ? 'var(--brand,#f4941c)' : '#34d399') : 'rgba(255,255,255,0.3)' }}>
                       {step.label}
                     </p>
                   </div>

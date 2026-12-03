@@ -179,7 +179,7 @@ export default function KoyambeduAddMoreItems({ order, onAdded }) {
             } finally { setPaying(false); }
           },
           modal: { ondismiss: () => { toast('Payment cancelled', { icon: '💳' }); setPaying(false); } },
-          theme: { color: '#16a34a' },
+          theme: { color: 'var(--brand-2,#16a34a)' },
         });
         rzpModal.open();
       };

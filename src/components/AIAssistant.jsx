@@ -313,7 +313,7 @@ export default function AIAssistant() {
               <div className="text-sm font-extrabold tracking-widest mt-0.5" style={{ color: '#f97316', letterSpacing: '0.15em' }}>
                 ASSISTANT
               </div>
-              <div className="mt-1.5 mb-1.5 rounded-full" style={{ height: '2px', background: 'linear-gradient(90deg,#22c55e,#16a34a,transparent)', width: '90%' }}/>
+              <div className="mt-1.5 mb-1.5 rounded-full" style={{ height: '2px', background: 'linear-gradient(90deg,#22c55e,var(--brand-2,#16a34a),transparent)', width: '90%' }}/>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full"
                 style={{ background: 'white', border: '1px solid #e5e7eb' }}>
                 <svg width="11" height="11" viewBox="0 0 20 20" fill="none">

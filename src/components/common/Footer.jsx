@@ -9,9 +9,9 @@ import EptomartLogo from './EptomartLogo';
 
 export default function Footer() {
   return (
-    <footer className="text-gray-400 mt-auto" style={{background:'#0B1729'}}>
+    <footer className="text-gray-400 mt-auto" style={{background:'var(--nav-bg,#0B1729)'}}>
       {/* Brand accent line */}
-      <div className="h-0.5" style={{ background: 'linear-gradient(90deg, transparent, #f4941c 30%, #6db651 70%, transparent)' }} />
+      <div className="h-0.5" style={{ background: 'linear-gradient(90deg, transparent, var(--brand,#f4941c) 30%, #6db651 70%, transparent)' }} />
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
 
@@ -25,7 +25,7 @@ export default function Footer() {
             </p>
             <div className="flex gap-3">
               {[FiInstagram, FiFacebook, FiTwitter].map((Icon, i) => (
-                <a key={i} href="#" className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors" style={{background:'#0E2040'}} onMouseEnter={e=>e.currentTarget.style.background='#f4941c'} onMouseLeave={e=>e.currentTarget.style.background='#0E2040'}>
+                <a key={i} href="#" className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors" style={{background:'#0E2040'}} onMouseEnter={e=>e.currentTarget.style.background='var(--brand,#f4941c)'} onMouseLeave={e=>e.currentTarget.style.background='#0E2040'}>
                   <Icon size={16} />
                 </a>
               ))}
@@ -68,11 +68,11 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2">
-                <FiMail size={15} className="flex-shrink-0" style={{color:'#f4941c'}} />
+                <FiMail size={15} className="flex-shrink-0" style={{color:'var(--brand,#f4941c)'}} />
                 <span>{BUSINESS.email}</span>
               </li>
               <li className="flex items-center gap-2">
-                <FiPhone size={15} className="flex-shrink-0" style={{color:'#f4941c'}} />
+                <FiPhone size={15} className="flex-shrink-0" style={{color:'var(--brand,#f4941c)'}} />
                 <span>{BUSINESS.phone}</span>
               </li>
               <li className="flex items-start gap-2">

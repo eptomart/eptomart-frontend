@@ -103,7 +103,7 @@ export default function UzhavarSubscribe() {
           navigate('/uzhavar');
         },
         modal: { ondismiss: () => setLoading(false) },
-        theme: { color: '#16a34a' },
+        theme: { color: 'var(--brand-2,#16a34a)' },
       };
 
       new window.Razorpay(options).open();

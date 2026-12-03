@@ -17,7 +17,7 @@ import EptoSEO from '../../components/common/EptoSEO';
 // ── Shop initial avatar (initial letter colored circle) ──
 function ShopAvatar({ name, image, size = 70 }) {
   const initial = (name || 'S').charAt(0).toUpperCase();
-  const colors = ['#f97316','#ef4444','#3b82f6','#0d9488','#9333ea','#d97706','#16a34a'];
+  const colors = ['#f97316','#ef4444','#3b82f6','#0d9488','#9333ea','#d97706','var(--brand-2,#16a34a)'];
   const color  = colors[initial.charCodeAt(0) % colors.length];
   if (image) return <img src={image} alt={name} className="w-full h-full object-cover" />;
   return (
@@ -29,7 +29,7 @@ function ShopAvatar({ name, image, size = 70 }) {
 }
 
 const CATEGORIES = [
-  { key: '',              label: 'All',           Icon: FiGrid,          color: '#f4941c', bg: '#fff4e6' },
+  { key: '',              label: 'All',           Icon: FiGrid,          color: 'var(--brand,#f4941c)', bg: '#fff4e6' },
   { key: 'chicken',       label: 'Chicken',       Icon: FaDrumstickBite, color: '#f97316', bg: '#fff4ee' },
   { key: 'mutton',        label: 'Mutton',        Icon: FaBone,          color: '#ef4444', bg: '#fef2f2' },
   { key: 'fish',          label: 'Fish',          Icon: FaFish,          color: '#3b82f6', bg: '#eff6ff' },
@@ -115,7 +115,7 @@ export default function EptoFreshHome() {
       <div className="text-5xl mb-3">🥩</div>
       <h2 className="text-lg font-bold text-gray-900">Eptomart Proteins is paused</h2>
       <p className="text-sm text-gray-500 mt-1 max-w-xs">{proteinsOff}</p>
-      <a href="/" className="mt-5 px-6 py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: '#f4941c' }}>Back to Eptomart</a>
+      <a href="/" className="mt-5 px-6 py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: 'var(--brand,#f4941c)' }}>Back to Eptomart</a>
     </div>
   );
 
@@ -129,8 +129,8 @@ export default function EptoFreshHome() {
 
       {/* ── BRANDED HERO — no Navbar, compact sticky ── */}
       <div className="sticky top-0 z-30 relative overflow-hidden" style={{
-        background: 'linear-gradient(135deg, #ea6c0a 0%, #f4941c 50%, #f9b048 100%)',
-        boxShadow: '0 4px 24px rgba(244,148,28,0.3)',
+        background: 'linear-gradient(135deg, #ea6c0a 0%, var(--brand,#f4941c) 50%, #f9b048 100%)',
+        boxShadow: '0 4px 24px rgb(var(--c-primary-500,244 148 28) / 0.3)',
         paddingTop: 'env(safe-area-inset-top)',
       }}>
         {/* Category background image — faded right accent */}
@@ -186,7 +186,7 @@ export default function EptoFreshHome() {
           {showSearch && (
             <div className="flex items-center gap-2 mb-3 rounded-2xl px-3 py-2.5"
               style={{ background: 'rgba(255,255,255,0.95)', boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}>
-              <FiSearch size={14} style={{ color: '#f4941c' }} className="shrink-0" />
+              <FiSearch size={14} style={{ color: 'var(--brand,#f4941c)' }} className="shrink-0" />
               <input
                 ref={searchRef}
                 value={searchQuery}
@@ -280,9 +280,9 @@ export default function EptoFreshHome() {
           <button
             onClick={() => navigate('/eptofresh/location')}
             className="w-full mb-4 rounded-2xl p-4 flex items-center gap-3 active:scale-[0.98] transition-transform"
-            style={{ background: '#fff', boxShadow: '0 4px 20px rgba(244,148,28,0.18)', border: '1.5px solid #f4941c22' }}>
+            style={{ background: '#fff', boxShadow: '0 4px 20px rgb(var(--c-primary-500,244 148 28) / 0.18)', border: '1.5px solid #f4941c22' }}>
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg,#f97316,#f4941c)', boxShadow: '0 4px 14px rgba(244,148,28,0.35)' }}>
+              style={{ background: 'linear-gradient(135deg,#f97316,var(--brand,#f4941c))', boxShadow: '0 4px 14px rgb(var(--c-primary-500,244 148 28) / 0.35)' }}>
               <FiMapPin className="text-white" size={19} />
             </div>
             <div className="text-left flex-1">
@@ -291,7 +291,7 @@ export default function EptoFreshHome() {
             </div>
             <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
               style={{ background: '#fff4e6' }}>
-              <FiChevronRight size={14} style={{ color: '#f4941c' }} />
+              <FiChevronRight size={14} style={{ color: 'var(--brand,#f4941c)' }} />
             </div>
           </button>
         )}
@@ -321,7 +321,7 @@ export default function EptoFreshHome() {
           <div className="text-center py-20">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4"
               style={{ background: '#fff4e6', border: '1px solid #f4941c22' }}>
-              <FaDrumstickBite size={32} style={{ color: '#f4941c' }} />
+              <FaDrumstickBite size={32} style={{ color: 'var(--brand,#f4941c)' }} />
             </div>
             <p className="text-gray-900 font-bold text-base mb-1">No shops found</p>
             <p className="text-gray-400 text-sm">
@@ -331,7 +331,7 @@ export default function EptoFreshHome() {
               <button
                 onClick={() => setSearchQuery('')}
                 className="mt-4 px-5 py-2.5 rounded-xl text-white font-semibold text-sm"
-                style={{ background: '#f4941c' }}>
+                style={{ background: 'var(--brand,#f4941c)' }}>
                 Clear Search
               </button>
             )}
@@ -345,7 +345,7 @@ export default function EptoFreshHome() {
               <p className="text-gray-500 text-xs font-semibold">
                 <span className="text-emerald-600 font-bold">{openSellers.length} open</span>
                 {closedSellers.length > 0 && <span className="text-gray-400"> · {closedSellers.length} closed</span>}
-                {activeCategory && <span style={{ color: '#f4941c' }}> · {CATEGORIES.find(c => c.key === activeCategory)?.label}</span>}
+                {activeCategory && <span style={{ color: 'var(--brand,#f4941c)' }}> · {CATEGORIES.find(c => c.key === activeCategory)?.label}</span>}
               </p>
               {activeCategory && (
                 <button
@@ -386,7 +386,7 @@ function SellerCard({ seller, onClick, index = 0 }) {
   const dist     = seller.distanceKm;
   const hasDist  = dist !== null && dist !== undefined;
   const isOpen   = seller.isOpen !== false;
-  const distColor = !hasDist ? '#9ca3af' : dist <= 5 ? '#16a34a' : dist <= 10 ? '#d97706' : '#ef4444';
+  const distColor = !hasDist ? '#9ca3af' : dist <= 5 ? 'var(--brand-2,#16a34a)' : dist <= 10 ? '#d97706' : '#ef4444';
   const estTime  = estimatedTime(dist);
 
   return (
@@ -451,7 +451,7 @@ function SellerCard({ seller, onClick, index = 0 }) {
               <span
                 key={c}
                 className="text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize"
-                style={{ background: CAT_BG[c] || '#fff4e6', color: CAT_COLORS[c] || '#f4941c' }}>
+                style={{ background: CAT_BG[c] || '#fff4e6', color: CAT_COLORS[c] || 'var(--brand,#f4941c)' }}>
                 {c.replace('_', ' ')}
               </span>
             ))}

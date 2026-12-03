@@ -176,7 +176,7 @@ export function EptoFreshLocationPicker() {
       <div className="text-4xl">🗺️</div>
       <p className="text-gray-900 font-semibold">Map unavailable</p>
       <p className="text-gray-400 text-sm">Add <code className="text-orange-400 bg-white/10 px-1 rounded">GOOGLE_PLACES_API_KEY</code> to your Render backend environment variables.</p>
-      <button onClick={() => navigate(-1)} className="mt-2 px-5 py-2.5 rounded-2xl text-gray-900 font-semibold" style={{ background: '#f4941c' }}>Go Back</button>
+      <button onClick={() => navigate(-1)} className="mt-2 px-5 py-2.5 rounded-2xl text-gray-900 font-semibold" style={{ background: 'var(--brand,#f4941c)' }}>Go Back</button>
     </div>
   );
 
@@ -238,7 +238,7 @@ export function EptoFreshLocationPicker() {
                   className="w-full flex items-start gap-3 px-4 py-3 text-left active:bg-gray-50"
                   style={{ borderBottom: i < suggestions.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
                   <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5" style={{ background: '#fff7ed' }}>
-                    <FiMapPin style={{ color: '#f4941c' }} size={14} />
+                    <FiMapPin style={{ color: 'var(--brand,#f4941c)' }} size={14} />
                   </div>
                   <div className="min-w-0">
                     <p className="text-gray-800 text-sm font-semibold truncate">{main}</p>
@@ -258,14 +258,14 @@ export function EptoFreshLocationPicker() {
             style={{ transform: mapMoving ? 'translateY(-14px) scale(1.1)' : 'translateY(0) scale(1)' }}>
             <div className="w-12 h-12 rounded-full flex items-center justify-center"
               style={{
-                background: '#f4941c', border: '3px solid #fff',
+                background: 'var(--brand,#f4941c)', border: '3px solid #fff',
                 boxShadow: mapMoving
-                  ? '0 8px 28px rgba(244,148,28,0.55), 0 3px 10px rgba(0,0,0,0.3)'
-                  : '0 4px 16px rgba(244,148,28,0.45), 0 2px 6px rgba(0,0,0,0.2)',
+                  ? '0 8px 28px rgb(var(--c-primary-500,244 148 28) / 0.55), 0 3px 10px rgba(0,0,0,0.3)'
+                  : '0 4px 16px rgb(var(--c-primary-500,244 148 28) / 0.45), 0 2px 6px rgba(0,0,0,0.2)',
               }}>
               <FiMapPin className="text-gray-900" size={20} />
             </div>
-            <div className="w-0.5 h-4 transition-all duration-200" style={{ background: 'linear-gradient(#f4941c, transparent)' }} />
+            <div className="w-0.5 h-4 transition-all duration-200" style={{ background: 'linear-gradient(var(--brand,#f4941c), transparent)' }} />
           </div>
           <div className="rounded-full transition-all duration-200"
             style={{ width: mapMoving ? 6 : 14, height: mapMoving ? 3 : 5, background: 'rgba(0,0,0,0.2)', filter: 'blur(2px)', marginTop: -2 }} />
@@ -289,7 +289,7 @@ export function EptoFreshLocationPicker() {
         {/* Selected address */}
         <div className="flex items-start gap-3 mb-4">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5" style={{ background: '#fff7ed' }}>
-            <FiMapPin style={{ color: '#f4941c' }} size={16} />
+            <FiMapPin style={{ color: 'var(--brand,#f4941c)' }} size={16} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-0.5">
@@ -306,7 +306,7 @@ export function EptoFreshLocationPicker() {
           onClick={confirm}
           disabled={!shortAddr || mapMoving || confirming || !mapReady}
           className="w-full py-4 rounded-2xl font-bold text-gray-900 text-base disabled:opacity-40 transition-all"
-          style={{ background: '#f4941c' }}
+          style={{ background: 'var(--brand,#f4941c)' }}
         >
           {confirming ? 'Setting location…' : 'Confirm Location'}
         </button>

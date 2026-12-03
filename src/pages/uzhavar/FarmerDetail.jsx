@@ -312,7 +312,7 @@ export default function FarmerDetail() {
           }
         },
         modal: { ondismiss: () => setPlacing(false) },
-        theme: { color: '#16a34a' },
+        theme: { color: 'var(--brand-2,#16a34a)' },
       };
       new window.Razorpay(options).open();
     } catch (err) {

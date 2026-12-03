@@ -338,13 +338,13 @@ export default function CustomPrintPanel({ connected }) {
           {/* Paste text → bill */}
           <div style={{ marginBottom: 10 }}>
             <button onClick={() => setPasteOpen(o => !o)}
-              style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 12px', borderRadius: 8, border: '1px dashed #f4941c', background: '#fff7ed', color: '#c2410c', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+              style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 12px', borderRadius: 8, border: '1px dashed var(--brand,#f4941c)', background: '#fff7ed', color: '#c2410c', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
               <span>📋 Paste text to make a bill</span>{pasteOpen ? <FiChevronUp /> : <FiChevronDown />}
             </button>
             {pasteOpen && (
               <div style={{ marginTop: 8 }}>
                 <button onClick={pasteFromClipboard}
-                  style={{ ...btn('#fff', '#c2410c', { border: '1px solid #f4941c', width: '100%', marginBottom: 6 }) }}>
+                  style={{ ...btn('#fff', '#c2410c', { border: '1px solid var(--brand,#f4941c)', width: '100%', marginBottom: 6 }) }}>
                   📋 Paste from clipboard
                 </button>
                 <textarea ref={pasteRef} value={pasteText} onChange={e => setPasteText(e.target.value)} onPaste={e => { /* allow native paste; nothing blocked */ }} rows={7}
@@ -355,7 +355,7 @@ export default function CustomPrintPanel({ connected }) {
                   Items are added to the bill below for you to check. Prices missing in the text are left blank — nothing is guessed.
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={readPastedText} disabled={reading} style={btn('#f4941c', '#fff', { flex: 1, opacity: reading ? 0.6 : 1 })}>{reading ? 'Reading…' : 'Read into bill'}</button>
+                  <button onClick={readPastedText} disabled={reading} style={btn('var(--brand,#f4941c)', '#fff', { flex: 1, opacity: reading ? 0.6 : 1 })}>{reading ? 'Reading…' : 'Read into bill'}</button>
                   <button onClick={() => { setPasteText(''); setPasteOpen(false); }} style={btn('#fff', '#111', { border: '1px solid #e5e7eb', fontWeight: 600 })}>Cancel</button>
                 </div>
               </div>
@@ -451,7 +451,7 @@ export default function CustomPrintPanel({ connected }) {
                     <input value={billSearch} onChange={e => setBillSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadBills(billSearch)}
                       placeholder="Search customer, bill no, item…" style={{ ...inputStyle, paddingLeft: 28 }} />
                   </div>
-                  <button onClick={() => loadBills(billSearch)} style={btn('#f4941c', '#fff', { padding: '7px 14px' })}>{billsLoading ? '…' : 'Search'}</button>
+                  <button onClick={() => loadBills(billSearch)} style={btn('var(--brand,#f4941c)', '#fff', { padding: '7px 14px' })}>{billsLoading ? '…' : 'Search'}</button>
                 </div>
 
                 {!billsLoading && bills.length === 0 && (

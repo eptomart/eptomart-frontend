@@ -65,7 +65,7 @@ export default function KoyambeduImageUploader({ images = [], onChange, maxImage
         <div className="flex flex-wrap gap-2 mt-2">
           {images.map((img, idx) => (
             <div key={idx} className="relative w-24 rounded-xl overflow-hidden border-2 border-gray-200"
-              style={{ border: img.isPrimary ? '2px solid #16a34a' : undefined }}>
+              style={{ border: img.isPrimary ? '2px solid var(--brand-2,#16a34a)' : undefined }}>
               <img src={img.url} alt="" className="w-full h-20 object-cover" />
               {img.isPrimary && (
                 <span className="absolute top-1 left-1 bg-green-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">Main</span>

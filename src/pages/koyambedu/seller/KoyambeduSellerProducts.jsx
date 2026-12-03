@@ -136,7 +136,7 @@ export default function KoyambeduSellerProducts() {
   return (
     <div className="min-h-screen bg-green-50 pb-10">
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#14532d,#16a34a)' }} className="px-4 pt-10 pb-4 flex items-center gap-3">
+      <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-10 pb-4 flex items-center gap-3">
         <button onClick={() => navigate('/koyambedu/seller')} className="text-white">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>

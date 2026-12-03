@@ -118,7 +118,7 @@ export default function EptoFreshSellerRegister() {
       <div className="flex" style={{ borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
         {['Shop Info', 'Categories', 'KYC Docs'].map((s, i) => (
           <button key={s} onClick={() => setStep(i)} className="flex-1 py-3 text-xs font-semibold transition-all"
-            style={{ color: step === i ? '#f4941c' : 'rgba(255,255,255,0.4)', borderBottom: step === i ? '2px solid #f4941c' : '2px solid transparent' }}>
+            style={{ color: step === i ? 'var(--brand,#f4941c)' : 'rgba(255,255,255,0.4)', borderBottom: step === i ? '2px solid var(--brand,#f4941c)' : '2px solid transparent' }}>
             {s}
           </button>
         ))}
@@ -144,14 +144,14 @@ export default function EptoFreshSellerRegister() {
                 onClick={() => navigate('/eptofresh/seller/location?source=register')}
                 className="w-full py-3 rounded-xl text-sm font-semibold flex items-center gap-2.5 transition-all active:scale-[0.98]"
                 style={{
-                  background: form.locationLat ? 'rgba(52,211,153,0.10)' : 'rgba(244,148,28,0.10)',
-                  color:      form.locationLat ? '#34d399' : '#f4941c',
-                  border:     `1px solid ${form.locationLat ? 'rgba(52,211,153,0.25)' : 'rgba(244,148,28,0.25)'}`,
+                  background: form.locationLat ? 'rgba(52,211,153,0.10)' : 'rgb(var(--c-primary-500,244 148 28) / 0.10)',
+                  color:      form.locationLat ? '#34d399' : 'var(--brand,#f4941c)',
+                  border:     `1px solid ${form.locationLat ? 'rgba(52,211,153,0.25)' : 'rgb(var(--c-primary-500,244 148 28) / 0.25)'}`,
                   paddingLeft: 14, paddingRight: 14,
                 }}
               >
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: form.locationLat ? 'rgba(52,211,153,0.15)' : 'rgba(244,148,28,0.15)' }}>
+                  style={{ background: form.locationLat ? 'rgba(52,211,153,0.15)' : 'rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
                   <FiMapPin size={14} />
                 </div>
                 <div className="flex-1 text-left">
@@ -171,7 +171,7 @@ export default function EptoFreshSellerRegister() {
               <Input label="Closing Time" value={form.closingTime} onChange={v => update('closingTime', v)} type="time" />
             </div>
 
-            <button onClick={() => setStep(1)} className="w-full py-3 rounded-2xl font-bold text-gray-900" style={{ background: '#f4941c' }}>
+            <button onClick={() => setStep(1)} className="w-full py-3 rounded-2xl font-bold text-gray-900" style={{ background: 'var(--brand,#f4941c)' }}>
               Next: Categories →
             </button>
           </>
@@ -185,7 +185,7 @@ export default function EptoFreshSellerRegister() {
                 <button key={c.key} onClick={() => toggleCategory(c.key)}
                   className="py-3 rounded-xl text-sm font-semibold transition-all"
                   style={{
-                    background:   form.categories.includes(c.key) ? '#f4941c' : 'rgba(0,0,0,0.03)',
+                    background:   form.categories.includes(c.key) ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.03)',
                     color:        form.categories.includes(c.key) ? '#fff' : 'rgba(255,255,255,0.5)',
                     border:       `1px solid ${form.categories.includes(c.key) ? 'transparent' : 'rgba(255,255,255,0.08)'}`,
                   }}>
@@ -195,7 +195,7 @@ export default function EptoFreshSellerRegister() {
             </div>
             <div className="flex gap-2 mt-2">
               <button onClick={() => setStep(0)} className="flex-1 py-3 rounded-2xl text-sm font-semibold" style={{ background: 'rgba(0,0,0,0.05)', color: '#fff' }}>← Back</button>
-              <button onClick={() => setStep(2)} disabled={!form.categories.length} className="flex-1 py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-50" style={{ background: '#f4941c' }}>Next: KYC Docs →</button>
+              <button onClick={() => setStep(2)} disabled={!form.categories.length} className="flex-1 py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-50" style={{ background: 'var(--brand,#f4941c)' }}>Next: KYC Docs →</button>
             </div>
           </>
         )}
@@ -231,7 +231,7 @@ export default function EptoFreshSellerRegister() {
 
             <div className="flex gap-2 mt-2">
               <button onClick={() => setStep(1)} className="flex-1 py-3 rounded-2xl text-sm font-semibold" style={{ background: 'rgba(0,0,0,0.05)', color: '#fff' }}>← Back</button>
-              <button onClick={handleSubmit} disabled={submitting} className="flex-1 py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: '#f4941c' }}>
+              <button onClick={handleSubmit} disabled={submitting} className="flex-1 py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: 'var(--brand,#f4941c)' }}>
                 {submitting ? 'Submitting...' : 'Submit Registration'}
               </button>
             </div>

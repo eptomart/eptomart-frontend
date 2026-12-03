@@ -14,8 +14,8 @@ const STATUS_LABELS = {
   packed: { label: 'Awaiting Admin', color: '#a78bfa' },
   admin_approved: { label: 'Approved', color: '#34d399' },
   porter_assigned: { label: 'Driver Assigned', color: '#60a5fa' },
-  picked_up: { label: 'Picked Up',   color: '#f4941c' },
-  out_for_delivery: { label: 'Delivered', color: '#f4941c' },
+  picked_up: { label: 'Picked Up',   color: 'var(--brand,#f4941c)' },
+  out_for_delivery: { label: 'Delivered', color: 'var(--brand,#f4941c)' },
   delivered: { label: 'Delivered',   color: '#34d399' },
   cancelled: { label: 'Cancelled',   color: '#f87171' },
   rejected: { label: 'Rejected',     color: '#f87171' },
@@ -48,7 +48,7 @@ export default function EptoFreshSellerOrders() {
         {['placed', 'accepted', 'preparing', 'packed', 'delivered', 'cancelled'].map(f => (
           <button key={f} onClick={() => setFilter(f)}
             className="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap capitalize"
-            style={{ background: filter === f ? '#f4941c' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+            style={{ background: filter === f ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
             {STATUS_LABELS[f]?.label || f}
           </button>
         ))}
@@ -139,7 +139,7 @@ export function EptoFreshSellerOrderDetail() {
         <button onClick={() => navigate(-1)} className="p-2 rounded-full" style={{ background: 'rgba(0,0,0,0.05)' }}><FiArrowLeft className="text-gray-900" /></button>
         <h1 className="text-gray-900 font-bold">Order #{order.orderId}</h1>
         {(order.paymentStatus === 'paid' || order.paymentMethod === 'cod') && (
-          <a href={`/eptofresh/orders/${order._id}/invoice`} className="ml-auto text-xs font-bold underline" style={{ color: '#f4941c' }}>GST Invoice</a>
+          <a href={`/eptofresh/orders/${order._id}/invoice`} className="ml-auto text-xs font-bold underline" style={{ color: 'var(--brand,#f4941c)' }}>GST Invoice</a>
         )}
       </div>
 

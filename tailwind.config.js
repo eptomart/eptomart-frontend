@@ -20,16 +20,16 @@ export default {
         },
         // ── Brand green — exact #6DB651 from logo ────────────────
         green: {
-          50:  '#f1faea',
-          100: '#dcf2cc',
-          200: '#b8e49a',
-          300: '#8ed268',
-          400: '#6db651',   // ← exact logo green (sampled)
-          500: '#549e3c',
-          600: '#3f802c',
-          700: '#2e5f20',
-          800: '#204518',
-          900: '#142e10',
+          50: 'rgb(var(--c-green-50) / <alpha-value>)',
+          100: 'rgb(var(--c-green-100) / <alpha-value>)',
+          200: 'rgb(var(--c-green-200) / <alpha-value>)',
+          300: 'rgb(var(--c-green-300) / <alpha-value>)',
+          400: 'rgb(var(--c-green-400) / <alpha-value>)',
+          500: 'rgb(var(--c-green-500) / <alpha-value>)',
+          600: 'rgb(var(--c-green-600) / <alpha-value>)',
+          700: 'rgb(var(--c-green-700) / <alpha-value>)',
+          800: 'rgb(var(--c-green-800) / <alpha-value>)',
+          900: 'rgb(var(--c-green-900) / <alpha-value>)',
         },
         // ── Navy — exact #0B1928 from logo background ─────────────
         navy: {

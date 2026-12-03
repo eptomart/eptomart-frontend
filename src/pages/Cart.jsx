@@ -54,7 +54,7 @@ const VERTICAL_CONFIG = {
     accentLight:         '#dcfce7',
     accentText:          '#166534',
     headerGradient:      'linear-gradient(135deg,#064e3b,#065f46)',
-    btnGradient:         'linear-gradient(135deg,#064e3b,#16a34a)',
+    btnGradient:         'linear-gradient(135deg,#064e3b,var(--brand-2,#16a34a))',
     btnShadow:           '0 4px 16px rgba(22,163,74,0.35)',
     checkoutPath:        '/koyambedu/checkout',
     checkoutLabel:       'Proceed to Koyambedu Checkout →',
@@ -66,12 +66,12 @@ const VERTICAL_CONFIG = {
     id:                  'eptomart',
     label:               'Eptomart',
     iconEl:              <FiShoppingBag size={13} />,
-    accent:              '#f4941c',
+    accent:              'var(--brand,#f4941c)',
     accentLight:         '#fff8ee',
     accentText:          '#92400e',
-    headerGradient:      'linear-gradient(135deg,#f4941c,#f97316)',
-    btnGradient:         'linear-gradient(135deg,#f4941c,#f97316)',
-    btnShadow:           '0 4px 16px rgba(244,148,28,0.35)',
+    headerGradient:      'linear-gradient(135deg,var(--brand,#f4941c),#f97316)',
+    btnGradient:         'linear-gradient(135deg,var(--brand,#f4941c),#f97316)',
+    btnShadow:           '0 4px 16px rgb(var(--c-primary-500,244 148 28) / 0.35)',
     checkoutPath:        '/checkout',
     checkoutLabel:       'Proceed to Checkout →',
     continuePath:        '/shop',
@@ -294,7 +294,7 @@ export default function Cart() {
             className="w-24 h-24 rounded-full flex items-center justify-center mb-4"
             style={{ background: 'linear-gradient(135deg,#fff8ee,#ffecd0)' }}
           >
-            <FiShoppingBag size={44} style={{ color: '#f4941c' }} />
+            <FiShoppingBag size={44} style={{ color: 'var(--brand,#f4941c)' }} />
           </div>
           <h2 className="text-2xl font-bold text-gray-800 mb-1">Your cart is empty</h2>
           <p className="text-gray-400 text-sm mb-8">Browse a store below to start adding items.</p>
@@ -307,7 +307,7 @@ export default function Cart() {
                 name: 'Eptomart',
                 desc: 'Premium products · Trusted quality',
                 path: '/',
-                color: '#f4941c',
+                color: 'var(--brand,#f4941c)',
                 bg:    '#fff8ee',
                 icon:  <FiShoppingBag size={16} />,
               },
@@ -604,7 +604,7 @@ function KoyambeduTab({
                               className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-50 transition active:scale-90"
                               style={{
                                 background: atMoq ? '#fee2e2' : '#dcfce7',
-                                color:      atMoq ? '#dc2626' : '#16a34a',
+                                color:      atMoq ? '#dc2626' : 'var(--brand-2,#16a34a)',
                               }}
                             >
                               <FiMinus size={11} />
@@ -1179,7 +1179,7 @@ function EptomartTab({
                 style={{
                   width: `${Math.min((cartGrandExShipping / FREE_SHIPPING_THRESHOLD) * 100, 100)}%`,
                   background: cartGrandExShipping >= FREE_SHIPPING_THRESHOLD
-                    ? 'linear-gradient(90deg,#22c55e,#16a34a)'
+                    ? 'linear-gradient(90deg,#22c55e,var(--brand-2,#16a34a))'
                     : 'linear-gradient(90deg,#f97316,#fb923c)',
                 }}
               />

@@ -65,7 +65,7 @@ function PromoRequestSection() {
             <p className="text-xs text-gray-500">Request a % discount promo from admin (shipping excluded)</p>
             <button onClick={() => setShowForm(v => !v)}
               className="text-xs font-bold text-white px-3 py-1.5 rounded-lg"
-              style={{ background: '#f4941c' }}>
+              style={{ background: 'var(--brand,#f4941c)' }}>
               + Request
             </button>
           </div>
@@ -92,7 +92,7 @@ function PromoRequestSection() {
               <div className="flex gap-2">
                 <button onClick={submit} disabled={submitting}
                   className="flex-1 py-2 rounded-lg font-bold text-white text-sm disabled:opacity-50"
-                  style={{ background: '#f4941c' }}>
+                  style={{ background: 'var(--brand,#f4941c)' }}>
                   {submitting ? 'Submitting…' : 'Submit Request'}
                 </button>
                 <button onClick={() => setShowForm(false)}
@@ -195,7 +195,7 @@ export default function SellerDashboard() {
             <Link to="/seller/products" className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 text-white text-sm hover:bg-white/20 transition-colors">
               <FiPackage size={14} /> My Products <FiArrowRight size={12} />
             </Link>
-            <Link to="/seller/products/add" className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors" style={{ background: '#f4941c' }}>
+            <Link to="/seller/products/add" className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-colors" style={{ background: 'var(--brand,#f4941c)' }}>
               <FiPlus size={14} /> Add Product
             </Link>
           </div>

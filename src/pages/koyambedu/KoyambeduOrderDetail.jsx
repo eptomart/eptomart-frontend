@@ -20,7 +20,7 @@ const STATUS_CONFIG = {
   pending_confirmation:  { label: 'Awaiting SA Review',    color: '#d97706', bg: '#fffbeb',   Icon: FiClock },
   sa_review_submitted:   { label: 'Awaiting Approval',     color: '#9333ea', bg: '#faf5ff',   Icon: FiClock },
   price_revision_pending:{ label: 'Price Revision',        color: '#ea580c', bg: '#fff7ed',   Icon: FiAlertTriangle },
-  confirmed:             { label: 'Confirmed',             color: '#16a34a', bg: '#f0fdf4',   Icon: FiCheckCircle },
+  confirmed:             { label: 'Confirmed',             color: 'var(--brand-2,#16a34a)', bg: '#f0fdf4',   Icon: FiCheckCircle },
   packing:               { label: 'Packing',               color: '#9333ea', bg: '#faf5ff',   Icon: FiPackage },
   dispatched:            { label: 'On the Way',            color: '#0284c7', bg: '#e0f2fe',   Icon: FiTruck },
   delivered:             { label: 'Delivered',             color: '#059669', bg: '#d1fae5',   Icon: FiHome },
@@ -137,21 +137,21 @@ const buildInvoiceHtml = (order, type = 'proforma') => {
     sumRow('Items Subtotal', fmtC(subtotal)),
     delivFee > 0  ? sumRow('Delivery Charge', fmtC(delivFee)) : '',
     platFeeDisc > 0 ? sumRow('Platform Fee (incl. GST)', fmtC(platFeeOrig)) : (platFee > 0 ? sumRow('Platform Fee (incl. GST)', fmtC(platFee)) : ''),
-    platFeeDisc > 0 ? sumRow('Platform Fee Discount (−)', `&minus; ${fmtC(platFeeDisc)}`, '#16a34a', '#f0fdf4') : '',
+    platFeeDisc > 0 ? sumRow('Platform Fee Discount (−)', `&minus; ${fmtC(platFeeDisc)}`, 'var(--brand-2,#16a34a)', '#f0fdf4') : '',
     platFeeGst > 0 ? sumRow(`&nbsp;&nbsp;GST @18% included in ${platFeeDisc > 0 ? 'net ' : ''}Platform Fee ${platFeeDisc > 0 ? `(₹${platFee.toFixed(2)}) ` : ''}(SAC 9985)`, fmtC(platFeeGst), '#6b7280') : '',
     packFee  > 0  ? sumRow('Packing &amp; Logistics', fmtC(packFee)) : '',
-    couponDisc > 0 ? sumRow('Coupon Discount (−)', `&minus; ${fmtC(couponDisc)}`, '#16a34a', '#f0fdf4') : '',
-    walletAdj > 0  ? sumRow('Wallet Credit Applied (−)', `&minus; ${fmtC(walletAdj)}`, '#16a34a', '#f0fdf4') : '',
+    couponDisc > 0 ? sumRow('Coupon Discount (−)', `&minus; ${fmtC(couponDisc)}`, 'var(--brand-2,#16a34a)', '#f0fdf4') : '',
+    walletAdj > 0  ? sumRow('Wallet Credit Applied (−)', `&minus; ${fmtC(walletAdj)}`, 'var(--brand-2,#16a34a)', '#f0fdf4') : '',
     walletAdj < 0  ? sumRow('Wallet Debt Recovered (+)', `+ ${fmtC(Math.abs(walletAdj))}`, '#dc2626', '#fff7ed') : '',
-    priceRevCredit > 0 ? sumRow('Price Revision Credit (−)', `&minus; ${fmtC(priceRevCredit)}`, '#16a34a', '#f0fdf4') : '',
+    priceRevCredit > 0 ? sumRow('Price Revision Credit (−)', `&minus; ${fmtC(priceRevCredit)}`, 'var(--brand-2,#16a34a)', '#f0fdf4') : '',
     priceRevDebit  > 0 ? sumRow('Price Revision Debit (+)',  `+ ${fmtC(priceRevDebit)}`,  '#dc2626', '#fff7ed') : '',
-    procCredit > 0 ? sumRow('Procurement Credit (−)', `&minus; ${fmtC(procCredit)}`, '#16a34a', '#f0fdf4') : '',
+    procCredit > 0 ? sumRow('Procurement Credit (−)', `&minus; ${fmtC(procCredit)}`, 'var(--brand-2,#16a34a)', '#f0fdf4') : '',
     procDebit  > 0 ? sumRow('Procurement Debit (+)',  `+ ${fmtC(procDebit)}`,  '#dc2626', '#fff7ed') : '',
     sumRow('Fresh Produce GST', '0% (Exempt)', '#9ca3af'),
   ].join('');
 
   // ── GST notice — shown on every invoice type ──────────────
-  const GST_NOTE = '<div style="margin-top:8px;padding:7px 10px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:3px">'
+  const GST_NOTE = '<div style="margin-top:8px;padding:7px 10px;background:#f0fdf4;border-left:3px solid var(--brand-2,#16a34a);border-radius:3px">'
     + '<p style="font-size:10px;color:#166534;margin:0"><strong>GST Notice (GSTIN: 33IFLPS7086Q1Z6):</strong> '
     + 'Fresh vegetables, fruits, flowers, and produce are exempt from GST as per Chapter 7 &amp; 8, '
     + 'Notification No. 2/2017-Central Tax (Rate) of the Indian GST law — no GST on produce items. '
@@ -369,7 +369,7 @@ const InvoiceViewerModal = ({ view, onClose }) => {
         <button onClick={onClose} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: '#374151', fontWeight: 600, fontSize: 14 }}>
           <FiArrowLeft size={18} /> Back
         </button>
-        <button onClick={download} style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#f4941c', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 14px', fontWeight: 700, fontSize: 13 }}>
+        <button onClick={download} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--brand,#f4941c)', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 14px', fontWeight: 700, fontSize: 13 }}>
           <FiDownload size={14} /> Download
         </button>
       </div>
@@ -488,7 +488,7 @@ function AddMoreItemsPanel({ order, onAdded }) {
             } finally { setPaying(false); }
           },
           modal: { ondismiss: () => { toast('Payment cancelled', { icon: '💳' }); setPaying(false); } },
-          theme: { color: '#16a34a' },
+          theme: { color: 'var(--brand-2,#16a34a)' },
         });
         rzpModal.open();
       };
@@ -802,7 +802,7 @@ export default function KoyambeduOrderDetail() {
         <Card
           title={isDelivered ? 'Items Delivered' : 'Items Confirmed'}
           titleColor="#065f46"
-          badge={{ label: `${itemsConfirmed.filter(i => i.itemStatus !== 'declined').length} items`, bg: '#f0fdf4', color: '#16a34a' }}
+          badge={{ label: `${itemsConfirmed.filter(i => i.itemStatus !== 'declined').length} items`, bg: '#f0fdf4', color: 'var(--brand-2,#16a34a)' }}
         >
           {!isConfirmed && !hasDeclines && (
             <p style={{ fontSize: 11, color: '#9ca3af', margin: '0 0 10px' }}>Pending Seller Admin review. All items confirmed by default.</p>
@@ -869,22 +869,22 @@ export default function KoyambeduOrderDetail() {
           )}
           <PayRow label="GST" value="0% (Exempt)" />
           {(effective.couponDiscount || pricing.discount || 0) > 0 && (
-            <PayRow label="Coupon Discount (−)" value={`−${fmt(effective.couponDiscount || pricing.discount)}`} color="#16a34a" />
+            <PayRow label="Coupon Discount (−)" value={`−${fmt(effective.couponDiscount || pricing.discount)}`} color="var(--brand-2,#16a34a)" />
           )}
           {(() => {
             const wa = effective.walletAdjustment || pricing.walletAdjustment || 0;
-            if (wa > 0) return <PayRow label="Wallet Credit Applied (−)" value={`−${fmt(wa)}`} color="#16a34a" />;
+            if (wa > 0) return <PayRow label="Wallet Credit Applied (−)" value={`−${fmt(wa)}`} color="var(--brand-2,#16a34a)" />;
             if (wa < 0) return <PayRow label="Wallet Debt Recovered (+)" value={`+${fmt(Math.abs(wa))}`} color="#dc2626" />;
             return null;
           })()}
           {(order.procurementPricing?.totalWalletCredit || 0) > 0 && (
-            <PayRow label="Procurement Credit (−)" value={`−${fmt(order.procurementPricing.totalWalletCredit)}`} color="#16a34a" />
+            <PayRow label="Procurement Credit (−)" value={`−${fmt(order.procurementPricing.totalWalletCredit)}`} color="var(--brand-2,#16a34a)" />
           )}
           {(order.procurementPricing?.totalWalletDue || 0) > 0 && (
             <PayRow label="Procurement Debit (+)" value={`+${fmt(order.procurementPricing.totalWalletDue)}`} color="#dc2626" />
           )}
           {(order.dailyPriceRevision?.totalCreditToWallet || 0) > 0 && (
-            <PayRow label="Price Revision Credit (−)" value={`−${fmt(order.dailyPriceRevision.totalCreditToWallet)}`} color="#16a34a" />
+            <PayRow label="Price Revision Credit (−)" value={`−${fmt(order.dailyPriceRevision.totalCreditToWallet)}`} color="var(--brand-2,#16a34a)" />
           )}
           {(order.dailyPriceRevision?.totalDebitFromWallet || 0) > 0 && (
             <PayRow label="Price Revision Debit (+)" value={`+${fmt(order.dailyPriceRevision.totalDebitFromWallet)}`} color="#dc2626" />
@@ -896,10 +896,10 @@ export default function KoyambeduOrderDetail() {
           />
           {/* Paid via payment method — shows the net amount charged to Razorpay/COD */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, padding: '8px 12px', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 8 }}>
-            <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>
+            <span style={{ fontSize: 12, color: 'var(--brand-2,#16a34a)', fontWeight: 600 }}>
               ✓ Paid via {(order.paymentMethod || '').toUpperCase()}
             </span>
-            <span style={{ fontSize: 14, color: '#16a34a', fontWeight: 700 }}>
+            <span style={{ fontSize: 14, color: 'var(--brand-2,#16a34a)', fontWeight: 700 }}>
               {fmt(effective.finalPayableAmount || pricing.total)}
             </span>
           </div>
@@ -922,12 +922,12 @@ export default function KoyambeduOrderDetail() {
             {/* Order Confirmation — after Super Admin approval */}
             {order.invoices?.confirmation?.isAvailable && (
               <button onClick={() => viewInvoice(order, 'confirmation')} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 10, cursor: 'pointer', width: '100%' }}>
-                <FiCheckCircle size={18} style={{ color: '#16a34a' }} />
+                <FiCheckCircle size={18} style={{ color: 'var(--brand-2,#16a34a)' }} />
                 <div style={{ flex: 1, textAlign: 'left' }}>
                   <p style={{ fontSize: 13, fontWeight: 600, color: '#065f46', margin: 0 }}>Order Confirmation</p>
                   <p style={{ fontSize: 11, color: '#6b7280', margin: 0 }}>Confirmed items after review</p>
                 </div>
-                <FiDownload size={16} style={{ color: '#16a34a' }} />
+                <FiDownload size={16} style={{ color: 'var(--brand-2,#16a34a)' }} />
               </button>
             )}
 
@@ -945,7 +945,7 @@ export default function KoyambeduOrderDetail() {
 
             {/* Share best available */}
             <button onClick={() => shareInvoice(order, bestInvoiceType)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#dcfce7', border: '1px solid #86efac', borderRadius: 10, cursor: 'pointer', width: '100%' }}>
-              <FiShare2 size={18} style={{ color: '#16a34a' }} />
+              <FiShare2 size={18} style={{ color: 'var(--brand-2,#16a34a)' }} />
               <span style={{ fontSize: 13, fontWeight: 600, color: '#065f46' }}>Share via WhatsApp</span>
             </button>
 
@@ -974,8 +974,8 @@ export default function KoyambeduOrderDetail() {
                     <div style={{ textAlign: 'right' }}>
                       {it.walletAction === 'credit' && (
                         <div>
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', background: '#f0fdf4', padding: '2px 6px', borderRadius: 8 }}>+₹{it.walletAmount?.toFixed(2)}</span>
-                          <p style={{ fontSize: 9, color: '#16a34a', margin: '2px 0 0', fontStyle: 'italic' }}>Credited to Wallet</p>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand-2,#16a34a)', background: '#f0fdf4', padding: '2px 6px', borderRadius: 8 }}>+₹{it.walletAmount?.toFixed(2)}</span>
+                          <p style={{ fontSize: 9, color: 'var(--brand-2,#16a34a)', margin: '2px 0 0', fontStyle: 'italic' }}>Credited to Wallet</p>
                         </div>
                       )}
                       {it.walletAction === 'due' && (
@@ -1001,7 +1001,7 @@ export default function KoyambeduOrderDetail() {
                   <span style={{ fontWeight: 700 }}>₹{pp.totalActual?.toFixed(2)}</span>
                 </div>
                 {pp.totalWalletCredit > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 12, color: '#16a34a' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 12, color: 'var(--brand-2,#16a34a)' }}>
                     <span>✅ Wallet Credited</span>
                     <span style={{ fontWeight: 700 }}>+₹{pp.totalWalletCredit?.toFixed(2)}</span>
                   </div>
@@ -1012,7 +1012,7 @@ export default function KoyambeduOrderDetail() {
                     <span style={{ fontWeight: 700 }}>-₹{pp.totalWalletDue?.toFixed(2)}</span>
                   </div>
                 )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800, borderTop: '1px solid #e2e8f0', paddingTop: 8, marginTop: 6, color: pp.netWalletAdjustment >= 0 ? '#16a34a' : '#d97706' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800, borderTop: '1px solid #e2e8f0', paddingTop: 8, marginTop: 6, color: pp.netWalletAdjustment >= 0 ? 'var(--brand-2,#16a34a)' : '#d97706' }}>
                   <span>Net Adjustment</span>
                   <span>{pp.netWalletAdjustment >= 0 ? `+₹${pp.netWalletAdjustment?.toFixed(2)} Wallet Credit` : `-₹${Math.abs(pp.netWalletAdjustment)?.toFixed(2)} Pending Recovery`}</span>
                 </div>
@@ -1040,8 +1040,8 @@ export default function KoyambeduOrderDetail() {
               <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
                 {dpr.totalCreditApplied > 0 && (
                   <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '8px 14px', flex: 1 }}>
-                    <p style={{ fontSize: 10, color: '#16a34a', margin: 0, fontWeight: 700, textTransform: 'uppercase' }}>Total Credited</p>
-                    <p style={{ fontSize: 18, fontWeight: 800, color: '#16a34a', margin: '2px 0 0' }}>+{fmt(dpr.totalCreditApplied)}</p>
+                    <p style={{ fontSize: 10, color: 'var(--brand-2,#16a34a)', margin: 0, fontWeight: 700, textTransform: 'uppercase' }}>Total Credited</p>
+                    <p style={{ fontSize: 18, fontWeight: 800, color: 'var(--brand-2,#16a34a)', margin: '2px 0 0' }}>+{fmt(dpr.totalCreditApplied)}</p>
                   </div>
                 )}
                 {dpr.totalDebitApplied > 0 && (
@@ -1073,18 +1073,18 @@ export default function KoyambeduOrderDetail() {
                         <p style={{ margin: 0, fontSize: 10, color: '#9ca3af' }}>Qty: {it.qty}</p>
                       </div>
                       <p style={{ margin: 0, color: '#6b7280', textAlign: 'center' }}>₹{Number(it.previousFinalPrice).toFixed(2)}</p>
-                      <p style={{ margin: 0, fontWeight: 700, color: it.diff > 0 ? '#16a34a' : '#d97706', textAlign: 'center' }}>₹{Number(it.newFinalPrice).toFixed(2)}</p>
+                      <p style={{ margin: 0, fontWeight: 700, color: it.diff > 0 ? 'var(--brand-2,#16a34a)' : '#d97706', textAlign: 'center' }}>₹{Number(it.newFinalPrice).toFixed(2)}</p>
                       <p style={{ margin: 0, fontSize: 10, color: '#6b7280', textAlign: 'center' }}>{it.diff > 0 ? '↓ Dropped' : '↑ Rose'}</p>
-                      <p style={{ margin: 0, fontWeight: 700, textAlign: 'right', color: it.walletAction === 'credit' ? '#16a34a' : '#d97706' }}>
+                      <p style={{ margin: 0, fontWeight: 700, textAlign: 'right', color: it.walletAction === 'credit' ? 'var(--brand-2,#16a34a)' : '#d97706' }}>
                         {it.walletAction === 'credit' ? '+' : '-'}{fmt(it.walletAmount)}
                       </p>
                     </div>
                   ))}
                   <div style={{ padding: '6px 12px', background: '#f8fafc', display: 'flex', gap: 12, fontSize: 11 }}>
-                    {rev.totalCredit > 0 && <span style={{ color: '#16a34a', fontWeight: 700 }}>Credited: +{fmt(rev.totalCredit)}</span>}
+                    {rev.totalCredit > 0 && <span style={{ color: 'var(--brand-2,#16a34a)', fontWeight: 700 }}>Credited: +{fmt(rev.totalCredit)}</span>}
                     {rev.totalDebit > 0 && <span style={{ color: '#d97706', fontWeight: 700 }}>Debited: -{fmt(rev.totalDebit)}</span>}
                     <span style={{ color: '#64748b', marginLeft: 'auto' }}>
-                      Net: <strong style={{ color: (rev.netWalletChange ?? 0) >= 0 ? '#16a34a' : '#d97706' }}>
+                      Net: <strong style={{ color: (rev.netWalletChange ?? 0) >= 0 ? 'var(--brand-2,#16a34a)' : '#d97706' }}>
                         {(rev.netWalletChange ?? 0) >= 0 ? '+' : ''}{fmt(rev.netWalletChange)}
                       </strong>
                     </span>

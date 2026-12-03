@@ -271,7 +271,7 @@ export function DeliveryAckSection({ order, onDone }) {
             </p>
             <button onClick={confirmClose} disabled={submitting}
               className="w-full py-3 rounded-2xl font-bold text-white text-sm active:scale-[0.98] transition disabled:opacity-50"
-              style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+              style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
               {submitting ? 'Closing…' : '✅ Confirm & Close Order'}
             </button>
           </div>
@@ -341,7 +341,7 @@ export function DeliveryAckSection({ order, onDone }) {
       {choice === 'all_received' && (
         <button onClick={() => submit('all_received')} disabled={submitting}
           className="mt-3 w-full py-3 rounded-2xl font-bold text-white text-sm active:scale-[0.98] transition disabled:opacity-50"
-          style={{ background: 'linear-gradient(135deg,#065f46,#16a34a)' }}>
+          style={{ background: 'linear-gradient(135deg,#065f46,var(--brand-2,#16a34a))' }}>
           {submitting ? 'Closing…' : '✅ Close Order'}
         </button>
       )}

@@ -810,3 +810,22 @@
   100% { transform: translate3d(var(--fx-drift, 20px), -108vh, 0) scale(1.1); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .fx-layer { display: none; } }
+
+/* Brand green (themeable via a festival's 'secondary' colour) */
+:root{
+  --c-green-50: 241 250 234;
+  --c-green-100: 220 242 204;
+  --c-green-200: 184 228 154;
+  --c-green-300: 142 210 104;
+  --c-green-400: 109 182 81;
+  --c-green-500: 84 158 60;
+  --c-green-600: 63 128 44;
+  --c-green-700: 46 95 32;
+  --c-green-800: 32 69 24;
+  --c-green-900: 20 46 16;
+}
+
+/* Festival string lights */
+.fx-bulb { width: 7px; height: 11px; border-radius: 50% 50% 55% 55%; display: block; animation: fx-twinkle 1.6s ease-in-out infinite; }
+@keyframes fx-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .fx-bulb { animation: none; } }

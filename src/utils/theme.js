@@ -35,6 +35,11 @@ export function themeVars(theme) {
   put('primary', palette(theme.primary));
   put('indigo', palette(theme.accent, [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]));
   put('navy', darkPalette(theme.dark));
+  if (theme.secondary) put('green', palette(theme.secondary));
+  // single-value variables used by inline-styled components (see var(--brand) etc.)
+  if (theme.primary) vars['--brand'] = theme.primary;
+  if (theme.secondary) vars['--brand-2'] = theme.secondary;
+  if (theme.dark) vars['--nav-bg'] = theme.dark;
   if (theme.pageBg) vars['--app-bg'] = theme.pageBg;
   return vars;
 }
@@ -70,3 +75,13 @@ export const writeCache = (theme) => {
 // Admin preview: applies a theme only in this browser tab until the tab is closed or preview is cleared
 export const getPreview = () => { try { return JSON.parse(sessionStorage.getItem(PREVIEW_KEY) || 'null'); } catch { return null; } };
 export const setPreview = (theme) => { try { theme ? sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(theme)) : sessionStorage.removeItem(PREVIEW_KEY); } catch { /* ignore */ } };
+
+// ── shared "current theme" so small components (logo, category icons, lights) can decorate themselves ──
+import { useEffect, useState } from 'react';
+let current = null; const subs = new Set();
+export const publishTheme = (t) => { current = t || null; subs.forEach(f => f(current)); };
+export function useFestival() {
+  const [t, setT] = useState(() => current || getPreview() || readCache()?.theme || null);
+  useEffect(() => { subs.add(setT); return () => subs.delete(setT); }, []);
+  return t;
+}

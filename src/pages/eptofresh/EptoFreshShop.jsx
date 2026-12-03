@@ -15,7 +15,7 @@ const CAT_LABEL = { chicken:'Chicken', mutton:'Mutton', fish:'Fish', seafood:'Se
 // ── Shop initial avatar ──────────────────────────────────────
 function ShopAvatar({ name, image, size = 48 }) {
   const initial = (name || 'S').charAt(0).toUpperCase();
-  const colors = ['#f97316','#ef4444','#3b82f6','#0d9488','#9333ea','#d97706','#16a34a'];
+  const colors = ['#f97316','#ef4444','#3b82f6','#0d9488','#9333ea','#d97706','var(--brand-2,#16a34a)'];
   const color = colors[initial.charCodeAt(0) % colors.length];
   if (image) {
     return (
@@ -120,7 +120,7 @@ export default function EptoFreshShop() {
           {/* Cart */}
           <button onClick={() => navigate('/eptofresh/cart')}
             className="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-            style={{ background: cartCount > 0 ? '#f4941c' : '#F5F4F2' }}>
+            style={{ background: cartCount > 0 ? 'var(--brand,#f4941c)' : '#F5F4F2' }}>
             <FiShoppingCart size={17} style={{ color: cartCount > 0 ? '#fff' : '#9ca3af' }} />
             {cartCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-white text-orange-500 text-[9px] font-black flex items-center justify-center">
@@ -150,10 +150,10 @@ export default function EptoFreshShop() {
             <button key={cat} onClick={() => setActiveCategory(cat)}
               className="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all"
               style={{
-                background: activeCategory === cat ? '#f4941c' : '#fff',
+                background: activeCategory === cat ? 'var(--brand,#f4941c)' : '#fff',
                 color: activeCategory === cat ? '#fff' : '#6b7280',
                 border: activeCategory === cat ? 'none' : '1px solid #e5e7eb',
-                boxShadow: activeCategory === cat ? '0 3px 8px rgba(244,148,28,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
+                boxShadow: activeCategory === cat ? '0 3px 8px rgb(var(--c-primary-500,244 148 28) / 0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
               }}>
               {cat === 'all' ? 'All' : (CAT_LABEL[cat] || cat.replace('_', ' '))}
             </button>
@@ -185,7 +185,7 @@ export default function EptoFreshShop() {
           style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 68px)' }}>
           <button onClick={() => navigate('/eptofresh/cart')}
             className="w-full py-3.5 rounded-2xl flex items-center justify-between px-5"
-            style={{ background: '#f4941c', boxShadow: '0 4px 18px rgba(244,148,28,0.4)' }}>
+            style={{ background: 'var(--brand,#f4941c)', boxShadow: '0 4px 18px rgb(var(--c-primary-500,244 148 28) / 0.4)' }}>
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-white text-orange-500 font-black text-xs flex items-center justify-center">
                 {cartCount}
@@ -255,7 +255,7 @@ function ProductCard({ product, qty, sellerId, sellerName, onAdd, onUpdate }) {
               <button key={v._id} onClick={() => setSelectedVariant(v)} disabled={!v.isAvailable}
                 className="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all"
                 style={{
-                  background: selectedVariant?._id === v._id ? '#f4941c' : '#f5f5f5',
+                  background: selectedVariant?._id === v._id ? 'var(--brand,#f4941c)' : '#f5f5f5',
                   color: selectedVariant?._id === v._id ? '#fff' : '#6b7280',
                   border: selectedVariant?._id === v._id ? 'none' : '1px solid #e5e7eb',
                   opacity: v.isAvailable ? 1 : 0.4,
@@ -279,21 +279,21 @@ function ProductCard({ product, qty, sellerId, sellerName, onAdd, onUpdate }) {
                 <button
                   onClick={() => onUpdate({ productId: product._id, variantId: selectedVariant?._id, quantity: qty - 1 })}
                   className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: '#fff4e6', border: '1.5px solid #f4941c' }}>
-                  <FiMinus size={14} style={{ color: '#f4941c' }} />
+                  style={{ background: '#fff4e6', border: '1.5px solid var(--brand,#f4941c)' }}>
+                  <FiMinus size={14} style={{ color: 'var(--brand,#f4941c)' }} />
                 </button>
                 <span className="text-gray-900 font-black text-base w-5 text-center">{qty}</span>
                 <button
                   onClick={handleAdd}
                   className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: '#f4941c', boxShadow: '0 3px 10px rgba(244,148,28,0.4)' }}>
+                  style={{ background: 'var(--brand,#f4941c)', boxShadow: '0 3px 10px rgb(var(--c-primary-500,244 148 28) / 0.4)' }}>
                   <FiPlus size={14} className="text-white" />
                 </button>
               </div>
             ) : (
               <button onClick={handleAdd} disabled={adding}
                 className="px-4 py-2 rounded-xl text-sm font-bold text-white"
-                style={{ background: '#f4941c', boxShadow: '0 3px 10px rgba(244,148,28,0.3)', minWidth: 68 }}>
+                style={{ background: 'var(--brand,#f4941c)', boxShadow: '0 3px 10px rgb(var(--c-primary-500,244 148 28) / 0.3)', minWidth: 68 }}>
                 {adding ? '…' : '+ Add'}
               </button>
             )

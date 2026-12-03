@@ -76,7 +76,7 @@ export default function EptoFreshAdmin() {
         {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className="flex items-center gap-1.5 px-4 py-3 text-xs font-semibold whitespace-nowrap transition-all"
-            style={{ color: tab === t.key ? '#f4941c' : '#6b7280', borderBottom: tab === t.key ? '2px solid #f4941c' : '2px solid transparent' }}>
+            style={{ color: tab === t.key ? 'var(--brand,#f4941c)' : '#6b7280', borderBottom: tab === t.key ? '2px solid var(--brand,#f4941c)' : '2px solid transparent' }}>
             <t.Icon size={13} /> {t.label}
           </button>
         ))}
@@ -105,7 +105,7 @@ function DashboardTab({ dash }) {
       <div className="grid grid-cols-2 gap-3">
         {[
           { label: 'Total Orders',       value: stats.totalOrders,         color: '#60a5fa' },
-          { label: 'Today Orders',       value: stats.todayOrders,         color: '#f4941c' },
+          { label: 'Today Orders',       value: stats.todayOrders,         color: 'var(--brand,#f4941c)' },
           { label: 'Active Sellers',     value: stats.activeSellers,       color: '#34d399' },
           { label: 'Pending Approvals',  value: stats.pendingPackedApprovals + stats.pendingSellers, color: '#f87171' },
           { label: 'Revenue',            value: `₹${(stats.totalRevenue||0).toFixed(0)}`, color: '#a78bfa' },
@@ -282,13 +282,13 @@ function AdminMapPicker({ onConfirm, onClose }) {
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 px-8 text-center" style={{ background: '#F5F4F2' }}>
           <FiMapPin size={36} className="text-orange-400" />
           <p className="text-gray-900 font-semibold">Map unavailable — check GOOGLE_PLACES_API_KEY on backend</p>
-          <button onClick={onClose} className="px-5 py-2.5 rounded-2xl text-gray-900 font-semibold text-sm" style={{ background: '#f4941c' }}>Go Back</button>
+          <button onClick={onClose} className="px-5 py-2.5 rounded-2xl text-gray-900 font-semibold text-sm" style={{ background: 'var(--brand,#f4941c)' }}>Go Back</button>
         </div>
       )}
 
       {/* Hint chip */}
       <div className="absolute left-0 right-0 z-10 flex justify-center" style={{ top: 'env(safe-area-inset-top, 8px)', paddingTop: 8 }}>
-        <span className="px-3 py-1 rounded-full text-xs font-bold text-gray-900" style={{ background: 'rgba(244,148,28,0.9)', backdropFilter: 'blur(6px)' }}>
+        <span className="px-3 py-1 rounded-full text-xs font-bold text-gray-900" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.9)', backdropFilter: 'blur(6px)' }}>
           Pin the seller's shop location
         </span>
       </div>
@@ -315,7 +315,7 @@ function AdminMapPicker({ onConfirm, onClose }) {
                 className="w-full flex items-start gap-3 px-4 py-3 text-left active:bg-gray-50"
                 style={{ borderBottom: i < sugg.length - 1 ? '1px solid #f3f4f6' : 'none' }}>
                 <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center mt-0.5" style={{ background: '#fff7ed' }}>
-                  <FiMapPin style={{ color: '#f4941c' }} size={13} />
+                  <FiMapPin style={{ color: 'var(--brand,#f4941c)' }} size={13} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-gray-800 text-sm font-semibold truncate">{pred.structured_formatting?.main_text || pred.description.split(',')[0]}</p>
@@ -331,10 +331,10 @@ function AdminMapPicker({ onConfirm, onClose }) {
       <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none" style={{ paddingBottom: 160 }}>
         <div className="flex flex-col items-center">
           <div className="flex flex-col items-center transition-all duration-200" style={{ transform: moving ? 'translateY(-14px) scale(1.1)' : 'none' }}>
-            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: '#f4941c', border: '3px solid #fff', boxShadow: moving ? '0 8px 28px rgba(244,148,28,0.55)' : '0 4px 16px rgba(244,148,28,0.45)' }}>
+            <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: 'var(--brand,#f4941c)', border: '3px solid #fff', boxShadow: moving ? '0 8px 28px rgb(var(--c-primary-500,244 148 28) / 0.55)' : '0 4px 16px rgb(var(--c-primary-500,244 148 28) / 0.45)' }}>
               <FiMapPin className="text-gray-900" size={20} />
             </div>
-            <div className="w-0.5 h-4" style={{ background: 'linear-gradient(#f4941c, transparent)' }} />
+            <div className="w-0.5 h-4" style={{ background: 'linear-gradient(var(--brand,#f4941c), transparent)' }} />
           </div>
           <div className="rounded-full" style={{ width: moving ? 6 : 14, height: moving ? 3 : 5, background: 'rgba(0,0,0,0.2)', filter: 'blur(2px)', marginTop: -2 }} />
         </div>
@@ -345,7 +345,7 @@ function AdminMapPicker({ onConfirm, onClose }) {
         <div className="w-10 h-1 rounded-full mx-auto mb-3" style={{ background: '#e5e7eb' }} />
         <div className="flex items-start gap-3 mb-4">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: '#fff7ed' }}>
-            <FiMapPin style={{ color: '#f4941c' }} size={16} />
+            <FiMapPin style={{ color: 'var(--brand,#f4941c)' }} size={16} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-0.5">{moving ? 'Adjusting…' : 'Selected location'}</p>
@@ -355,7 +355,7 @@ function AdminMapPicker({ onConfirm, onClose }) {
         </div>
         <button onClick={confirm} disabled={!short || moving || saving || !ready}
           className="w-full py-4 rounded-2xl font-bold text-gray-900 text-base disabled:opacity-40 flex items-center justify-center gap-2"
-          style={{ background: '#f4941c' }}>
+          style={{ background: 'var(--brand,#f4941c)' }}>
           {saving ? <><div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" /> Setting…</> : <><FiCheck size={18} /> Confirm Location</>}
         </button>
       </div>
@@ -478,12 +478,12 @@ function AddSellerModal({ onClose, onCreated }) {
             <button type="button" onClick={() => setShowMap(true)}
               className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 transition-all active:scale-[0.98]"
               style={{
-                background: form.lat ? 'rgba(52,211,153,0.10)' : 'rgba(244,148,28,0.10)',
-                border: `1px solid ${form.lat ? 'rgba(52,211,153,0.25)' : 'rgba(244,148,28,0.25)'}`,
-                color: form.lat ? '#34d399' : '#f4941c',
+                background: form.lat ? 'rgba(52,211,153,0.10)' : 'rgb(var(--c-primary-500,244 148 28) / 0.10)',
+                border: `1px solid ${form.lat ? 'rgba(52,211,153,0.25)' : 'rgb(var(--c-primary-500,244 148 28) / 0.25)'}`,
+                color: form.lat ? '#34d399' : 'var(--brand,#f4941c)',
               }}>
               <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: form.lat ? 'rgba(52,211,153,0.15)' : 'rgba(244,148,28,0.15)' }}>
+                style={{ background: form.lat ? 'rgba(52,211,153,0.15)' : 'rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
                 <FiMapPin size={15} />
               </div>
               <div className="flex-1 text-left">
@@ -515,7 +515,7 @@ function AddSellerModal({ onClose, onCreated }) {
                   onClick={() => toggleCat(c.key)}
                   className="px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                   style={{
-                    background: form.categories.includes(c.key) ? '#f4941c' : 'rgba(0,0,0,0.05)',
+                    background: form.categories.includes(c.key) ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)',
                     color:      form.categories.includes(c.key) ? '#fff'    : 'rgba(255,255,255,0.5)',
                     border:     form.categories.includes(c.key) ? 'none'    : '1px solid rgba(255,255,255,0.1)',
                   }}
@@ -540,7 +540,7 @@ function AddSellerModal({ onClose, onCreated }) {
             type="submit"
             disabled={saving}
             className="w-full py-4 rounded-2xl font-bold text-gray-900 text-base disabled:opacity-50 mt-2"
-            style={{ background: '#f4941c' }}
+            style={{ background: 'var(--brand,#f4941c)' }}
           >
             {saving ? 'Creating seller…' : '✓  Add as Approved Seller'}
           </button>
@@ -655,12 +655,12 @@ function EditSellerModal({ seller, onClose, onUpdated }) {
             <button type="button" onClick={() => setShowMap(true)}
               className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 transition-all active:scale-[0.98]"
               style={{
-                background: form.lat ? 'rgba(52,211,153,0.10)' : 'rgba(244,148,28,0.10)',
-                border: `1px solid ${form.lat ? 'rgba(52,211,153,0.25)' : 'rgba(244,148,28,0.25)'}`,
-                color: form.lat ? '#34d399' : '#f4941c',
+                background: form.lat ? 'rgba(52,211,153,0.10)' : 'rgb(var(--c-primary-500,244 148 28) / 0.10)',
+                border: `1px solid ${form.lat ? 'rgba(52,211,153,0.25)' : 'rgb(var(--c-primary-500,244 148 28) / 0.25)'}`,
+                color: form.lat ? '#34d399' : 'var(--brand,#f4941c)',
               }}>
               <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: form.lat ? 'rgba(52,211,153,0.15)' : 'rgba(244,148,28,0.15)' }}>
+                style={{ background: form.lat ? 'rgba(52,211,153,0.15)' : 'rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
                 <FiMapPin size={15} />
               </div>
               <div className="flex-1 text-left">
@@ -689,7 +689,7 @@ function EditSellerModal({ seller, onClose, onUpdated }) {
                 <button key={c.key} type="button" onClick={() => toggleCat(c.key)}
                   className="px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
                   style={{
-                    background: form.categories.includes(c.key) ? '#f4941c' : 'rgba(0,0,0,0.05)',
+                    background: form.categories.includes(c.key) ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)',
                     color:      form.categories.includes(c.key) ? '#fff'    : 'rgba(255,255,255,0.5)',
                     border:     form.categories.includes(c.key) ? 'none'    : '1px solid rgba(255,255,255,0.1)',
                   }}>
@@ -711,7 +711,7 @@ function EditSellerModal({ seller, onClose, onUpdated }) {
 
           <button type="submit" disabled={saving}
             className="w-full py-4 rounded-2xl font-bold text-gray-900 text-base disabled:opacity-50 mt-2 flex items-center justify-center gap-2"
-            style={{ background: '#f4941c' }}>
+            style={{ background: 'var(--brand,#f4941c)' }}>
             <FiSave size={16} /> {saving ? 'Saving…' : 'Save Changes'}
           </button>
         </form>
@@ -802,7 +802,7 @@ function SellersTab() {
         <div className="flex gap-2 overflow-x-auto">
           {['pending_review','approved','rejected','suspended'].map(f => (
             <button key={f} onClick={() => setFilter(f)} className="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap capitalize"
-              style={{ background: filter === f ? '#f4941c' : 'rgba(0,0,0,0.06)', color: filter === f ? '#fff' : '#374151' }}>
+              style={{ background: filter === f ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.06)', color: filter === f ? '#fff' : '#374151' }}>
               {f.replace('_', ' ')}
             </button>
           ))}
@@ -810,7 +810,7 @@ function SellersTab() {
         <button
           onClick={() => setShowAdd(true)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-gray-900 whitespace-nowrap ml-2 shrink-0"
-          style={{ background: '#f4941c' }}
+          style={{ background: 'var(--brand,#f4941c)' }}
         >
           <FiPlus size={13} /> Add Seller
         </button>
@@ -850,7 +850,7 @@ function SellersTab() {
                   </p>
                 )}
                 <div className="flex flex-wrap gap-1 mt-1">
-                  {(s.categories || []).map(c => <span key={c} className="text-[10px] px-1.5 py-0.5 rounded capitalize" style={{ background: 'rgba(244,148,28,0.1)', color: '#f4941c' }}>{c.replace('_',' ')}</span>)}
+                  {(s.categories || []).map(c => <span key={c} className="text-[10px] px-1.5 py-0.5 rounded capitalize" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.1)', color: 'var(--brand,#f4941c)' }}>{c.replace('_',' ')}</span>)}
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1.5">
@@ -883,7 +883,7 @@ function SellersTab() {
                 <button
                   onClick={() => setEditSeller(s)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold"
-                  style={{ background: 'rgba(244,148,28,0.1)', color: '#f4941c', border: '1px solid rgba(244,148,28,0.2)' }}
+                  style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.1)', color: 'var(--brand,#f4941c)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.2)' }}
                 >
                   <FiEdit2 size={11} /> Edit
                 </button>
@@ -932,7 +932,7 @@ function SellersTab() {
                 <div className="flex gap-2">
                   <button onClick={() => confirmLink(s._id)} disabled={linkBusy}
                     className="flex-1 py-2 rounded-lg text-xs font-bold text-gray-900 disabled:opacity-50"
-                    style={{ background: '#f4941c' }}>
+                    style={{ background: 'var(--brand,#f4941c)' }}>
                     {linkBusy ? 'Linking…' : 'Confirm Link'}
                   </button>
                   <button onClick={() => { setLinkingId(null); setLinkPhone(''); setLinkEmail(''); }}
@@ -1202,7 +1202,7 @@ function ProductsTab() {
                     finally { setAiBusy(false); }
                   }}
                   className="text-[11px] font-bold px-2.5 py-1 rounded-lg disabled:opacity-50"
-                  style={{ background: 'rgba(244,148,28,0.12)', color: '#f4941c' }}>
+                  style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)', color: 'var(--brand,#f4941c)' }}>
                   {aiBusy ? 'Writing…' : '✨ Write with AI'}
                 </button>
               </div>
@@ -1225,7 +1225,7 @@ function ProductsTab() {
 
             <button type="submit" disabled={saving}
               className="w-full py-4 rounded-2xl font-bold text-gray-900 text-base disabled:opacity-50 flex items-center justify-center gap-2"
-              style={{ background: '#f4941c' }}>
+              style={{ background: 'var(--brand,#f4941c)' }}>
               {saving ? <><div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />Saving…</> : <><FiSave size={16} />{title}</>}
             </button>
           </form>
@@ -1253,7 +1253,7 @@ function ProductsTab() {
         <p className="text-gray-900 font-semibold">{products.length} product{products.length !== 1 ? 's' : ''}</p>
         <button onClick={() => setShowAdd(true)}
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-gray-900"
-          style={{ background: '#f4941c' }}>
+          style={{ background: 'var(--brand,#f4941c)' }}>
           <FiPlus size={14} /> Add Product
         </button>
       </div>
@@ -1262,13 +1262,13 @@ function ProductsTab() {
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <button onClick={() => setFilterStat('')}
           className="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
-          style={{ background: filterStat === '' ? '#f4941c' : 'rgba(0,0,0,0.06)', color: filterStat === '' ? '#fff' : '#374151' }}>
+          style={{ background: filterStat === '' ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.06)', color: filterStat === '' ? '#fff' : '#374151' }}>
           All Status
         </button>
         {['pending','approved','rejected'].map(s => (
           <button key={s} onClick={() => setFilterStat(s)}
             className="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap capitalize"
-            style={{ background: filterStat === s ? '#f4941c' : 'rgba(0,0,0,0.06)', color: filterStat === s ? '#fff' : '#374151' }}>
+            style={{ background: filterStat === s ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.06)', color: filterStat === s ? '#fff' : '#374151' }}>
             {s}
           </button>
         ))}
@@ -1276,13 +1276,13 @@ function ProductsTab() {
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
         <button onClick={() => setFilterCat('')}
           className="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
-          style={{ background: filterCat === '' ? '#f4941c' : 'rgba(0,0,0,0.06)', color: filterCat === '' ? '#fff' : '#374151' }}>
+          style={{ background: filterCat === '' ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.06)', color: filterCat === '' ? '#fff' : '#374151' }}>
           All Categories
         </button>
         {PRODUCT_CATEGORIES.map(c => (
           <button key={c.key} onClick={() => setFilterCat(c.key)}
             className="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
-            style={{ background: filterCat === c.key ? '#f4941c' : 'rgba(0,0,0,0.06)', color: filterCat === c.key ? '#fff' : '#374151' }}>
+            style={{ background: filterCat === c.key ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.06)', color: filterCat === c.key ? '#fff' : '#374151' }}>
             {c.label}
           </button>
         ))}
@@ -1335,7 +1335,7 @@ function ProductsTab() {
                   )}
                   <button onClick={() => setEditProduct(p)}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold"
-                    style={{ background: 'rgba(244,148,28,0.12)', color: '#f4941c' }}><FiEdit2 size={11} /> Edit</button>
+                    style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.12)', color: 'var(--brand,#f4941c)' }}><FiEdit2 size={11} /> Edit</button>
                   <button onClick={() => deleteProduct(p._id)} disabled={acting === p._id}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold disabled:opacity-60"
                     style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.4)' }}><FiX size={11} /> Delete</button>
@@ -1406,7 +1406,7 @@ function OrdersTab() {
       <div className="flex gap-2 mb-4 overflow-x-auto">
         {['packed','accepted','placed','out_for_delivery','delivered','cancelled'].map(f => (
           <button key={f} onClick={() => setFilter(f)} className="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap capitalize"
-            style={{ background: filter === f ? '#f4941c' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
+            style={{ background: filter === f ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)', color: filter === f ? '#fff' : 'rgba(255,255,255,0.5)' }}>
             {f.replace(/_/g,' ')}
           </button>
         ))}
@@ -1563,7 +1563,7 @@ function CouponsTab() {
         ].map(t => (
           <button key={t.key} onClick={() => setSubTab(t.key)}
             className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-            style={{ background: subTab === t.key ? '#f4941c' : 'rgba(0,0,0,0.05)', color: '#fff' }}>
+            style={{ background: subTab === t.key ? 'var(--brand,#f4941c)' : 'rgba(0,0,0,0.05)', color: '#fff' }}>
             {t.label}
           </button>
         ))}
@@ -1636,7 +1636,7 @@ function CouponsTab() {
                 </div>
               )}
               <div className="flex gap-2">
-                <button onClick={createCoupon} className="flex-1 py-2.5 rounded-xl font-bold text-gray-900 text-sm" style={{ background: '#f4941c' }}>Create Coupon</button>
+                <button onClick={createCoupon} className="flex-1 py-2.5 rounded-xl font-bold text-gray-900 text-sm" style={{ background: 'var(--brand,#f4941c)' }}>Create Coupon</button>
                 <button onClick={() => setShowAdd(false)} className="px-4 py-2.5 rounded-xl text-sm text-gray-400" style={{ background: 'rgba(0,0,0,0.03)' }}>Cancel</button>
               </div>
             </div>
@@ -1654,7 +1654,7 @@ function CouponsTab() {
                   <p className="text-gray-600 text-[10px]">Used: {c.usedCount}/{c.maxUsage} • Expires: {new Date(c.validTo).toLocaleDateString('en-IN')}</p>
                   <div className="flex gap-1 mt-1 flex-wrap">
                     {c.platformRestriction && c.platformRestriction !== 'all' && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase" style={{ background: 'rgba(244,148,28,0.15)', color: '#f4941c' }}>
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.15)', color: 'var(--brand,#f4941c)' }}>
                         {c.platformRestriction === 'main' ? '🛒 Eptomart' : c.platformRestriction === 'koyambedu' ? '🥬 Koyambedu' : c.platformRestriction === 'uzhavar' ? '🌾 Uzhavar' : '🥩 EptoFresh'}
                       </span>
                     )}
@@ -1697,7 +1697,7 @@ function CouponsTab() {
               <p className="text-gray-400 text-xs">Valid: {new Date(c.validFrom).toLocaleDateString('en-IN')} – {new Date(c.validTo).toLocaleDateString('en-IN')}</p>
               <div className="flex gap-1 flex-wrap">
                 {c.platformRestriction && c.platformRestriction !== 'all' && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase" style={{ background: 'rgba(244,148,28,0.15)', color: '#f4941c' }}>
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.15)', color: 'var(--brand,#f4941c)' }}>
                     {c.platformRestriction === 'main' ? '🛒 Eptomart' : c.platformRestriction === 'koyambedu' ? '🥬 Koyambedu' : c.platformRestriction === 'uzhavar' ? '🌾 Uzhavar' : '🥩 EptoFresh'}
                   </span>
                 )}
@@ -1766,7 +1766,7 @@ function DeliveryConfigTab() {
 
   return (
     <div className="space-y-4 max-w-lg">
-      <div className="rounded-xl p-3" style={{ background: 'rgba(244,148,28,0.06)', border: '1px solid rgba(244,148,28,0.15)' }}>
+      <div className="rounded-xl p-3" style={{ background: 'rgb(var(--c-primary-500,244 148 28) / 0.06)', border: '1px solid rgb(var(--c-primary-500,244 148 28) / 0.15)' }}>
         <p className="text-orange-400 text-xs font-semibold">⚙️ Global Delivery Rules</p>
         <p className="text-gray-400 text-xs mt-0.5">Changes apply to all new delivery quotes immediately. No code changes needed.</p>
       </div>
@@ -1801,7 +1801,7 @@ function DeliveryConfigTab() {
         </div>
       </div>
 
-      <button onClick={save} disabled={saving} className="w-full py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: '#f4941c' }}>
+      <button onClick={save} disabled={saving} className="w-full py-3 rounded-2xl font-bold text-gray-900 disabled:opacity-60" style={{ background: 'var(--brand,#f4941c)' }}>
         {saving ? 'Saving...' : 'Save Configuration'}
       </button>
     </div>

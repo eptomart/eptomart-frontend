@@ -654,7 +654,7 @@ export default function ProductPage() {
             onClick={handleBuyNow}
             disabled={activeStock === 0}
             className="flex-[1.4] py-2.5 rounded-xl text-sm font-bold text-white active:scale-95 transition-all disabled:opacity-50"
-            style={{ background: 'linear-gradient(135deg,#ff9d30,#f4941c)' }}>
+            style={{ background: 'linear-gradient(135deg,#ff9d30,var(--brand,#f4941c))' }}>
             {activeStock === 0 ? 'Out of Stock' : <span className="inline-flex items-center gap-1"><FiZap size={13} />{(requireVariantSelect && !selectedVariant) ? 'Select Variant' : 'Buy Now'}</span>}
           </button>
         </div>
