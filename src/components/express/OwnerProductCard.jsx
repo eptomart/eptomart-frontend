@@ -43,13 +43,15 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto }) {
   const [qty, setQty] = useState(''); const [reason, setReason] = useState(''); const [other, setOther] = useState('');
   const [refill, setRefill] = useState(it.autoRefillTo ?? '');
   const [plu, setPlu] = useState(it.plu ?? '');
+  const [minQ, setMinQ] = useState(it.minQty ?? ''); const [maxQ, setMaxQ] = useState(it.maxQty ?? '');
   const effCost = a88Item ? (a88.landing ?? '') : costIn;
 
   useEffect(() => {
     setCostIn(it.costPrice ?? ''); setMode(it.marginMode || 'percent'); setMarginIn(it.marginValue ?? '');
     setOffline(it.offlinePrice ?? ''); setOnline(it.onlinePrice ?? ''); setSameOnline(it.onlinePrice == null || it.onlinePrice === it.offlinePrice);
     setRefill(it.autoRefillTo ?? ''); setPlu(it.plu ?? '');
-  }, [it.costPrice, it.marginMode, it.marginValue, it.offlinePrice, it.onlinePrice, it.autoRefillTo, it.plu]);
+    setMinQ(it.minQty ?? ''); setMaxQ(it.maxQty ?? '');
+  }, [it.minQty, it.maxQty, it.costPrice, it.marginMode, it.marginValue, it.offlinePrice, it.onlinePrice, it.autoRefillTo, it.plu]);
 
   const ref = it.source === 'koyambedu' ? { koyambeduProductId: it.koyambeduProductId } : { expressProductId: it.expressProductId };
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); onSaved(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
@@ -82,6 +84,13 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto }) {
   };
   const confirmEmpty = () => { if (window.confirm(`Write off all ${it.stockQty} ${it.unit} of "${it.name}" as a loss?`)) stockAction(); };
 
+  const saveLimits = () => {
+    const a = num(minQ), b = num(maxQ);
+    if (minQ !== '' && !(a > 0)) return toast.error('Minimum must be more than 0');
+    if (maxQ !== '' && !(b > 0)) return toast.error('Maximum must be more than 0');
+    if (minQ !== '' && maxQ !== '' && b < a) return toast.error('Maximum cannot be less than the minimum');
+    run(() => expressManagerApi.patch(`/owner/items/${it.productId}/limits`, { min: minQ === '' ? null : a, max: maxQ === '' ? null : b }), 'Order limits saved');
+  };
   const savePlu = (value) => run(async () => { const r = await expressManagerApi.patch(`/owner/items/${it.productId}/plu`, { plu: value }); setPlu(r.data?.plu ?? ''); }, value === null ? 'Back to system code' : 'Code saved');
   const changePhoto = (file) => file && run(async () => { const url = await uploadPhoto(file); await expressManagerApi.patch(`/owner/products/${it.productId}`, { image: url }); }, 'Photo updated');
   const remove = () => { if (window.confirm(`Remove "${it.name}" from your store? It disappears online and at the counter. Other stores are not affected.`)) run(() => expressManagerApi.delete(`/owner/items/${it.productId}`), 'Removed from your store'); };
@@ -200,6 +209,15 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto }) {
           {/* 5 · more */}
           {it.inStore && (
             <section className="space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] text-gray-500 w-20">Order limit ({it.unit})</span>
+                <input type="number" inputMode="decimal" min="0" step="any" value={minQ} onChange={e => setMinQ(e.target.value)} placeholder="Min" className={`${field} !w-20`} />
+                <span className="text-xs text-gray-400">to</span>
+                <input type="number" inputMode="decimal" min="0" step="any" value={maxQ} onChange={e => setMaxQ(e.target.value)} placeholder="Max" className={`${field} !w-20`} />
+                <button disabled={busy} onClick={saveLimits} className="px-3 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-50">Save</button>
+                {(it.minQtyCustom || it.maxQtyCustom) && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/items/${it.productId}/limits`, { min: null, max: null }), 'Back to default limits')} className="px-3 py-2.5 rounded-xl border text-xs text-gray-600">Reset</button>}
+              </div>
+              <p className="text-[11px] text-gray-400 -mt-1">Customers must order at least the minimum and at most the maximum per order. Leave a box blank to use the standard limit.</p>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-gray-500 w-20">POS code{it.systemPlu ? ` (system ${it.systemPlu})` : ''}</span>
                 <input type="number" min="1" max="9999" value={plu} onChange={e => setPlu(e.target.value)} className={`${field} !w-24`} />

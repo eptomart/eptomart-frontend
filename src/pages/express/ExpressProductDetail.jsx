@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiArrowLeft, FiShoppingCart, FiMinus, FiPlus, FiZap, FiPackage, FiCheckCircle } from 'react-icons/fi';
+import { FiSearch, FiArrowLeft, FiShoppingCart, FiMinus, FiPlus, FiZap, FiPackage, FiCheckCircle } from 'react-icons/fi';
 import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { imgHero } from '../../utils/cloudinary';
@@ -122,6 +122,9 @@ export default function ExpressProductDetail() {
           <FiArrowLeft size={18} className="text-indigo-700" />
         </button>
         <p className="flex-1 font-bold text-gray-800 text-sm truncate">{product.name}</p>
+        <Link to="/express?search=1" aria-label="Search Express" className="w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+          <FiSearch size={16} className="text-indigo-700" />
+        </Link>
         <Link to="/express/checkout" className="relative w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
           <FiShoppingCart size={16} className="text-indigo-700" />
           {cart.itemCount > 0 && (

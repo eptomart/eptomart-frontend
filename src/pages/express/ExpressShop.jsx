@@ -8,8 +8,8 @@
 // ============================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate, Link } from 'react-router-dom';
-import { FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
@@ -85,6 +85,8 @@ const qtyOptionsFor = (min, ceiling, current) => {
 
 export default function ExpressShop() {
   const navigate = useNavigate();
+  const [urlParams] = useSearchParams();
+  const [search, setSearch] = useState(() => urlParams.get('q') || '');
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem } = useExpressCart();
   const { user } = useAuth();
   // Last catalogue for this store is shown instantly while the fresh one loads
@@ -251,11 +253,15 @@ export default function ExpressShop() {
     return ['All', ...sorted, ...(hasCombo ? ['Combos'] : [])];
   }, [catalogue]);
 
+  // Search is confined to THIS store's Express catalogue (no Koyambedu / other apps). While searching it
+  // looks across all categories.
   const filteredCatalogue = useMemo(() => {
+    const t = search.trim().toLowerCase();
+    if (t) return catalogue.filter(({ product }) => `${product.name || ''} ${product.category || ''}`.toLowerCase().includes(t));
     if (activeCategory === 'All') return catalogue;
     if (activeCategory === 'Combos') return catalogue.filter(({ product }) => product.isCombo);
     return catalogue.filter(({ product }) => product.category === activeCategory);
-  }, [catalogue, activeCategory]);
+  }, [catalogue, activeCategory, search]);
 
   const selectCategory = (cat) => {
     setActiveCategory(cat);
@@ -466,7 +472,16 @@ export default function ExpressShop() {
         </>
       )}
 
-      {!loading && categories.length > 1 && (
+      {!loading && catalogue.length > 0 && (
+        <div className="relative mb-3">
+          <FiSearch className="absolute left-3 top-3 text-gray-400" size={16} />
+          <input type="search" autoFocus={urlParams.get('search') === '1'} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Express items…"
+            className="w-full border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm bg-white focus:outline-none focus:border-indigo-400" />
+          {search && <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2 top-2 p-1.5 text-gray-400"><FiX size={16} /></button>}
+        </div>
+      )}
+
+      {!loading && !search.trim() && categories.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4 scrollbar-hide">
           {categories.map(cat => (
             <button key={cat} onClick={() => selectCategory(cat)}
@@ -504,7 +519,7 @@ export default function ExpressShop() {
       ) : catalogue.length === 0 ? (
         <p className="text-sm text-gray-400">No products available at this store right now.</p>
       ) : filteredCatalogue.length === 0 ? (
-        <p ref={productGridRef} className="text-sm text-gray-400">No products in "{activeCategory}" right now.</p>
+        <p ref={productGridRef} className="text-sm text-gray-400">{search.trim() ? `No Express items match "${search.trim()}".` : `No products in "${activeCategory}" right now.`}</p>
       ) : (
         <div ref={productGridRef} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {filteredCatalogue.map(({ product, pricePerUnit, mrp, discountPercent, stockQty }) => {
