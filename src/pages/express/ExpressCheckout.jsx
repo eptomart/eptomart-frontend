@@ -16,8 +16,8 @@
 // option, per the same-day-delivery business model.
 // ============================================
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FiZap, FiAlertTriangle, FiCheck, FiClock, FiPhoneCall, FiPauseCircle, FiChevronRight, FiEdit2 } from 'react-icons/fi';
+import { useNavigate, Link } from 'react-router-dom';
+import { FiSearch, FiZap, FiAlertTriangle, FiCheck, FiClock, FiPhoneCall, FiPauseCircle, FiChevronRight, FiEdit2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
@@ -562,6 +562,7 @@ export default function ExpressCheckout() {
       <div className="flex items-center gap-2 mb-4">
         <FiZap className="text-amber-500" size={20} />
         <h1 className="text-xl font-black text-indigo-900">Checkout</h1>
+        <Link to="/express?search=1" aria-label="Search Express" className="ml-auto w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0"><FiSearch size={16} className="text-indigo-700" /></Link>
       </div>
 
       {/* ── Step 1: pick a delivery slot first — nothing else in checkout

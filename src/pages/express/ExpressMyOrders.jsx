@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiZap, FiPackage, FiFileText } from 'react-icons/fi';
+import { FiSearch, FiZap, FiPackage, FiFileText } from 'react-icons/fi';
 import api from '../../utils/api';
 
 const STATUS_LABEL = {
@@ -42,6 +42,7 @@ export default function ExpressMyOrders() {
       <div className="flex items-center gap-2 mb-4">
         <FiZap className="text-amber-500" size={20} />
         <h1 className="text-xl font-black text-indigo-900">Eptomart Express — My Orders</h1>
+        <Link to="/express?search=1" aria-label="Search Express" className="ml-auto w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0"><FiSearch size={16} className="text-indigo-700" /></Link>
       </div>
 
       {wallet && (wallet.balance > 0 || wallet.transactions?.length > 0) && (
