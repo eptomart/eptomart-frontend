@@ -75,6 +75,7 @@ const NAV_GROUPS = [
       { path: '/admin/notifications',label: 'Notifications', icon: FiBell,      permission: null        },
       { path: '/admin/activity-log', label: 'Activity Log',  icon: FiActivity,  permission: null        },
       { path: '/admin/admins',       label: 'Admin Accounts',icon: FiShield,    permission: 'admins'    },
+      { path: '/admin/themes',       label: 'Festival Themes',icon: FiTag,       permission: 'admins'    },
       { path: '/admin/settings',     label: 'Settings',      icon: FiSettings,  permission: null        },
     ],
   },

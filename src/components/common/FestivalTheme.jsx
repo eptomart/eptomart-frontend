@@ -1,0 +1,46 @@
+// Mounts the festival theme for the whole app: fetches the live theme, applies its colours instantly,
+// shows the festive banner and the light animation. Renders nothing when no theme is live.
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import api from '../../utils/api';
+import { applyTheme, clearTheme, readCache, writeCache, getPreview, setPreview } from '../../utils/theme';
+import ThemeBanner from './ThemeBanner';
+import ThemeEffects from './ThemeEffects';
+
+// Staff / admin work screens stay plain (no banner or falling confetti over work tools)
+const plainScreen = (p) => p.startsWith('/admin') || p.startsWith('/seller') || p.startsWith('/express/manager') || p.startsWith('/express/owner') || p.startsWith('/express/pos')
+  || p.startsWith('/koyambedu/seller') || p.startsWith('/eptofresh/seller');
+
+export default function FestivalTheme() {
+  const { pathname } = useLocation();
+  const [theme, setTheme] = useState(() => getPreview() || readCache()?.theme || null);
+
+  useEffect(() => {
+    const preview = getPreview();
+    if (preview) { applyTheme(preview); setTheme(preview); return; }
+    const cached = readCache()?.theme; if (cached) applyTheme(cached);   // (index.html already did this before paint)
+    let off = false;
+    api.get('/theme/active').then(({ data }) => {
+      if (off) return;
+      const t = data.theme || null;
+      if (JSON.stringify(t) !== JSON.stringify(cached || null)) { t ? applyTheme(t) : clearTheme(); }
+      writeCache(t); setTheme(t);
+    }).catch(() => {});
+    return () => { off = true; };
+  }, []);
+
+  if (!theme) return null;
+  const preview = !!getPreview();
+  return (
+    <>
+      {preview && (
+        <div className="fixed top-0 inset-x-0 z-[9999] bg-black text-white text-xs text-center py-1.5 flex items-center justify-center gap-3">
+          Previewing “{theme.name}” on this device only
+          <button onClick={() => { setPreview(null); clearTheme(); window.location.reload(); }} className="underline font-bold">Exit preview</button>
+        </div>
+      )}
+      {!plainScreen(pathname) && <ThemeBanner theme={theme} />}
+      {!plainScreen(pathname) && <ThemeEffects effect={theme.effect} intensity={theme.effectIntensity} />}
+    </>
+  );
+}

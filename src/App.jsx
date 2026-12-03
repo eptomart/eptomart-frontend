@@ -22,6 +22,7 @@ import KoyambeduActivityTracker from './components/koyambedu/KoyambeduActivityTr
 import ViewAsBanner from './components/koyambedu/ViewAsBanner';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import BottomNav from './components/common/BottomNav';
+import FestivalTheme from './components/common/FestivalTheme';
 
 // ── Customer pages ───────────────────────────
 const Home           = lazy(() => import('./pages/Home'));
@@ -55,6 +56,7 @@ const WholesaleChennai = lazy(() => import('./pages/WholesaleChennai'));   // SE
 
 // ── Admin pages ──────────────────────────────
 const AdminLayout       = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminThemes       = lazy(() => import('./pages/admin/Themes'));
 const AdminDashboard    = lazy(() => import('./pages/admin/Dashboard'));
 const AdminProducts     = lazy(() => import('./pages/admin/Products'));
 const AdminOrders       = lazy(() => import('./pages/admin/Orders'));
@@ -244,6 +246,7 @@ function AppRoutes() {
   return (
     <>
       <ViewAsBanner />
+      <FestivalTheme />
       <Suspense fallback={<Loader />}>
         <div key={pathname} className="route-anim">
         <Routes>
@@ -318,6 +321,7 @@ function AppRoutes() {
             <Route path="express"          element={<AdminExpress />} />
             <Route path="a88"              element={<AdminA88 />} />
             <Route path="coupons"          element={<AdminCoupons />} />
+            <Route path="themes"           element={<AdminThemes />} />
             <Route path="whatsapp-inbox"   element={<AdminWhatsAppInbox />} />
           </Route>
 

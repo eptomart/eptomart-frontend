@@ -5,17 +5,18 @@ export default {
     extend: {
       colors: {
         // ── Primary orange — exact #F4941C from logo ─────────────
+        // Theme-able: values live in CSS variables (index.css :root) so a festival theme can recolour the whole app.
         primary: {
-          50:  '#fff8ee',
-          100: '#ffecd0',
-          200: '#ffd49e',
-          300: '#ffb860',
-          400: '#ff9d30',
-          500: '#f4941c',   // ← exact logo orange (sampled)
-          600: '#e2850e',
-          700: '#b96408',
-          800: '#924d08',
-          900: '#723c09',
+          50: 'rgb(var(--c-primary-50) / <alpha-value>)',
+          100: 'rgb(var(--c-primary-100) / <alpha-value>)',
+          200: 'rgb(var(--c-primary-200) / <alpha-value>)',
+          300: 'rgb(var(--c-primary-300) / <alpha-value>)',
+          400: 'rgb(var(--c-primary-400) / <alpha-value>)',
+          500: 'rgb(var(--c-primary-500) / <alpha-value>)',
+          600: 'rgb(var(--c-primary-600) / <alpha-value>)',
+          700: 'rgb(var(--c-primary-700) / <alpha-value>)',
+          800: 'rgb(var(--c-primary-800) / <alpha-value>)',
+          900: 'rgb(var(--c-primary-900) / <alpha-value>)',
         },
         // ── Brand green — exact #6DB651 from logo ────────────────
         green: {
@@ -32,16 +33,30 @@ export default {
         },
         // ── Navy — exact #0B1928 from logo background ─────────────
         navy: {
-          50:  '#e8eef5',
-          100: '#c5d2e2',
-          200: '#8fa8c8',
-          300: '#5a7eaa',
-          400: '#2e5888',
-          500: '#123660',
-          600: '#0f2848',
-          700: '#0b1928',   // ← exact logo navy (sampled)
-          800: '#07101a',
-          900: '#03080e',
+          50: 'rgb(var(--c-navy-50) / <alpha-value>)',
+          100: 'rgb(var(--c-navy-100) / <alpha-value>)',
+          200: 'rgb(var(--c-navy-200) / <alpha-value>)',
+          300: 'rgb(var(--c-navy-300) / <alpha-value>)',
+          400: 'rgb(var(--c-navy-400) / <alpha-value>)',
+          500: 'rgb(var(--c-navy-500) / <alpha-value>)',
+          600: 'rgb(var(--c-navy-600) / <alpha-value>)',
+          700: 'rgb(var(--c-navy-700) / <alpha-value>)',
+          800: 'rgb(var(--c-navy-800) / <alpha-value>)',
+          900: 'rgb(var(--c-navy-900) / <alpha-value>)',
+        },
+        // Express brand colour — theme-able (defaults below are Tailwind's own indigo)
+        indigo: {
+          50: 'rgb(var(--c-indigo-50) / <alpha-value>)',
+          100: 'rgb(var(--c-indigo-100) / <alpha-value>)',
+          200: 'rgb(var(--c-indigo-200) / <alpha-value>)',
+          300: 'rgb(var(--c-indigo-300) / <alpha-value>)',
+          400: 'rgb(var(--c-indigo-400) / <alpha-value>)',
+          500: 'rgb(var(--c-indigo-500) / <alpha-value>)',
+          600: 'rgb(var(--c-indigo-600) / <alpha-value>)',
+          700: 'rgb(var(--c-indigo-700) / <alpha-value>)',
+          800: 'rgb(var(--c-indigo-800) / <alpha-value>)',
+          900: 'rgb(var(--c-indigo-900) / <alpha-value>)',
+          950: 'rgb(var(--c-indigo-950) / <alpha-value>)',
         },
         brand: '#f4941c',
       },

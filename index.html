@@ -20,6 +20,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <style>html,body,button,a,input,select,textarea{touch-action:manipulation}</style>
     <meta name="theme-color" content="#0B1729" />
+    <!-- Festival theme: apply the last-known theme colours before first paint (no colour flash) -->
+    <script>
+      (function(){try{var c=JSON.parse(localStorage.getItem('eptomart_theme_v1')||'null');if(c&&c.vars){var r=document.documentElement;for(var k in c.vars){r.style.setProperty(k,c.vars[k])}
+          var m=document.querySelector('meta[name="theme-color"]');if(m&&c.theme&&c.theme.dark)m.setAttribute('content',c.theme.dark)}}catch(e){}})();
+    </script>
+
     <meta name="description" content="Buy fruits and vegetables online — retail and wholesale — at Koyambedu Market rates, plus fresh fruit baskets & gift hampers, groceries, electronics and fashion. Eptomart delivers with same-day delivery across Chennai, Tamil Nadu and India — GST invoices, verified sellers." />
     <meta name="keywords" content="fruits and vegetables online, buy vegetables online Chennai, wholesale fruits and vegetables, retail fruits and vegetables India, fruit basket Chennai, fruit basket India, gift hamper Chennai, same day delivery Chennai, wholesale vegetables online chennai, koyambedu market online, bulk vegetables delivery, eptomart, online shopping india, fresh groceries online, farmer fresh, indian online store, wholesale vegetables chennai, vegetables tamil nadu, same day vegetable delivery chennai, காய்கறிகள் ஆன்லைன், கோயம்பேடு காய்கறி, சென்னை காய்கறி டெலிவரி, மொத்த காய்கறி" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
