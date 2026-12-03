@@ -107,7 +107,7 @@ export default function ExpressAdmin() {
       {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} />}
       {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} />}
       {tab === 'messages'   && <MessagesTab />}
-      {tab === 'banners'    && <BannersTab />}
+      {tab === 'banners'    && <BannersTab stores={stores} />}
       {tab === 'carts'      && <CartsTab />}
       {tab === 'margin'     && <MarginConfigTab stores={stores} />}
     </div>
@@ -2928,12 +2928,12 @@ const toDatetimeLocal = (iso) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-function BannersTab() {
+function BannersTab({ stores = [] }) {
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const blankForm = {
     title: '', subtitle: '', type: 'custom', gradientFrom: '#4338ca', gradientTo: '#7c3aed',
-    linkTo: '/express/shop', ctaText: 'Shop Now', startAt: '', endAt: '', isActive: true,
+    linkTo: '/express/shop', ctaText: 'Shop Now', startAt: '', endAt: '', isActive: true, stores: [],
   };
   const [form, setForm] = useState(blankForm);
   const [imageFile, setImageFile] = useState(null);
@@ -2953,7 +2953,7 @@ function BannersTab() {
     setForm({
       title: b.title, subtitle: b.subtitle || '', type: b.type, gradientFrom: b.gradientFrom, gradientTo: b.gradientTo,
       linkTo: b.linkTo, ctaText: b.ctaText, startAt: toDatetimeLocal(b.startAt), endAt: toDatetimeLocal(b.endAt),
-      isActive: b.isActive,
+      isActive: b.isActive, stores: (b.stores || []).map(String),
     });
     setImageFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2976,6 +2976,8 @@ function BannersTab() {
         // picked, regardless of what timezone the server runs in.
         if (k === 'startAt' || k === 'endAt') {
           fd.append(k, v ? new Date(v).toISOString() : '');
+        } else if (k === 'stores') {
+          fd.append('stores', JSON.stringify(v || []));
         } else {
           fd.append(k, v);
         }
@@ -3002,7 +3004,7 @@ function BannersTab() {
     try {
       await api.patch(`/express/admin/banners/${id}/toggle`);
       load();
-    } catch { toast.error('Failed to toggle banner'); }
+    } catch (err) { toast.error(err?.response?.data?.message || 'Failed to toggle banner'); }
   };
 
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -3100,6 +3102,24 @@ function BannersTab() {
           </label>
         </div>
 
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-1">Show in these stores <span className="font-normal text-gray-400">(a store can show at most 5 live banners)</span></p>
+          <label className="flex items-center gap-2 text-sm text-gray-700 mb-1">
+            <input type="checkbox" checked={form.stores.length === 0} onChange={() => setForm(f => ({ ...f, stores: [] }))} className="w-4 h-4 accent-indigo-600" />
+            All stores
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {stores.filter(s => !s.isArchived).map(s => {
+              const on = form.stores.includes(String(s._id));
+              return (
+                <button key={s._id} type="button" onClick={() => setForm(f => ({ ...f, stores: on ? f.stores.filter(x => x !== String(s._id)) : [...f.stores, String(s._id)] }))}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border ${on ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600'}`}>{s.name}</button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-gray-400 mt-1">Banners appear only inside a store's shop, for customers who are visiting that store.</p>
+        </div>
+
         <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
           <input type="checkbox" checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} className="w-4 h-4 accent-indigo-600" />
           Active
@@ -3145,6 +3165,9 @@ function BannersTab() {
                       <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">Off</span>
                     )}
                   </div>
+                  <p className="text-[11px] text-indigo-500 mt-0.5 truncate">
+                    {(b.stores || []).length === 0 ? 'All stores' : (b.stores || []).map(id => stores.find(s => String(s._id) === String(id))?.name || 'Store').join(', ')}
+                  </p>
                   {(b.startAt || b.endAt) && (
                     <p className="text-[11px] text-gray-400 mt-0.5">
                       {b.startAt ? new Date(b.startAt).toLocaleString() : 'No start'} → {b.endAt ? new Date(b.endAt).toLocaleString() : 'No end'}

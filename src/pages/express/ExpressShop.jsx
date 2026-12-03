@@ -151,7 +151,7 @@ export default function ExpressShop() {
     };
     loadCatalogue(true);
     fetchCart();
-    api.get('/express/banners').then(({ data }) => setBanners(data.banners || [])).catch(() => {});
+    api.get('/express/banners', { params: { storeId: selectedStore._id } }).then(({ data }) => setBanners(data.banners || [])).catch(() => {});
 
     // A customer already browsing when admin pauses/un-pauses the store
     // (or flips the master switch) previously never saw that change — the
