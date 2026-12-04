@@ -25,6 +25,13 @@ export default function HubsTab() {
   const needsName = (h) => !h.name.trim() && !h.expressStore; // Express-mapped hubs fall back to the shop name
   const rename = (i, name) => setHubs(h => h.map((x, k) => k === i ? { ...x, name } : x));
   const remove = (i) => setHubs(h => h.filter((_, k) => k !== i));
+  // Delivery tiers per hub: rows of { upToKm, charge }; ranges are derived from the previous row
+  const setTiers = (i, fn) => setHubs(list => list.map((x, k) => k === i ? { ...x, deliveryTiers: fn(x.deliveryTiers || []) } : x));
+  const addTier = (i) => setTiers(i, t => { const last = Math.max(0, ...t.map(r => Number(r.upToKm) || 0)); return [...t, { upToKm: last + 5, charge: '' }]; });
+  const editTier = (i, j, k, v) => setTiers(i, t => t.map((r, n) => n === j ? { ...r, [k]: v } : r));
+  const removeTier = (i, j) => setTiers(i, t => t.filter((_, n) => n !== j));
+  const sampleTiers = (i) => setTiers(i, () => [{ upToKm: 5, charge: 0 }, { upToKm: 10, charge: 60 }, { upToKm: 20, charge: 120 }]);
+  const rangeLabel = (tiers, j) => { const from = j === 0 ? 0 : Number(tiers[j - 1].upToKm) || 0; return `${from}–${Number(tiers[j].upToKm) || '?'} km`; };
   const toggle = (i) => {
     if (!hubs[i].isActive && needsName(hubs[i])) return toast.error('Give this hub a name before turning it on');
     setHubs(h => h.map((x, k) => k === i ? { ...x, isActive: !x.isActive } : x));
@@ -54,7 +61,7 @@ export default function HubsTab() {
     setSaving(true);
     try {
       const { data } = await api.put('/koyambedu/admin/hubs', { hubs });
-      setHubs(data.hubs.map(h => ({ _id: h._id, name: h.name, lat: h.lat, lng: h.lng, expressStore: h.expressStore, isActive: h.isActive, freeDeliveryKm: h.freeDeliveryKm, freePlatformKm: h.freePlatformKm })));
+      setHubs(data.hubs.map(h => ({ _id: h._id, name: h.name, lat: h.lat, lng: h.lng, expressStore: h.expressStore, isActive: h.isActive, freeDeliveryKm: h.freeDeliveryKm, freePlatformKm: h.freePlatformKm, deliveryTiers: h.deliveryTiers || [] })));
       toast.success('Hubs saved — new orders measure distance from the nearest active hub');
     } catch (e) { toast.error(e?.response?.data?.message || 'Save failed'); }
     finally { setSaving(false); }
@@ -95,6 +102,34 @@ export default function HubsTab() {
                       className="w-full mt-0.5 border border-gray-300 rounded-lg px-2 py-1 text-base sm:text-xs" />
                   </label>
                 ))}
+              </div>
+              <div className="mt-2 rounded-xl border border-gray-200 bg-gray-50 p-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-black text-gray-700">Delivery charge by distance from this hub</p>
+                  <div className="flex gap-1.5">
+                    {!(h.deliveryTiers || []).length && <button type="button" onClick={() => sampleTiers(i)} className="text-[10px] font-bold px-2 py-1 rounded-md border bg-white text-gray-600">Use example</button>}
+                    <button type="button" onClick={() => addTier(i)} className="text-[10px] font-bold px-2 py-1 rounded-md bg-gray-900 text-white">+ Add tier</button>
+                  </div>
+                </div>
+                {!(h.deliveryTiers || []).length
+                  ? <p className="text-[11px] text-gray-400 mt-1">No tiers — the standard delivery charges apply. Add tiers to set your own (e.g. 0–5 km free, 5–10 km ₹60).</p>
+                  : (() => {
+                    const tiers = h.deliveryTiers;  // order kept while typing; the server sorts on save
+                    return (
+                    <div className="mt-1.5 space-y-1.5">
+                      {tiers.map((t, j) => (
+                        <div key={j} className="flex items-center gap-2">
+                          <span className="w-24 shrink-0 text-[11px] font-bold text-indigo-700">{rangeLabel(tiers, j)}</span>
+                          <label className="flex-1 text-[10px] text-gray-500">Up to (km)
+                            <input type="number" inputMode="decimal" min="0" value={t.upToKm ?? ''} onChange={e => editTier(i, j, 'upToKm', e.target.value)} className="w-full mt-0.5 border border-gray-300 rounded-lg px-2 py-1 text-base sm:text-xs" /></label>
+                          <label className="flex-1 text-[10px] text-gray-500">Charge (₹, 0 = free)
+                            <input type="number" inputMode="decimal" min="0" value={t.charge ?? ''} onChange={e => editTier(i, j, 'charge', e.target.value)} className="w-full mt-0.5 border border-gray-300 rounded-lg px-2 py-1 text-base sm:text-xs" /></label>
+                          <button type="button" onClick={() => removeTier(i, j)} className="text-xs text-red-500 font-bold px-1 mt-3">✕</button>
+                        </div>
+                      ))}
+                      <p className="text-[10px] text-gray-400">Beyond {Number(tiers[tiers.length - 1].upToKm) || 0} km the standard charges apply.</p>
+                    </div>);
+                  })()}
               </div>
             </div>
             <button onClick={() => toggle(i)} className={`text-xs font-bold px-3 py-1.5 rounded-lg ${h.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{h.isActive ? 'Active' : 'Off'}</button>
