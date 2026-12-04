@@ -20,6 +20,7 @@ import { isBluetoothSupported, connectPrinter, disconnectPrinter, isPrinterConne
 import WhatsAppMediaContent from '../../components/admin/WhatsAppMedia';
 import KoyambeduDailyPricePanel from '../../components/koyambedu/KoyambeduDailyPricePanel';
 import toast from 'react-hot-toast';
+import CustomReportTab from './koyambedu/CustomReportTab';
 import { imgThumb } from '../../utils/cloudinary';
 import { FiToggleLeft, FiToggleRight, FiClock, FiTruck, FiX } from 'react-icons/fi';
 
@@ -4268,6 +4269,7 @@ export default function KoyambeduAdmin() {
                 ['order-report',           '📋 Order Report',            'Delivery date wise — orders grouped by Seller Admin'],
                 ['product-consolidation',  '📦 Product Consolidation',   'Products & quantities to procure for a date — optionally one slot'],
                 ['cashflow',               '💰 Cash Flow Report',        'Revenue, procurement, commissions, delivery expenses'],
+                ['custom',                 '📈 Custom Report',           'Any date range · exclude customers · pick categories or items · Excel / PDF / text'],
                 ['destination',            '📍 Area Wise Report',        'Orders grouped by delivery area / pincode'],
               ].map(([val, label, desc]) => (
                 <button key={val} onClick={() => { setRptType(val); setRptData(null); }}
@@ -4280,7 +4282,7 @@ export default function KoyambeduAdmin() {
           </div>
 
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
+          <div style={rptType === 'custom' ? { display: 'none' } : undefined} className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
             <p className="text-xs font-bold text-gray-500 uppercase">Filters</p>
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-1 block">Delivery Date *</label>
@@ -4311,8 +4313,9 @@ export default function KoyambeduAdmin() {
             </button>
           </div>
 
+          {rptType === 'custom' && <CustomReportTab />}
           {/* Results */}
-          {rptData && (
+          {rptData && rptType !== 'custom' && (
             <div className="bg-white rounded-2xl border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-4">
                 <div>
