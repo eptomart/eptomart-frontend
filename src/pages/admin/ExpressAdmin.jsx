@@ -17,6 +17,7 @@ import {
   FiBluetooth, FiPrinter, FiPauseCircle, FiPlayCircle, FiLink2, FiClock,
 } from 'react-icons/fi';
 import api from '../../utils/api';
+import CategoryPicker from '../../components/express/CategoryPicker';
 import OrderMapPin from '../../components/express/OrderMapPin';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
 import { OwnerCatalogTab } from '../express/manager/ExpressOwnerTabs';
@@ -2704,6 +2705,9 @@ function CreateProductTab({ storeId = '' }) {
   const [saving, setSaving] = useState(false);
   const [recentlyCreated, setRecentlyCreated] = useState([]);
   const [generatingDesc, setGeneratingDesc] = useState(false);
+  const [cats, setCats] = useState([]);
+  const loadCats = () => api.get('/express/admin/categories', { params: storeId ? { store: storeId } : {} }).then(({ data }) => setCats(data.categories || [])).catch(() => {});
+  useEffect(() => { loadCats(); }, [storeId]);
 
   // AI-assisted description — POST /express/admin/products/generate-description
   // (Claude, same helper as the Fruit Basket admin's generator). Pure text
@@ -2797,12 +2801,10 @@ function CreateProductTab({ storeId = '' }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-xs font-semibold text-gray-500">Category {form.isCombo && <span className="font-normal text-gray-400">(auto: Combos)</span>}
-            <select value={form.isCombo ? 'Combos' : form.category} disabled={form.isCombo}
-              onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-              className="border rounded-lg px-3 py-2 text-sm w-full mt-1 disabled:bg-gray-100 disabled:text-gray-400">
-              <option value="">Choose category…</option>
-              {EXPRESS_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <CategoryPicker className="w-full mt-1" value={form.isCombo ? 'Combos' : form.category} disabled={form.isCombo} placeholder="Choose category…"
+              categories={[...EXPRESS_CATEGORIES, ...cats]}
+              onChange={v => setForm(f => ({ ...f, category: v }))}
+              onCreate={async (n) => { await api.post('/express/admin/categories', storeId ? { name: n, store: storeId } : { name: n }); await loadCats(); }} />
           </label>
           <label className="text-xs font-semibold text-gray-500">Unit
             <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm w-full mt-1">

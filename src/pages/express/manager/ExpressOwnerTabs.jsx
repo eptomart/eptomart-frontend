@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { FiPlus, FiSearch, FiToggleLeft, FiToggleRight, FiTrash2 } from 'react-icons/fi';
 import expressManagerApi from '../../../utils/expressManagerApi';
 import OwnerProductCard from '../../../components/express/OwnerProductCard';
+import CategoryPicker from '../../../components/express/CategoryPicker';
 import CategoryManager from '../../../components/express/CategoryManager';
 import AiDescription from '../../../components/express/AiDescription';
 import ShopLayoutPanel from '../../../components/express/ShopLayoutPanel';
@@ -192,11 +193,8 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
           <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm">
             {UNITS.map(u => <option key={u} value={u}>per {u}</option>)}
           </select>
-          <select value={form.category} onChange={e => { const v = e.target.value; if (v === '__new') { const n = (window.prompt('New category name') || '').trim(); if (!n) return; expressManagerApi.post('/owner/categories', { name: n }).then(() => { loadCats(); setForm(f => ({ ...f, category: n })); }).catch(e2 => { toast.error(errMsg(e2, 'Could not add category')); }); } else setForm(f => ({ ...f, category: v })); }} className="border rounded-lg px-3 py-2 text-sm">
-            <option value="">Category (optional)</option>
-            {cats.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
-            <option value="__new">+ New category…</option>
-          </select>
+          <CategoryPicker value={form.category} onChange={v => setForm(f => ({ ...f, category: v }))} categories={cats}
+            onCreate={async (n) => { await expressManagerApi.post('/owner/categories', { name: n }); loadCats(); }} />
           <input type="number" min="0" placeholder="Your cost price" value={form.procurementBaseCost} onChange={e => setForm(f => ({ ...f, procurementBaseCost: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <input type="number" min="0" placeholder="Selling price" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
           <input type="number" min="0" step="any" placeholder="Opening stock" value={form.stock} onChange={e => setForm(f => ({ ...f, stock: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
