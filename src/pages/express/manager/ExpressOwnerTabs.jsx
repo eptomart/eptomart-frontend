@@ -53,6 +53,7 @@ export function OwnerOverview() {
 // ── Catalogue ────────────────────────────────────────────────────────────
 export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [items, setItems] = useState([]);
+  const [alwaysInStock, setAlwaysInStock] = useState(false);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState(initialFilter); // mine | online | stock | koyambedu | own | all
@@ -69,7 +70,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   useEffect(() => { loadCats(); }, []);
 
   const load = () => expressManagerApi.get('/owner/catalog')
-    .then(({ data }) => { setItems(data.items || []); setLoadErr(''); })
+    .then(({ data }) => { setItems(data.items || []); setAlwaysInStock(!!data.alwaysInStock); setLoadErr(''); })
     .catch((e) => { const m = e?.response?.data?.message || e?.message || 'Network problem'; setLoadErr(m); toast.error(`Failed to load catalogue — ${m}`); })
     .finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
@@ -211,7 +212,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
 
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
-          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />)}
+          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />)}
           {shown.length === 0 && (
             <p className="text-sm text-gray-400">
               {filter === 'mine' ? 'Nothing in your store yet — open "Add from Koyambedu" to inherit products, or create your own.' : 'No products match.'}

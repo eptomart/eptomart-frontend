@@ -109,7 +109,7 @@ export default function ExpressAdmin() {
       {tab === 'approvals'  && <ApprovalsTab onChanged={loadPending} />}
       {tab === 'accounts'   && <StoreAccountsTab />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
-      {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} />}
+      {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />}
       {tab === 'bulk' && canBulk && <BulkUpload stores={stores} />}
       {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} />}
       {tab === 'messages'   && <MessagesTab />}
@@ -1228,7 +1228,14 @@ function HoldWaitlistPanel({ storeId, onChanged }) {
 }
 
 // ══════════════════════════════════════════════
-function StoresTab({ stores, reload, onManage }) {
+function StoresTab({ stores, reload, onManage, canBulk = false }) {
+  // Online-only / always-in-stock mode — only the authorised super admin sees and changes this
+  const toggleAlways = async (s) => {
+    const next = !s.alwaysInStock;
+    if (!window.confirm(next ? `Make "${s.name}" online-only and always in stock?\n\n• Stock never runs out by itself\n• Counter / POS billing is switched off\n• Only the owner or admin can stock an item out` : `Turn off online-only mode for "${s.name}"? Normal stock counting and counter selling return.`)) return;
+    try { await api.patch(`/express/admin/stores/${s._id}/always-in-stock`, { enabled: next }); toast.success(next ? 'Online-only, always-in-stock mode ON' : 'Normal mode restored'); reload(); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Could not change this'); }
+  };
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: '', code: '', address: '', city: 'Chennai', pincode: '', lat: '', lng: '', notes: '' });
   const [saving, setSaving] = useState(false);
@@ -1405,6 +1412,12 @@ function StoresTab({ stores, reload, onManage }) {
                   {s.isPaused ? <FiPlayCircle size={18} /> : <FiPauseCircle size={18} />}
                   {s.isPaused ? 'Reopen Checkout' : 'Hold Checkout'}
                 </button>
+                {canBulk && (
+                  <button onClick={() => toggleAlways(s)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${s.alwaysInStock ? 'bg-green-600 border-green-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'}`}>
+                    {s.alwaysInStock ? '✓ Online-only · always in stock' : 'Online-only · always in stock'}
+                  </button>
+                )}
                 <button onClick={() => setSlotsStoreId(id => id === s._id ? null : s._id)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-gray-50">
                   <FiClock size={13} /> Delivery Slots

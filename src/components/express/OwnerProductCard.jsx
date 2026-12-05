@@ -28,7 +28,7 @@ const marginOf = (cost, price, mode) => {
   return mode === 'rupees' ? Math.round((p - c) * 100) / 100 : Math.round(((p - c) / c) * 1000) / 10;
 };
 
-export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [] }) {
+export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [], alwaysInStock = false }) {
   const a88 = it.a88?.linked ? it.a88 : null;
   const a88Item = !!(a88 && !a88.notStocked);          // stocked from A88
   const cost = a88Item ? a88.landing : it.costPrice;
@@ -64,6 +64,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
   const shownMargin = useMemo(() => marginOf(effCost, offline, mode), [effCost, offline, mode]);
 
   const savePrices = () => {
+    if (alwaysInStock) { if (!Number.isFinite(num(online))) return toast.error('Enter the price'); return post({ offlinePrice: num(online), onlinePrice: num(online), ...(Number.isFinite(num(costIn)) ? { costPrice: num(costIn) } : {}), marginMode: mode }, 'Price saved'); }
     if (!Number.isFinite(num(offline))) return toast.error('Enter the counter price');
     const onlineVal = sameOnline ? offline : online;
     if (!Number.isFinite(num(onlineVal))) return toast.error('Enter the online price');
@@ -112,10 +113,12 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
           </p>
           {it.inStore ? (
             <div className="flex flex-wrap gap-1.5 mt-1.5 text-[11px] font-bold">
-              <span className={`px-2 py-0.5 rounded-lg ${stockCls}`}>Stock {it.stockQty}</span>
-              <span className="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-700">Counter {it.offlinePrice != null ? inr(it.offlinePrice) : '—'}</span>
+              {alwaysInStock
+                ? <span className={`px-2 py-0.5 rounded-lg ${it.manualOut ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`}>{it.manualOut ? 'Stocked out' : 'In stock'}</span>
+                : <><span className={`px-2 py-0.5 rounded-lg ${stockCls}`}>Stock {it.stockQty}</span>
+                  <span className="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-700">Counter {it.offlinePrice != null ? inr(it.offlinePrice) : '—'}</span></>}
               <span className="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-700">Online {it.onlinePrice != null ? inr(it.onlinePrice) : '—'}</span>
-              <span className={`px-2 py-0.5 rounded-lg ${channel === 'Hidden' ? 'bg-gray-100 text-gray-400' : 'bg-green-100 text-green-700'}`}>{channel}</span>
+              <span className={`px-2 py-0.5 rounded-lg ${(alwaysInStock ? !it.isOnline : channel === 'Hidden') ? 'bg-gray-100 text-gray-400' : 'bg-green-100 text-green-700'}`}>{alwaysInStock ? (it.isOnline ? 'Online · ON' : 'OFF') : channel}</span>
               {a88 && !a88.notStocked && <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700">A88 {a88.available}{a88.landing != null ? ` @ ${inr(a88.landing)}` : ''}</span>}
             </div>
           ) : (
@@ -133,9 +136,9 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
               <p className="text-xs font-black text-gray-500 uppercase mb-1.5">Where it sells</p>
               <div className="flex gap-2">
                 <button disabled={busy} onClick={() => post({ isOnline: !it.isOnline }, it.isOnline ? 'Hidden from online' : 'Now online')} className={pill(it.isOnline)}>{it.isOnline ? '✓ Online' : 'Online'}</button>
-                <button disabled={busy} onClick={() => post({ sellOffline: !it.sellOffline }, it.sellOffline ? 'Off at counter' : 'On at counter')} className={pill(it.sellOffline)}>{it.sellOffline ? '✓ Counter / POS' : 'Counter / POS'}</button>
+                {!alwaysInStock && <button disabled={busy} onClick={() => post({ sellOffline: !it.sellOffline }, it.sellOffline ? 'Off at counter' : 'On at counter')} className={pill(it.sellOffline)}>{it.sellOffline ? '✓ Counter / POS' : 'Counter / POS'}</button>}
               </div>
-              <p className="text-[11px] text-gray-400 mt-1">Turn both on for everywhere, one for a single channel.</p>
+              <p className="text-[11px] text-gray-400 mt-1">{alwaysInStock ? 'This is an online-only store: turn the item ON to sell it, OFF to hide it. There is no counter selling.' : 'Turn both on for everywhere, one for a single channel.'}</p>
             </section>
           )}
 
@@ -155,14 +158,14 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
             </div>
             {a88Item && a88.provisional && <p className="text-[11px] text-amber-600 mt-1">A88 cost is provisional until today's expenses are settled.</p>}
             <div className="grid grid-cols-2 gap-2 mt-2">
-              <label className="text-[11px] text-gray-500">Counter price (POS)
+              {!alwaysInStock && <label className="text-[11px] text-gray-500">Counter price (POS)
                 <input type="number" min="0" value={offline} onChange={e => { setOffline(e.target.value); if (sameOnline) setOnline(e.target.value); }} className={field} placeholder="₹" />
-              </label>
+              </label>}
               <label className="text-[11px] text-gray-500">Online price
-                <input type="number" min="0" disabled={sameOnline} value={sameOnline ? offline : online} onChange={e => setOnline(e.target.value)} className={`${field} ${sameOnline ? 'bg-gray-100' : ''}`} placeholder="₹" />
+                <input type="number" min="0" disabled={sameOnline && !alwaysInStock} value={alwaysInStock ? online : (sameOnline ? offline : online)} onChange={e => setOnline(e.target.value)} className={`${field} ${sameOnline ? 'bg-gray-100' : ''}`} placeholder="₹" />
               </label>
             </div>
-            <label className="flex items-center gap-2 text-xs text-gray-600 mt-2"><input type="checkbox" checked={sameOnline} onChange={e => { setSameOnline(e.target.checked); if (e.target.checked) setOnline(offline); }} /> Online price same as counter</label>
+            {!alwaysInStock && <label className="flex items-center gap-2 text-xs text-gray-600 mt-2"><input type="checkbox" checked={sameOnline} onChange={e => { setSameOnline(e.target.checked); if (e.target.checked) setOnline(offline); }} /> Online price same as counter</label>}
             <div className="flex items-center gap-3 mt-2">
               <button disabled={busy} onClick={savePrices} className={primary}>{it.inStore ? 'Save prices' : 'Add to my store'}</button>
               {shownMargin != null && <span className={`text-xs font-bold ${shownMargin < 0 ? 'text-red-600' : 'text-green-700'}`}>Margin {mode === 'percent' ? `${shownMargin}%` : inr(shownMargin)}{Number.isFinite(num(effCost)) && Number.isFinite(num(offline)) ? ` · ${inr(num(offline) - num(effCost))}/${it.unit}` : ''}</span>}
@@ -170,7 +173,17 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
           </section>
 
           {/* 3 · stock */}
-          {it.inStore && (
+          {/* 3 · stock */}
+          {it.inStore && alwaysInStock && (
+            <section>
+              <p className="text-xs font-black text-gray-500 uppercase mb-1.5">Availability</p>
+              <p className={`text-sm font-black mb-2 ${it.manualOut ? 'text-red-600' : 'text-green-700'}`}>{it.manualOut ? 'Stocked out — customers cannot order it' : 'Always in stock — it never runs out by itself'}</p>
+              <button disabled={busy} onClick={() => run(() => expressManagerApi.post(`/owner/items/${it.productId}/stock`, { action: it.manualOut ? 'in' : 'out' }), it.manualOut ? 'Back in stock' : 'Stocked out')}
+                className={`${primary} w-full ${it.manualOut ? '' : '!bg-red-600'}`}>{it.manualOut ? 'Back in stock' : 'Stock out'}</button>
+              <p className="text-[11px] text-gray-400 mt-1">Stock is not counted for this store. Only you or the admin can stock an item out, and it stays out until you turn it back on.</p>
+            </section>
+          )}
+          {it.inStore && !alwaysInStock && (
             <section>
               <div className="flex items-baseline justify-between mb-1.5">
                 <p className="text-xs font-black text-gray-500 uppercase">Stock</p>
