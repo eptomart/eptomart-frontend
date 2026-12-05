@@ -235,7 +235,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
           {shown.slice(0, limit).map(it => {
-            const card = <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />;
+            const card = <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} canEditUnit={catAdmin} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />;
             if (!selMode) return card;
             const canPick = it.productId && (it.inStore || it.isOwn); const id = String(it.productId);
             return (

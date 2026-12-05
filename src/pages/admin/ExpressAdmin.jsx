@@ -97,7 +97,7 @@ export default function ExpressAdmin() {
       </p>
 
       <div className="flex flex-wrap gap-1 rounded-xl p-1 mb-5 w-fit bg-indigo-50">
-        {[...TABS, ...(canBulk ? [{ key: 'bulk', label: 'Bulk Upload', Icon: FiUpload }] : [])].map(t => (
+        {TABS.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
             style={tab === t.key ? { background: '#fff', color: '#3730a3', boxShadow: '0 1px 4px rgba(55,48,163,0.15)' } : { color: '#6b7280' }}>
@@ -112,8 +112,7 @@ export default function ExpressAdmin() {
       {tab === 'accounts'   && <StoreAccountsTab />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
       {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />}
-      {tab === 'bulk' && canBulk && <BulkUpload stores={stores} />}
-      {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} />}
+      {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} canBulk={canBulk} />}
       {tab === 'messages'   && <MessagesTab />}
       {tab === 'banners'    && <BannersTab stores={stores} />}
       {tab === 'carts'      && <CartsTab />}
@@ -1576,8 +1575,7 @@ function StoreOwnerPanel({ store }) {
 // ══════════════════════════════════════════════
 const WS_TABS = [
   { key: 'people',    label: 'Owner & POS Users' },
-  { key: 'products',  label: 'Products & Stock' },
-  { key: 'tools',     label: 'Bulk Product Tools' },
+  { key: 'products',  label: 'Products' },
   { key: 'create',    label: 'Create Combo' },
   { key: 'expenses',  label: 'Expenses' },
   { key: 'requests',  label: 'Stock Requests' },
@@ -1587,13 +1585,26 @@ const WS_TABS = [
 
 // The store owner's own Products screen (categories, products, prices, stock, online/counter on-off), opened
 // for the selected store — admin and owner use exactly the same screen.
-function StoreProductsPanel({ store }) {
+function StoreProductsPanel({ store, canBulk = false }) {
   useState(() => { setActAsStore(store); return true; });
   useEffect(() => { setActAsStore(store); return () => { if (getActAsStore()?._id === store._id) clearActAsStore(); }; }, [store]);
-  return <OwnerCatalogTab />;
+  const [panel, setPanel] = useState(null);   // null | 'upload' | 'tools'
+  const tgl = (k) => setPanel(p => p === k ? null : k);
+  const btn = (k) => `px-3 py-1.5 rounded-lg text-xs font-bold border ${panel === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-700'}`;
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {canBulk && <button onClick={() => tgl('upload')} className={btn('upload')}>⬆ Bulk upload</button>}
+        <button onClick={() => tgl('tools')} className={btn('tools')}>🛠 Bulk tools</button>
+      </div>
+      {panel === 'upload' && canBulk && <div className="mb-4"><BulkUpload stores={[store]} /></div>}
+      {panel === 'tools' && <div className="mb-4"><ProductManagementTab stores={[store]} /></div>}
+      <OwnerCatalogTab />
+    </div>
+  );
 }
 
-function StoreWorkspaceTab({ stores, reload, storeId, setStoreId }) {
+function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = false }) {
   const [sub, setSub] = useState('people');
   const store = stores.find(s => s._id === storeId);
 
@@ -1637,8 +1648,7 @@ function StoreWorkspaceTab({ stores, reload, storeId, setStoreId }) {
                 <POSUsersTab stores={[store]} /></div>
             </div>
           )}
-          {sub === 'products' && <StoreProductsPanel key={store._id} store={store} />}
-          {sub === 'tools'    && <ProductManagementTab key={store._id} stores={[store]} />}
+          {sub === 'products' && <StoreProductsPanel key={store._id} store={store} canBulk={canBulk} />}
           {sub === 'create'   && <CreateProductTab key={store._id} storeId={store._id} />}
           {sub === 'expenses' && <ExpensesTab key={store._id} stores={[store]} />}
           {sub === 'requests' && <InventoryRequestsTab key={store._id} storeId={store._id} />}

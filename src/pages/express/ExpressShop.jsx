@@ -613,7 +613,7 @@ export default function ExpressShop() {
       {!loading && !search.trim() && categories.length > 1 && layout.categoryStyle === 'tiles' && (
         <div className="flex gap-3 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
           {categories.map(cat => {
-            const sample = cat === 'All' ? null : visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image;
+            const sample = layout.categoryImages?.[cat] || (cat === 'All' ? null : visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image);
             const on = activeCategory === cat;
             return (
               <button key={cat} onClick={() => selectCategory(cat)} className="shrink-0 w-[72px] text-center">

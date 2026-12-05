@@ -30,7 +30,7 @@ const marginOf = (cost, price, mode) => {
   return mode === 'rupees' ? Math.round((p - c) * 100) / 100 : Math.round(((p - c) / c) * 1000) / 10;
 };
 
-export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [], alwaysInStock = false }) {
+export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [], alwaysInStock = false, canEditUnit = false }) {
   const a88 = it.a88?.linked ? it.a88 : null;
   const a88Item = !!(a88 && !a88.notStocked);          // stocked from A88
   const cost = a88Item ? a88.landing : it.costPrice;
@@ -250,7 +250,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                   {desc !== (it.description || '') && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { description: desc }), 'Description saved')} className="mt-1 px-3 py-1.5 rounded-lg border text-xs font-bold">Save description</button>}
                 </div>
               )}
-              {it.isOwn && (
+              {(it.isOwn || (canEditUnit && it.productId && it.source !== 'koyambedu')) && (
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-gray-500 w-20">Sold per</span>

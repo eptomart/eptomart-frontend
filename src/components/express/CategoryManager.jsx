@@ -13,6 +13,12 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); await reload(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
   const add = () => name.trim() && run(async () => { await expressManagerApi.post('/owner/categories', { name, shared }); setName(''); }, 'Category added');
   const rename = (c) => editName.trim() && run(async () => { await expressManagerApi.patch(`/owner/categories/${c._id}`, { name: editName }); setEditId(null); }, 'Renamed');
+  const photo = (c, file) => file && run(async () => {
+    const fd = new FormData(); fd.append('image', file);
+    const { data } = await expressManagerApi.post('/owner/upload-image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+    await expressManagerApi.patch(`/owner/categories/${c._id}`, { image: data.url });
+  }, 'Photo updated');
+  const clearPhoto = (c) => run(() => expressManagerApi.patch(`/owner/categories/${c._id}`, { image: null }), 'Photo removed');
   const del = async (c) => { if (await confirmDialog(`Delete category "${c.name}"?`, { okText: 'Delete' })) run(() => expressManagerApi.delete(`/owner/categories/${c._id}`), 'Deleted'); };
   return (
     <div className="bg-white border rounded-xl p-3 mb-3">
@@ -37,7 +43,12 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
               </>
             ) : (
               <>
+                <label className="shrink-0 w-10 h-10 rounded-lg overflow-hidden border bg-indigo-50 flex items-center justify-center cursor-pointer text-[10px] text-indigo-600 font-bold text-center leading-tight" title="Change photo">
+                  {c.image ? <img src={c.image} alt="" className="w-full h-full object-cover" /> : 'Add photo'}
+                  <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={e => { photo(c, e.target.files?.[0]); e.target.value = ''; }} />
+                </label>
                 <span className="flex-1 min-w-0 truncate">{c.name} <span className="text-[11px] text-gray-400">· {c.productCount} item{c.productCount === 1 ? '' : 's'}</span></span>
+                {c.editable && c.image && <button disabled={busy} onClick={() => clearPhoto(c)} className="text-xs text-gray-500">Remove photo</button>}
                 {c.editable && <button onClick={() => { setEditId(c._id); setEditName(c.name); }} className="text-xs font-bold text-indigo-600">Rename</button>}
                 {c.editable && <button disabled={busy} onClick={() => del(c)} className="text-xs font-bold text-red-600">Delete</button>}
               </>
