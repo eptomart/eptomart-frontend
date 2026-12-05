@@ -389,6 +389,7 @@ export default function ExpressShop() {
                       : <FiZap className="text-gray-300" size={24} />}
                   </div>
                   <p className="font-bold text-sm text-gray-800 truncate">{product.name}</p>
+                  {(product.nameTamil || product.nameTanglish) && <p className="text-[11px] text-gray-500 truncate -mt-0.5">{[product.nameTamil, product.nameTanglish].filter(Boolean).join(' · ')}</p>}
                 </Link>
                 <p className="text-xs text-gray-400 mb-2 flex items-center gap-1 flex-wrap">
                   <span>₹{pricePerUnit}/{product.unit}</span>

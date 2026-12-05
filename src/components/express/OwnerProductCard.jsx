@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import expressManagerApi from '../../utils/expressManagerApi';
+import NameFields from './NameFields';
 import AiDescription from './AiDescription';
 import { EXPRESS_UNITS } from '../../utils/expressUnits';
 import { confirmDialog } from '../../utils/confirmDialog';
@@ -48,6 +49,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
   const [plu, setPlu] = useState(it.plu ?? '');
   const [minQ, setMinQ] = useState(it.minQty ?? ''); const [maxQ, setMaxQ] = useState(it.maxQty ?? '');
   const [desc, setDesc] = useState(it.description || '');
+  const [nm, setNm] = useState({ nameTamil: it.nameTamil || '', nameTanglish: it.nameTanglish || '' });
   const effCost = a88Item ? (a88.landing ?? '') : costIn;
 
   useEffect(() => {
@@ -111,6 +113,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
         {it.image ? <img src={it.image} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" /> : <div className="w-14 h-14 rounded-xl bg-indigo-50 shrink-0" />}
         <div className="flex-1 min-w-0">
           <p className="font-bold text-[15px] text-gray-800 leading-tight">{it.name}</p>
+          {(it.nameTamil || it.nameTanglish) && <p className="text-[11px] text-gray-500 leading-tight">{[it.nameTamil, it.nameTanglish].filter(Boolean).join(' · ')}</p>}
           <p className="text-[11px] text-gray-400 mt-0.5">per {it.unit}{it.category ? ` · ${it.category}` : ''}{it.isOwn && <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">My product</span>}
             {it.approvalStatus === 'pending' && <span className="ml-1 px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800 font-bold">Awaiting approval</span>}
             {it.approvalStatus === 'rejected' && <span className="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">Rejected{it.approvalNote ? `: ${it.approvalNote}` : ''}</span>}
@@ -243,6 +246,13 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                 <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-3 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-50">Save</button>
                 {it.pluIsCustom && <button disabled={busy} onClick={() => savePlu(null)} className="px-3 py-2.5 rounded-xl border text-xs text-gray-600">Reset</button>}
               </div>
+              {it.isOwn && (
+                <div>
+                  <p className="text-[11px] text-gray-500 mb-1">Name in Tamil & Tanglish</p>
+                  <NameFields name={it.name} category={it.category} nameTamil={nm.nameTamil} nameTanglish={nm.nameTanglish} onChange={p => setNm(n => ({ ...n, ...p }))} />
+                  {(nm.nameTamil !== (it.nameTamil || '') || nm.nameTanglish !== (it.nameTanglish || '')) && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, nm), 'Names saved')} className="mt-1 px-3 py-1.5 rounded-lg border text-xs font-bold">Save names</button>}
+                </div>
+              )}
               {it.isOwn && (
                 <div>
                   <p className="text-[11px] text-gray-500 mb-1">Description (shown to customers)</p>

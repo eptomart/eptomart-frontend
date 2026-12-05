@@ -19,6 +19,7 @@ import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/expres
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const errMsg = (e, d) => e?.response?.data?.message || d;
+import NameFields from '../../../components/express/NameFields';
 import { EXPRESS_UNITS as UNITS } from '../../../utils/expressUnits';
 
 // Upload a photo for an own product → hosted URL
@@ -61,7 +62,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [filter, setFilter] = useState(initialFilter); // mine | online | stock | koyambedu | own | all
   const [limit, setLimit] = useState(40);
   const [showNew, setShowNew] = useState(false);
-  const blank = { name: '', unit: 'kg', procurementBaseCost: '', category: '', description: '', price: '', stock: '', online: true, gstRate: '', hsnCode: '' };
+  const blank = { name: '', nameTamil: '', nameTanglish: '', unit: 'kg', procurementBaseCost: '', category: '', description: '', price: '', stock: '', online: true, gstRate: '', hsnCode: '' };
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
   const [loadErr, setLoadErr] = useState('');
@@ -116,7 +117,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
       }
       const { data } = await expressManagerApi.post('/owner/products', {
         ...(imageUrl ? { image: imageUrl } : {}),
-        name: form.name, unit: form.unit, procurementBaseCost: form.procurementBaseCost, category: form.category, description: form.description,
+        name: form.name, nameTamil: form.nameTamil, nameTanglish: form.nameTanglish, unit: form.unit, procurementBaseCost: form.procurementBaseCost, category: form.category, description: form.description,
         ...(form.gstRate !== '' ? { gstRate: form.gstRate } : {}), ...(form.hsnCode.trim() ? { hsnCode: form.hsnCode.trim() } : {}),
       });
       if (form.price !== '' || form.stock !== '' || form.online) {
@@ -183,6 +184,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
             <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) setPhoto({ file: f, preview: URL.createObjectURL(f) }); }} />
           </label>
           <input placeholder="Product name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm col-span-2" />
+          <NameFields className="col-span-2" name={form.name} nameTamil={form.nameTamil} nameTanglish={form.nameTanglish} category={form.category} onChange={p => setForm(f => ({ ...f, ...p }))} />
           {similar.length > 0 && (
             <div className="col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-2">
               <p className="text-[11px] font-bold text-amber-800 mb-1">Already in the catalogue — use the same product instead?</p>
