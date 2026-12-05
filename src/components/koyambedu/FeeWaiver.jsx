@@ -117,7 +117,7 @@ export function OffersSettings() {
       {o[k].enabled && (
         <div className="grid grid-cols-3 gap-2">
           <label className="text-[11px] text-gray-500">Default km from hub
-            <input type="number" inputMode="decimal" min="0" className={`${inp} w-full mt-0.5`} placeholder="0 = anywhere" value={o[k].maxKm} onChange={e => setBlk(k, { maxKm: e.target.value })} /></label>
+            <input type="number" inputMode="decimal" min="0" className={`${inp} w-full mt-0.5`} placeholder="blank = 30 km" value={o[k].maxKm} onChange={e => setBlk(k, { maxKm: e.target.value })} /></label>
           <label className="text-[11px] text-gray-500">Min order (₹)
             <input type="number" inputMode="numeric" min="0" className={`${inp} w-full mt-0.5`} value={o[k].minOrder} onChange={e => setBlk(k, { minOrder: e.target.value })} /></label>
           <label className="text-[11px] text-gray-500">% off (1–100)

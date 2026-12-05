@@ -10,11 +10,12 @@ export default function HubsTab() {
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [maxKm, setMaxKm] = useState('');
   const [custom, setCustom] = useState({ name: '', lat: '', lng: '' });
 
   useEffect(() => {
     api.get('/koyambedu/admin/hubs')
-      .then(({ data }) => { setHubs(data.hubs || []); setStores(data.expressStores || []); })
+      .then(({ data }) => { setHubs(data.hubs || []); setMaxKm(data.maxDeliveryKm ? String(data.maxDeliveryKm) : ''); setStores(data.expressStores || []); })
       .catch(() => toast.error('Failed to load hubs'))
       .finally(() => setLoading(false));
   }, []);
@@ -60,7 +61,7 @@ export default function HubsTab() {
     if (bad) return toast.error('Custom hubs need a name — customers see it at checkout');
     setSaving(true);
     try {
-      const { data } = await api.put('/koyambedu/admin/hubs', { hubs });
+      const { data } = await api.put('/koyambedu/admin/hubs', { hubs, maxDeliveryKm: maxKm === '' ? 0 : Number(maxKm) });
       setHubs(data.hubs.map(h => ({ _id: h._id, name: h.name, lat: h.lat, lng: h.lng, expressStore: h.expressStore, isActive: h.isActive, freeDeliveryKm: h.freeDeliveryKm, freePlatformKm: h.freePlatformKm, deliveryTiers: h.deliveryTiers || [] })));
       toast.success('Hubs saved — new orders measure distance from the nearest active hub');
     } catch (e) { toast.error(e?.response?.data?.message || 'Save failed'); }
@@ -76,6 +77,14 @@ export default function HubsTab() {
         <h2 className="text-lg font-black text-gray-900">📍 Delivery Hubs</h2>
         <p className="text-sm text-gray-500">Delivery distance and charge are measured from the <b>nearest active hub</b>. The name you give each hub is shown to customers ("Delivery charges from nearest hub: <i>name</i>").
           {activeCount === 0 && ' No active hub yet — distance is currently measured from Koyambedu market.'}</p>
+      </div>
+
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
+        <label className="text-sm font-black text-amber-900">Maximum delivery distance (km)
+          <input type="number" inputMode="decimal" min="0" value={maxKm} onChange={e => setMaxKm(e.target.value)} placeholder="blank = no limit"
+            className="w-full mt-1 border border-amber-300 rounded-lg px-3 py-2 text-base sm:text-sm font-normal bg-white" />
+        </label>
+        <p className="text-[11px] text-amber-800 mt-1">Customers farther than this from their nearest active hub cannot place an order. “Free delivery within” defaults to 30 km when left blank.</p>
       </div>
 
       <div className="rounded-2xl border border-gray-200 bg-white divide-y">
