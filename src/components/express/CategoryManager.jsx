@@ -23,7 +23,7 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
         <input value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} placeholder="New category name" className="border rounded-lg px-3 py-2 text-sm flex-1" />
         <button disabled={busy || !name.trim()} onClick={add} className="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-50">Add</button>
       </div>
-      {isAdmin && <label className="flex items-center gap-2 text-[11px] text-gray-600 mb-2"><input type="checkbox" checked={shared} onChange={e => setShared(e.target.checked)} /> Share with all stores (otherwise only this store)</label>}
+      {isAdmin && <label className="flex items-center gap-2 text-[11px] text-gray-600 mb-2"><input type="checkbox" checked={shared} onChange={e => setShared(e.target.checked)} /> Also add to every store (each store gets its own separate copy)</label>}
       <div className="divide-y">
         {categories.length === 0 && <p className="text-xs text-gray-400 py-2">No categories yet — add your first one above.</p>}
         {categories.map(c => (
@@ -36,7 +36,7 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
               </>
             ) : (
               <>
-                <span className="flex-1 min-w-0 truncate">{c.name} <span className="text-[11px] text-gray-400">· {c.productCount} item{c.productCount === 1 ? '' : 's'}{c.shared ? ' · shared' : ''}</span></span>
+                <span className="flex-1 min-w-0 truncate">{c.name} <span className="text-[11px] text-gray-400">· {c.productCount} item{c.productCount === 1 ? '' : 's'}</span></span>
                 {c.editable && <button onClick={() => { setEditId(c._id); setEditName(c.name); }} className="text-xs font-bold text-indigo-600">Rename</button>}
                 {c.editable && <button disabled={busy} onClick={() => del(c)} className="text-xs font-bold text-red-600">Delete</button>}
               </>
