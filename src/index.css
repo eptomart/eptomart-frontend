@@ -829,3 +829,26 @@
 .fx-bulb { width: 7px; height: 11px; border-radius: 50% 50% 55% 55%; display: block; animation: fx-twinkle 1.6s ease-in-out infinite; }
 @keyframes fx-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .fx-bulb { animation: none; } }
+
+/* ── Express app-style home (Swiggy/Zomato-like) ─────────────────────────── */
+@keyframes xh-blink   { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.94); } }
+@keyframes xh-pop     { 0% { opacity: 0; transform: translateY(14px) scale(.92); } 100% { opacity: 1; transform: none; } }
+@keyframes xh-ring    { 0% { box-shadow: 0 0 0 0 rgba(99,102,241,.55); } 100% { box-shadow: 0 0 0 10px rgba(99,102,241,0); } }
+@keyframes xh-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes xh-float   { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes xh-grad    { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes xh-flame   { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.25); } }
+.xh-hero { background: linear-gradient(120deg, #4f46e5, #7c3aed, #db2777, #f97316); background-size: 300% 300%; }
+.xh-anim .xh-hero   { animation: xh-grad 9s ease infinite; }
+.xh-anim .xh-blink  { animation: xh-blink 1.1s ease-in-out infinite; }
+.xh-anim .xh-pop    { opacity: 0; animation: xh-pop .5s cubic-bezier(.2,.8,.2,1) forwards; }
+.xh-anim .xh-ring   { animation: xh-ring 1.6s ease-out infinite; }
+.xh-anim .xh-float  { animation: xh-float 3s ease-in-out infinite; }
+.xh-anim .xh-flame  { display: inline-block; animation: xh-flame 1s ease-in-out infinite; }
+.xh-anim .xh-shimmer { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%); background-size: 200% 100%; animation: xh-shimmer 1.4s linear infinite; }
+.xh-rail { display: flex; gap: .75rem; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .5rem; scroll-snap-type: x proximity; scrollbar-width: none; }
+.xh-rail::-webkit-scrollbar { display: none; }
+.xh-rail > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  .xh-anim .xh-hero, .xh-anim .xh-blink, .xh-anim .xh-pop, .xh-anim .xh-ring, .xh-anim .xh-float, .xh-anim .xh-flame, .xh-anim .xh-shimmer { animation: none !important; opacity: 1 !important; }
+}

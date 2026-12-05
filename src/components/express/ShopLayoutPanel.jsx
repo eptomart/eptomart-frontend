@@ -21,7 +21,7 @@ export default function ShopLayoutPanel({ categoryNames = [], onClose }) {
   const save = async () => {
     setBusy(true);
     try {
-      const { data } = await expressManagerApi.patch('/owner/shop-layout', { view: layout.view, columns: layout.columns, categoryStyle: layout.categoryStyle, categoryOrder: names, hiddenCategories: [...hidden] });
+      const { data } = await expressManagerApi.patch('/owner/shop-layout', { view: layout.view, columns: layout.columns, categoryStyle: layout.categoryStyle, homeStyle: layout.homeStyle || 'classic', animations: layout.animations !== false, categoryOrder: names, hiddenCategories: [...hidden] });
       setLayout(data.layout); toast.success('Shop layout saved — customers see it within a minute');
     } catch (e) { toast.error(e?.response?.data?.message || 'Could not save'); } finally { setBusy(false); }
   };
@@ -32,6 +32,31 @@ export default function ShopLayoutPanel({ categoryNames = [], onClose }) {
         <p className="text-xs font-bold text-indigo-900">Shop layout (what customers see)</p>
         <button onClick={onClose} className="text-xs text-gray-400">Close</button>
       </div>
+
+      <p className="text-[11px] text-gray-500 mb-1">Home screen style</p>
+      <div className="grid grid-cols-2 gap-2 mb-2">
+        {[['classic', 'Classic', 'Simple list of products with category filters'], ['app', 'App-style home', 'Like Swiggy / Zomato: hero, round categories, deal rails, animations']].map(([k, t, d]) => {
+          const on = (layout.homeStyle || 'classic') === k;
+          return (
+            <button key={k} onClick={() => patch({ homeStyle: k })} className={`text-left rounded-xl border-2 p-2 ${on ? 'border-indigo-600 bg-indigo-50' : 'border-gray-200 bg-white'}`}>
+              <div className="h-24 rounded-lg bg-gray-100 overflow-hidden p-1.5 flex flex-col gap-1">
+                {k === 'classic' ? (<>
+                  <div className="h-2.5 rounded bg-gray-300" />
+                  <div className="flex gap-1">{[0, 1, 2].map(i => <div key={i} className="h-3 w-8 rounded-full bg-gray-300" />)}</div>
+                  <div className="grid grid-cols-3 gap-1 flex-1">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="rounded bg-white" />)}</div>
+                </>) : (<>
+                  <div className="h-7 rounded-md bg-gradient-to-r from-indigo-500 to-fuchsia-500 flex items-end p-1"><div className="h-2 w-12 rounded-full bg-white/90" /></div>
+                  <div className="flex gap-1.5">{[0, 1, 2, 3, 4].map(i => <div key={i} className={`h-4 w-4 rounded-full bg-indigo-300 ${i === 1 ? 'animate-pulse' : ''}`} />)}</div>
+                  <div className="flex gap-1 flex-1">{[0, 1, 2, 3].map(i => <div key={i} className="w-9 rounded bg-white relative"><span className={`absolute top-0.5 left-0.5 h-1.5 w-3 rounded-full bg-rose-400 ${i % 2 ? 'animate-pulse' : ''}`} /></div>)}</div>
+                </>)}
+              </div>
+              <p className="text-xs font-black mt-1.5 text-gray-800">{t}{on ? ' ✓' : ''}</p>
+              <p className="text-[10px] text-gray-500 leading-tight">{d}</p>
+            </button>
+          );
+        })}
+      </div>
+      <label className="flex items-center gap-2 text-xs text-gray-700 mb-3"><input type="checkbox" checked={layout.animations !== false} onChange={e => patch({ animations: e.target.checked })} /> Animations — blinking offers, pop-in, shimmer (best on App-style)</label>
 
       <p className="text-[11px] text-gray-500 mb-1">Products</p>
       <div className="flex flex-wrap gap-2 mb-3">

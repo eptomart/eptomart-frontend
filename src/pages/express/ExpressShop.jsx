@@ -95,7 +95,7 @@ export default function ExpressShop() {
     try { return catCacheKey ? (JSON.parse(localStorage.getItem(catCacheKey) || 'null') || []) : []; } catch { return []; }
   });
   const catalogueRef = useRef([]);
-  const DEFAULT_LAYOUT = { view: 'grid', columns: 2, categoryStyle: 'chips', categoryOrder: [], hiddenCategories: [] };
+  const DEFAULT_LAYOUT = { view: 'grid', columns: 2, categoryStyle: 'chips', homeStyle: 'classic', animations: true, categoryOrder: [], hiddenCategories: [] };
   const [layout, setLayout] = useState(() => { try { return { ...DEFAULT_LAYOUT, ...(JSON.parse(localStorage.getItem(`express_layout_${selectedStore?._id}`) || 'null') || {}) }; } catch { return DEFAULT_LAYOUT; } });
   const [loading, setLoading] = useState(() => { try { return !(catCacheKey && localStorage.getItem(catCacheKey)); } catch { return true; } });
   // isPaused/pauseMessage come fresh from the online-catalogue response (not
@@ -366,6 +366,27 @@ export default function ExpressShop() {
     updateItem(productId, next);
   };
 
+  // ── App-style home (Swiggy/Zomato-like): hero, round categories, deal rails. Only on the unfiltered home view.
+  const appHome = layout.homeStyle === 'app';
+  const appLanding = appHome && !search.trim() && activeCategory === 'All';
+  const anim = layout.animations !== false;
+  const rails = useMemo(() => {
+    if (!appLanding) return [];
+    const live = visibleCatalogue.filter(e => e.stockQty > 0);
+    const out = [];
+    const hot = [...live].filter(e => e.discountPercent >= 15).sort((a, b) => b.discountPercent - a.discountPercent).slice(0, 12);
+    if (hot.length >= 2) out.push({ key: 'hot', title: 'Hot deals', icon: '🔥', note: 'Biggest savings right now', items: hot, flame: true });
+    const cheap = [...live].filter(e => e.pricePerUnit <= 50).sort((a, b) => a.pricePerUnit - b.pricePerUnit).slice(0, 12);
+    if (cheap.length >= 3) out.push({ key: 'cheap', title: 'Under ₹50', icon: '💸', note: 'Pocket-friendly picks', items: cheap });
+    const order = layout.categoryOrder || [];
+    const names = categories.filter(c => c !== 'All' && c !== 'Combos');
+    for (const c of names.slice(0, 5)) {
+      const items = live.filter(e => e.product.category === c).slice(0, 10);
+      if (items.length >= 2) out.push({ key: `c-${c}`, title: c, icon: '', note: '', items, cat: c });
+    }
+    return out;
+  }, [appLanding, visibleCatalogue, categories, layout]);
+
   if (!selectedStore) return null;
 
   // ── Layout chosen by the store owner / admin (arrives with the catalogue) ──
@@ -591,16 +612,48 @@ export default function ExpressShop() {
         </>
       )}
 
+      {appHome && !loading && catalogue.length > 0 && (
+        <div className={anim ? 'xh-anim' : ''}>
+          <div className="xh-hero rounded-3xl p-4 mb-4 text-white relative overflow-hidden">
+            <span className="xh-float absolute -right-3 -top-3 text-6xl opacity-30 select-none">🛒</span>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">{selectedStore?.name || 'Eptomart Express'}</p>
+            <p className="text-xl font-black leading-tight mt-0.5">What would you like<br />delivered today?</p>
+            <button type="button" onClick={() => { const el = document.getElementById('xh-search'); el?.focus(); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}
+              className="mt-3 w-full flex items-center gap-2 bg-white/95 text-gray-500 rounded-2xl px-3 py-2.5 text-sm text-left shadow-lg active:scale-[0.99] transition">
+              <FiSearch size={16} className="text-indigo-600" /> Search groceries, flowers, more…
+            </button>
+          </div>
+          {categories.length > 1 && (
+            <div className="mb-4">
+              <p className="text-sm font-black text-gray-800 mb-2">Shop by category</p>
+              <div className="xh-rail">
+                {categories.filter(c => c !== 'All').map((cat, i) => {
+                  const sample = layout.categoryImages?.[cat] || visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image;
+                  return (
+                    <button key={cat} onClick={() => selectCategory(cat)} className="xh-pop shrink-0 w-[74px] text-center" style={{ animationDelay: `${i * 60}ms` }}>
+                      <span className={`xh-ring block w-[68px] h-[68px] mx-auto rounded-full overflow-hidden border-2 border-white shadow-md bg-indigo-50 flex items-center justify-center`} style={{ animationDelay: `${i * 180}ms` }}>
+                        {sample ? <img src={imgCard(sample)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <FiZap className="text-indigo-300" size={22} />}
+                      </span>
+                      <span className="block text-[11px] font-semibold mt-1 leading-tight text-gray-700 line-clamp-2">{cat}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {!loading && catalogue.length > 0 && (
         <div className="relative mb-3">
           <FiSearch className="absolute left-3 top-3 text-gray-400" size={16} />
-          <input type="search" autoFocus={urlParams.get('search') === '1'} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Express items…"
+          <input id="xh-search" type="search" autoFocus={urlParams.get('search') === '1'} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Express items…"
             className="w-full border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm bg-white focus:outline-none focus:border-indigo-400" />
           {search && <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2 top-2 p-1.5 text-gray-400"><FiX size={16} /></button>}
         </div>
       )}
 
-      {!loading && !search.trim() && categories.length > 1 && layout.categoryStyle === 'chips' && (
+      {!loading && !search.trim() && categories.length > 1 && !appHome && layout.categoryStyle === 'chips' && (
         <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4 scrollbar-hide">
           {categories.map(cat => (
             <button key={cat} onClick={() => selectCategory(cat)}
@@ -613,7 +666,7 @@ export default function ExpressShop() {
           ))}
         </div>
       )}
-      {!loading && !search.trim() && categories.length > 1 && layout.categoryStyle === 'tiles' && (
+      {!loading && !search.trim() && categories.length > 1 && !appHome && layout.categoryStyle === 'tiles' && (
         <div className="flex gap-3 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
           {categories.map(cat => {
             const sample = layout.categoryImages?.[cat] || (cat === 'All' ? null : visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image);
@@ -656,7 +709,27 @@ export default function ExpressShop() {
       ) : filteredCatalogue.length === 0 ? (
         <p ref={productGridRef} className="text-sm text-gray-400">{search.trim() ? `No Express items match "${search.trim()}".` : `No products in "${activeCategory}" right now.`}</p>
       ) : (
-        <div ref={productGridRef}>
+        <div ref={productGridRef} className={appHome && anim ? 'xh-anim' : ''}>
+          {appLanding && rails.map((r, ri) => (
+            <div key={r.key} className="mb-5">
+              <div className="flex items-end justify-between mb-2">
+                <div>
+                  <h2 className="text-base font-black text-gray-900">{r.icon && <span className={r.flame ? 'xh-flame mr-1' : 'mr-1'}>{r.icon}</span>}{r.title}</h2>
+                  {r.note && <p className="text-[11px] text-gray-400">{r.note}</p>}
+                </div>
+                {r.cat && <button onClick={() => selectCategory(r.cat)} className="text-xs font-bold text-indigo-600">See all ›</button>}
+              </div>
+              <div className="xh-rail">
+                {r.items.map((e, i) => (
+                  <div key={e.product._id} className="xh-pop shrink-0 w-[150px] relative" style={{ animationDelay: `${Math.min(i, 8) * 70 + ri * 40}ms` }}>
+                    {e.discountPercent >= 15 && <span className="xh-blink absolute -top-1.5 -left-1 z-10 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">{e.discountPercent}% OFF</span>}
+                    {renderCard(e)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          {appLanding && rails.length > 0 && <h2 className="text-base font-black text-gray-900 mb-2">All items</h2>}
           {sectionGroups ? sectionGroups.map(g => (
             <div key={g.name} className="mb-5">
               <h2 className="text-sm font-black text-indigo-900 mb-2">{g.name} <span className="text-gray-400 font-semibold">· {g.items.length}</span></h2>
