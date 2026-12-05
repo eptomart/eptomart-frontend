@@ -278,7 +278,7 @@ export default function ExpressShop() {
   // looks across all categories.
   const filteredCatalogue = useMemo(() => {
     const t = search.trim().toLowerCase();
-    if (t) return visibleCatalogue.filter(({ product }) => `${product.name || ''} ${product.category || ''}`.toLowerCase().includes(t));
+    if (t) return visibleCatalogue.filter(({ product }) => `${product.name || ''} ${product.nameTamil || ''} ${product.nameTanglish || ''} ${product.category || ''}`.toLowerCase().includes(t));
     if (activeCategory === 'All') return visibleCatalogue;
     if (activeCategory === 'Combos') return visibleCatalogue.filter(({ product }) => product.isCombo);
     return visibleCatalogue.filter(({ product }) => product.category === activeCategory);

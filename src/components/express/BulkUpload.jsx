@@ -5,19 +5,19 @@ import api from '../../utils/api';
 
 const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'];
 const ACTIONS = [['koyambedu', 'Use Koyambedu product'], ['update', 'Update existing'], ['create', 'Create new'], ['skip', 'Skip']];
-const TEMPLATE = 'Product Name,Category,Unit,Minimum Selling Quantity,Maximum Selling Quantity,AI Description,Actual Price,Discounted Price,Cost,Stock\nTomato,Vegetables,kg,1,10,Fresh country tomato,40,35,28,50\nSoap Bar,Personal Care,piece,1,5,,30,25,20,12\n';
+const TEMPLATE = 'Product Name,Tamil Name,Tanglish Name,Category,Unit,Minimum Selling Quantity,Maximum Selling Quantity,AI Description,Actual Price,Discounted Price,Cost,Stock\nTomato,தக்காளி,thakkali,Vegetables,kg,1,10,Fresh country tomato,40,35,28,50\nSoap Bar,சோப்பு,soappu,Personal Care,piece,1,5,,30,25,20,12\n';
 
 export default function BulkUpload({ stores }) {
   const [storeId, setStoreId] = useState(stores?.length === 1 ? stores[0]._id : '');
   const [file, setFile] = useState(null); const [rows, setRows] = useState(null); const [stats, setStats] = useState(null); const [newCats, setNewCats] = useState([]);
-  const [goLive, setGoLive] = useState(true); const [ai, setAi] = useState(true); const [stockMode, setStockMode] = useState('add');
+  const [goLive, setGoLive] = useState(true); const [ai, setAi] = useState(true); const [aiNames, setAiNames] = useState(true); const [stockMode, setStockMode] = useState('add');
   const [busy, setBusy] = useState(false); const [result, setResult] = useState(null);
 
   const template = () => { const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'express-bulk-upload-template.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); };
   const read = async () => {
     if (!storeId) return toast.error('Choose the Express store first'); if (!file) return toast.error('Choose a file');
     setBusy(true); setResult(null);
-    try { const fd = new FormData(); fd.append('file', file); fd.append('storeId', storeId);
+    try { const fd = new FormData(); fd.append('file', file); fd.append('storeId', storeId); fd.append('aiNames', String(aiNames));
       const { data } = await api.post('/express/admin/bulk-upload/parse', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       setRows(data.rows.map(r => ({ ...r, koyambeduProductId: r.action === 'koyambedu' ? r.match?.productId : (r.match?.productId || '') }))); setStats(data.stats); setNewCats(data.newCategories || []);
     } catch (e) { toast.error(e?.response?.data?.message || 'Could not read the file'); } finally { setBusy(false); }
@@ -52,11 +52,12 @@ export default function BulkUpload({ stores }) {
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={goLive} onChange={e => setGoLive(e.target.checked)} /> Make products live online</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={aiNames} onChange={e => setAiNames(e.target.checked)} /> Fill Tamil &amp; Tanglish names with AI where empty</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} /> Write descriptions with AI where empty (new products)</label>
           <label className="flex items-center gap-2">Stock <select value={stockMode} onChange={e => setStockMode(e.target.value)} className="border rounded-lg px-2 py-1 text-xs"><option value="add">add to existing stock</option><option value="set">set exact stock</option></select></label>
           <button onClick={template} className="text-xs font-bold text-indigo-600 underline">Download template</button>
         </div>
-        <p className="text-[11px] text-gray-400">Columns it understands: Product Name, Category, Unit, Minimum Selling Quantity, Maximum Selling Quantity, AI Description, Actual Price (shown struck-through), Discounted Price (the selling price), Cost, Stock. A plain text file can simply list one item per line, like “Tomato 5kg”.</p>
+        <p className="text-[11px] text-gray-400">Columns it understands: Product Name, Tamil Name, Tanglish Name, Category, Unit, Minimum Selling Quantity, Maximum Selling Quantity, AI Description, Actual Price (shown struck-through), Discounted Price (the selling price), Cost, Stock. A plain text file can simply list one item per line, like “Tomato 5kg”.</p>
         <button onClick={read} disabled={busy} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{busy && !rows ? 'Reading…' : 'Read file & preview'}</button>
       </div>
 
@@ -67,13 +68,15 @@ export default function BulkUpload({ stores }) {
             {counts.map(([k, n]) => <span key={k} className="px-2 py-0.5 rounded-full bg-gray-100 font-bold">{ACTIONS.find(a => a[0] === k)[1]}: {n}</span>)}
           </div>
           {newCats.length > 0 && <p className="text-xs rounded-lg bg-indigo-50 text-indigo-800 px-3 py-2">New categories that will be created for this store: <b>{newCats.join(', ')}</b></p>}
-          <div className="overflow-x-auto"><table className="w-full text-xs min-w-[1250px]">
-            <thead className="bg-gray-100 text-left"><tr>{['Product', 'What to do', 'Category', 'Unit', 'Min qty', 'Max qty', 'Actual ₹ (slashed)', 'Discounted ₹', 'Cost ₹', 'Stock', 'Description'].map(h => <th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-xs min-w-[1500px]">
+            <thead className="bg-gray-100 text-left"><tr>{['Product', 'Tamil name', 'Tanglish name', 'What to do', 'Category', 'Unit', 'Min qty', 'Max qty', 'Actual ₹ (slashed)', 'Discounted ₹', 'Cost ₹', 'Stock', 'Description'].map(h => <th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r, i) => (
               <tr key={r.id} className={`border-t align-top ${r.action === 'skip' ? 'opacity-50' : ''}`}>
                 <td className="px-2 py-1.5 w-48"><input value={r.name} onChange={e => set(i, { name: e.target.value })} className={inp} />
                   {r.warn?.map((w, j) => <p key={j} className="text-[10px] text-amber-600">⚠ {w}</p>)}
                   {r.note && <p className="text-[10px] text-gray-400">{r.note}</p>}</td>
+                <td className="px-2 py-1.5 w-32"><input value={r.nameTamil || ''} onChange={e => set(i, { nameTamil: e.target.value })} className={inp} /></td>
+                <td className="px-2 py-1.5 w-32"><input value={r.nameTanglish || ''} onChange={e => set(i, { nameTanglish: e.target.value })} className={inp} /></td>
                 <td className="px-2 py-1.5 w-52">
                   <select value={r.action} onChange={e => setAction(i, e.target.value)} className={inp}>{ACTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                   {r.action === 'koyambedu' && <select value={r.koyambeduProductId || ''} onChange={e => set(i, { koyambeduProductId: e.target.value })} className={`${inp} mt-1`}>
