@@ -13,6 +13,23 @@ export default function BulkUpload({ stores }) {
   const [goLive, setGoLive] = useState(true); const [ai, setAi] = useState(true); const [aiNames, setAiNames] = useState(true); const [stockMode, setStockMode] = useState('add');
   const [busy, setBusy] = useState(false); const [result, setResult] = useState(null);
 
+  // Excel template from the server (sample rows + a "How to fill" sheet) — download it, or share it
+  const getTemplate = async () => { const res = await api.get('/express/admin/bulk-upload/template', { responseType: 'blob' }); return new File([res.data], 'express-bulk-upload-template.xlsx', { type: res.data.type }); };
+  const downloadExcel = async () => {
+    try { const f = await getTemplate(); const url = URL.createObjectURL(f); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); }
+    catch { toast.error('Could not download the template'); }
+  };
+  const COLS = 'Product Name, Tamil Name, Tanglish Name, Category, Unit, Minimum Selling Quantity, Maximum Selling Quantity, AI Description, Actual Price, Discounted Price, Cost, Stock';
+  const shareTemplate = async () => {
+    const text = `Eptomart Express bulk upload template — fill one product per row with these columns:\n${COLS}\n\nExample:\nTomato, தக்காளி, thakkali, Vegetables, kg, 1, 10, Fresh country tomato, 40, 35, 28, 50`;
+    try {
+      const f = await getTemplate();
+      if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'Express bulk upload template', text }); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    // No file sharing here (some in-app browsers) → send the column list through WhatsApp / copy it
+    try { await navigator.clipboard?.writeText(text); toast.success('Template copied — paste it anywhere'); } catch { /* clipboard blocked */ }
+    window.location.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  };
   const template = () => { const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'express-bulk-upload-template.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); };
   const read = async () => {
     if (!storeId) return toast.error('Choose the Express store first'); if (!file) return toast.error('Choose a file');
@@ -55,7 +72,11 @@ export default function BulkUpload({ stores }) {
           <label className="flex items-center gap-2"><input type="checkbox" checked={aiNames} onChange={e => setAiNames(e.target.checked)} /> Fill Tamil &amp; Tanglish names with AI where empty</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} /> Write descriptions with AI where empty (new products)</label>
           <label className="flex items-center gap-2">Stock <select value={stockMode} onChange={e => setStockMode(e.target.value)} className="border rounded-lg px-2 py-1 text-xs"><option value="add">add to existing stock</option><option value="set">set exact stock</option></select></label>
-          <button onClick={template} className="text-xs font-bold text-indigo-600 underline">Download template</button>
+          <span className="flex items-center gap-3 text-xs font-bold text-indigo-600">
+            <button onClick={downloadExcel} className="underline">Download Excel template</button>
+            <button onClick={template} className="underline">CSV</button>
+            <button onClick={shareTemplate} className="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200">📤 Share template</button>
+          </span>
         </div>
         <p className="text-[11px] text-gray-400">Columns it understands: Product Name, Tamil Name, Tanglish Name, Category, Unit, Minimum Selling Quantity, Maximum Selling Quantity, AI Description, Actual Price (shown struck-through), Discounted Price (the selling price), Cost, Stock. A plain text file can simply list one item per line, like “Tomato 5kg”.</p>
         <button onClick={read} disabled={busy} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{busy && !rows ? 'Reading…' : 'Read file & preview'}</button>
