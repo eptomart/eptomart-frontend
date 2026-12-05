@@ -11,6 +11,14 @@ export default function HubsTab() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [maxKm, setMaxKm] = useState('');
+  const [tq, setTq] = useState(''); const [tres, setTres] = useState(null); const [tbusy, setTbusy] = useState(false);
+  const testAddress = async () => {
+    const m = tq.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (!m) return toast.error('Paste coordinates like 13.07, 80.21 or a Google Maps link');
+    setTbusy(true);
+    try { const { data } = await api.get('/koyambedu/admin/hubs/explain', { params: { lat: m[1], lng: m[2] } }); setTres(data); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Could not check'); } finally { setTbusy(false); }
+  };
   const [custom, setCustom] = useState({ name: '', lat: '', lng: '' });
 
   useEffect(() => {
@@ -85,6 +93,22 @@ export default function HubsTab() {
             className="w-full mt-1 border border-amber-300 rounded-lg px-3 py-2 text-base sm:text-sm font-normal bg-white" />
         </label>
         <p className="text-[11px] text-amber-800 mt-1">Customers farther than this from their nearest active hub cannot place an order. “Free delivery within” defaults to 30 km when left blank.</p>
+      </div>
+
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-3 space-y-2">
+        <p className="text-sm font-black text-indigo-900">🔎 Test an address — why is delivery free / charged?</p>
+        <div className="flex gap-2">
+          <input value={tq} onChange={e => setTq(e.target.value)} placeholder="Paste the customer's pin: 13.07, 80.21 or a Google Maps link" className="flex-1 min-w-0 border border-indigo-200 rounded-lg px-3 py-2 text-base sm:text-sm bg-white" />
+          <button onClick={testAddress} disabled={tbusy} className="px-4 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-50">{tbusy ? '…' : 'Check'}</button>
+        </div>
+        {tres && (
+          <div className="bg-white rounded-xl p-3 text-xs space-y-1.5">
+            <p><b>{tres.distanceKm} km</b> from nearest hub <b>{tres.hubName}</b> · hub free-delivery limit: <b>{tres.hubFreeDeliveryKm ?? 'blank (uses offer default ' + (tres.offerDefaultKm || 30) + ' km)'}</b></p>
+            <p>Charge for a light order: <b>₹{tres.lightOrderCharge}</b> · normal order: <b>₹{tres.normalOrderCharge}</b></p>
+            {tres.reasons.map((r, i) => <p key={i} className="text-gray-600">• {r}</p>)}
+            <p className="text-gray-400">All hubs: {tres.allHubs.map(h => `${h.name}${h.active ? '' : ' (off)'} – free ${h.freeDeliveryKm ?? 'blank'}`).join(' · ')}</p>
+          </div>
+        )}
       </div>
 
       <div className="rounded-2xl border border-gray-200 bg-white divide-y">
