@@ -14,6 +14,11 @@ export default function BulkUpload({ stores }) {
   const [busy, setBusy] = useState(false); const [result, setResult] = useState(null);
 
   // Excel template from the server (sample rows + a "How to fill" sheet) — download it, or share it
+  const repair = async () => {
+    if (!storeId) return toast.error('Choose a store first');
+    try { const { data } = await api.post('/express/admin/bulk-upload/repair', { storeId }); toast.success(data.fixed ? `Fixed ${data.fixed} earlier-uploaded product${data.fixed > 1 ? 's' : ''} — they can now be added to cart and sold at the counter` : 'Nothing to fix — all uploaded products are already linked'); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Could not fix right now'); }
+  };
   const getTemplate = async () => { const res = await api.get('/express/admin/bulk-upload/template', { responseType: 'blob' }); return new File([res.data], 'express-bulk-upload-template.xlsx', { type: res.data.type }); };
   const downloadExcel = async () => {
     try { const f = await getTemplate(); const url = URL.createObjectURL(f); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); }
@@ -63,7 +68,8 @@ export default function BulkUpload({ stores }) {
         <div className="grid sm:grid-cols-2 gap-3">
           <label className="text-xs font-semibold text-gray-500">Express store
             <select value={storeId} onChange={e => setStoreId(e.target.value)} className="border rounded-lg px-3 py-2 text-sm w-full mt-1">
-              <option value="">Choose store…</option>{(stores || []).map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select></label>
+              <option value="">Choose store…</option>{(stores || []).map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select>
+            <button type="button" onClick={repair} className="mt-1 text-[11px] font-bold text-indigo-600 underline">Fix earlier uploads (can't add to cart / counter)</button></label>
           <label className="text-xs font-semibold text-gray-500">File (.txt, .csv, .xlsx)
             <input type="file" accept=".txt,.csv,.xlsx,text/plain,text/csv" onChange={e => setFile(e.target.files?.[0] || null)} className="w-full mt-1 text-sm" /></label>
         </div>
