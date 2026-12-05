@@ -331,7 +331,7 @@ export default function ExpressShop() {
   const qtyInCart = (productId) => cart.items?.find(i => String(i.product) === String(productId))?.quantity || 0;
   const stepFor = (productId, minOrderQty = 0.25) => weightStep[productId] ?? minOrderQty;
 
-  const handleAdd = (productId, unit, minOrderQty) => addToCart(productId, unit === 'kg' ? stepFor(productId, minOrderQty) : 1);
+  const handleAdd = (productId, unit, minOrderQty) => addToCart(productId, unit === 'kg' ? stepFor(productId, minOrderQty) : Math.max(1, Number(minOrderQty) || 1));   // non-kg items start at their minimum order (e.g. 2 strings)
   // Effective ceiling is whichever is tighter: physical stock, or the
   // merchant-set per-order cap (maxOrderQty, null = no cap).
   const effectiveMax = (stockQty, maxOrderQty) => maxOrderQty != null ? Math.min(stockQty, maxOrderQty) : stockQty;
@@ -347,12 +347,12 @@ export default function ExpressShop() {
     // Once in the cart, +/- moves by the admin's minimum (e.g. 250 g); the
     // pack-size picker is only for the first add. Use the exact-quantity
     // dropdown to jump (e.g. 250 g -> 1 kg).
-    const step = unit === 'kg' ? (current > 0 ? minOrderQty : stepFor(productId, minOrderQty)) : 1;
+    const step = unit === 'kg' ? (current > 0 ? minOrderQty : stepFor(productId, minOrderQty)) : (unit === 'gram' ? minOrderQty : 1);
     if (current === 0 && direction > 0) return handleAdd(productId, unit, minOrderQty);
     const max = effectiveMax(stockQty, maxOrderQty);
     let uncapped = Math.max(0, Math.round((current + direction * step) * 100) / 100);
     // Below the admin minimum means "remove", never a quantity under the minimum.
-    if (unit === 'kg' && uncapped > 0 && uncapped < minOrderQty) uncapped = 0;
+    if (uncapped > 0 && uncapped < minOrderQty) uncapped = 0;
     const next = Math.min(uncapped, max);
     if (direction > 0 && next <= current) {
       toast(
@@ -376,7 +376,7 @@ export default function ExpressShop() {
   const renderCard = ({ product, pricePerUnit, mrp, discountPercent, stockQty }) => {
             const qty = qtyInCart(product._id);
             const isKg = product.unit === 'kg';
-            const minOrderQty = product.minOrderQty || 0.25;
+            const minOrderQty = isKg ? (product.minOrderQty || 0.25) : (Number(product.minOrderQty) > 0 ? Number(product.minOrderQty) : 1);
             const maxOrderQty = product.maxOrderQty;
             const addCeiling = effectiveMax(stockQty, maxOrderQty);
             const weightOptions = isKg ? weightOptionsFor(minOrderQty) : [];
@@ -428,6 +428,8 @@ export default function ExpressShop() {
                     {qty > 0 ? ` · +/- adjusts by ${formatWeight(minOrderQty)}` : ''}
                   </p>
                 )}
+
+                {!isKg && (minOrderQty > 1 || maxOrderQty != null) && <p className="text-[10px] text-gray-400 mb-1.5">{minOrderQty > 1 ? `Min ${minOrderQty}` : ''}{minOrderQty > 1 && maxOrderQty != null ? ' · ' : ''}{maxOrderQty != null ? `Max ${maxOrderQty}` : ''}</p>}
 
                 {/* Browsing and building a cart stay fully usable even while
                     the store is on hold — only checkout (below) is gated,

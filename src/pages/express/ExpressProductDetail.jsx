@@ -80,7 +80,7 @@ export default function ExpressProductDetail() {
 
   const { product, pricePerUnit, mrp, discountPercent, stockQty } = data;
   const isKg = product.unit === 'kg';
-  const minOrderQty = product.minOrderQty || 0.25;
+  const minOrderQty = isKg ? (product.minOrderQty || 0.25) : (Number(product.minOrderQty) > 0 ? Number(product.minOrderQty) : 1);
   // Merchant-set per-order cap (distinct from stock) — null/undefined means
   // no cap, so the effective ceiling just falls back to stockQty.
   const maxOrderQty = product.maxOrderQty;
@@ -92,15 +92,16 @@ export default function ExpressProductDetail() {
   const mrpTotal = mrp ? (isKg ? Math.round(mrp * packKg) : mrp) : null;
   const showDiscount = mrp > pricePerUnit;
 
-  const handleAdd = () => addToCart(product._id, isKg ? packKg : 1);
+  const handleAdd = () => addToCart(product._id, isKg ? packKg : minOrderQty);
   // Capped at min(stockQty, maxOrderQty) — see the matching fix in
   // ExpressShop.jsx's own +/- stepper for why (previously nothing stopped a
   // customer from stepping past what was actually in stock/allowed here
   // either).
   const handleQtyChange = (direction) => {
-    const step = isKg ? packKg : 1;
+    const step = isKg ? packKg : (product.unit === 'gram' ? minOrderQty : 1);
     if (qtyInCart === 0 && direction > 0) return handleAdd();
-    const uncapped = Math.max(0, Math.round((qtyInCart + direction * step) * 100) / 100);
+    let uncapped = Math.max(0, Math.round((qtyInCart + direction * step) * 100) / 100);
+    if (!isKg && uncapped > 0 && uncapped < minOrderQty) uncapped = 0;   // below the minimum = remove
     const next = Math.min(uncapped, effectiveMax);
     if (direction > 0 && next <= qtyInCart) {
       toast(
@@ -220,7 +221,7 @@ export default function ExpressProductDetail() {
         <div className="fixed left-0 right-0 bottom-0 bg-white border-t shadow-2xl z-30 p-4">
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] text-gray-400 leading-none">{isKg ? `${weightKg} kg` : 'each'} · ₹{pricePerUnit}/{product.unit}</p>
+              <p className="text-[10px] text-gray-400 leading-none">{isKg ? `${weightKg} kg` : (minOrderQty > 1 ? `min ${minOrderQty}` : 'each')} · ₹{pricePerUnit}/{product.unit}</p>
               <p className="font-black text-base text-gray-800 flex items-center gap-1.5">
                 <span>₹{total}</span>
                 {showDiscount && <span className="text-xs font-semibold text-gray-300 line-through">₹{mrpTotal}</span>}
