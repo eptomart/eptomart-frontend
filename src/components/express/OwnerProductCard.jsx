@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import expressManagerApi from '../../utils/expressManagerApi';
 import AiDescription from './AiDescription';
+import { EXPRESS_UNITS } from '../../utils/expressUnits';
 import { confirmDialog } from '../../utils/confirmDialog';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -247,6 +248,16 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                   <p className="text-[11px] text-gray-500 mb-1">Description (shown to customers)</p>
                   <AiDescription value={desc} onChange={setDesc} name={it.name} category={it.category} unit={it.unit} rows={3} />
                   {desc !== (it.description || '') && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { description: desc }), 'Description saved')} className="mt-1 px-3 py-1.5 rounded-lg border text-xs font-bold">Save description</button>}
+                </div>
+              )}
+              {it.isOwn && (
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-gray-500 w-20">Sold per</span>
+                    <select disabled={busy} value={it.unit} onChange={async e => { const u = e.target.value; if (u !== it.unit && await confirmDialog(`Change "${it.name}" from per ${it.unit} to per ${u}?\n\nYour prices and order limits stay as they are — please check them after the change.`, { okText: 'Change unit', danger: false })) run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { unit: u }), 'Unit changed'); }} className={`${field} flex-1`}>
+                      {[...new Set([...EXPRESS_UNITS, it.unit])].map(u => <option key={u} value={u}>{u}</option>)}
+                    </select>
+                  </div>
                 </div>
               )}
               {it.isOwn && (

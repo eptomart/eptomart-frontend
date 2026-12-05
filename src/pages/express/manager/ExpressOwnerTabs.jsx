@@ -19,7 +19,7 @@ import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/expres
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const errMsg = (e, d) => e?.response?.data?.message || d;
-const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'];
+import { EXPRESS_UNITS as UNITS } from '../../../utils/expressUnits';
 
 // Upload a photo for an own product → hosted URL
 async function uploadPhoto(file) {
