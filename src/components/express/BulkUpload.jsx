@@ -1,0 +1,102 @@
+// Express bulk upload (super admin 6383353101 only): text / CSV / Excel → look in Koyambedu Daily, else create for the chosen store.
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import api from '../../utils/api';
+
+const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'];
+const ACTIONS = [['koyambedu', 'Use Koyambedu product'], ['update', 'Update existing'], ['create', 'Create new'], ['skip', 'Skip']];
+const TEMPLATE = 'Product,Category,Unit,Cost,Selling Price,MRP,Stock,Min Qty,Max Qty,Description\nTomato,Vegetables,kg,28,35,40,50,1,10,Fresh country tomato\nSoap Bar,Personal Care,piece,20,25,30,12,,,\n';
+
+export default function BulkUpload({ stores }) {
+  const [storeId, setStoreId] = useState(stores?.length === 1 ? stores[0]._id : '');
+  const [file, setFile] = useState(null); const [rows, setRows] = useState(null); const [stats, setStats] = useState(null);
+  const [goLive, setGoLive] = useState(true); const [stockMode, setStockMode] = useState('add');
+  const [busy, setBusy] = useState(false); const [result, setResult] = useState(null);
+
+  const template = () => { const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv' })); const a = document.createElement('a'); a.href = url; a.download = 'express-bulk-upload-template.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); };
+  const read = async () => {
+    if (!storeId) return toast.error('Choose the Express store first'); if (!file) return toast.error('Choose a file');
+    setBusy(true); setResult(null);
+    try { const fd = new FormData(); fd.append('file', file); fd.append('storeId', storeId);
+      const { data } = await api.post('/express/admin/bulk-upload/parse', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setRows(data.rows.map(r => ({ ...r, koyambeduProductId: r.action === 'koyambedu' ? r.match?.productId : (r.match?.productId || '') }))); setStats(data.stats);
+    } catch (e) { toast.error(e?.response?.data?.message || 'Could not read the file'); } finally { setBusy(false); }
+  };
+  const set = (i, patch) => setRows(rs => rs.map((r, k) => k === i ? { ...r, ...patch } : r));
+  const setAction = (i, action) => {
+    const r = rows[i];
+    if (action === 'koyambedu' && !r.koyambeduProductId) { if (!r.candidates?.length) return toast.error('No Koyambedu match — search below or choose Create new'); set(i, { action, koyambeduProductId: r.candidates[0].productId }); }
+    else if (action === 'update' && !r.existingId) return toast.error('This product is not in the store yet');
+    else set(i, { action });
+  };
+  const counts = rows ? ACTIONS.map(([k]) => [k, rows.filter(r => r.action === k).length]) : [];
+  const apply = async () => {
+    setBusy(true);
+    try { const { data } = await api.post('/express/admin/bulk-upload/apply', { storeId, goLive, stockMode, rows }); setResult(data); toast.success('Upload finished'); setRows(null); setFile(null); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Upload failed'); } finally { setBusy(false); }
+  };
+  const inp = 'border rounded-lg px-2 py-1 text-xs w-full';
+
+  return (
+    <div className="space-y-4 max-w-5xl">
+      <div><h2 className="text-lg font-black text-gray-900">⬆ Bulk upload products</h2>
+        <p className="text-sm text-gray-500">Upload a text, CSV or Excel file. Each product is looked up in Koyambedu Daily first; if it isn't there, a new product is created for the store you choose.</p></div>
+
+      <div className="bg-white border rounded-2xl p-4 space-y-3">
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="text-xs font-semibold text-gray-500">Express store
+            <select value={storeId} onChange={e => setStoreId(e.target.value)} className="border rounded-lg px-3 py-2 text-sm w-full mt-1">
+              <option value="">Choose store…</option>{(stores || []).map(s => <option key={s._id} value={s._id}>{s.name}</option>)}</select></label>
+          <label className="text-xs font-semibold text-gray-500">File (.txt, .csv, .xlsx)
+            <input type="file" accept=".txt,.csv,.xlsx,text/plain,text/csv" onChange={e => setFile(e.target.files?.[0] || null)} className="w-full mt-1 text-sm" /></label>
+        </div>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" checked={goLive} onChange={e => setGoLive(e.target.checked)} /> Make products live online</label>
+          <label className="flex items-center gap-2">Stock <select value={stockMode} onChange={e => setStockMode(e.target.value)} className="border rounded-lg px-2 py-1 text-xs"><option value="add">add to existing stock</option><option value="set">set exact stock</option></select></label>
+          <button onClick={template} className="text-xs font-bold text-indigo-600 underline">Download template</button>
+        </div>
+        <p className="text-[11px] text-gray-400">Columns it understands: Product, Category, Unit, Cost, Selling Price, MRP, Stock, Min Qty, Max Qty, Description. A plain text file can simply list one item per line, like “Tomato 5kg”.</p>
+        <button onClick={read} disabled={busy} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{busy && !rows ? 'Reading…' : 'Read file & preview'}</button>
+      </div>
+
+      {rows && (
+        <div className="bg-white border rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <b className="text-sm">{rows.length} products</b>
+            {counts.map(([k, n]) => <span key={k} className="px-2 py-0.5 rounded-full bg-gray-100 font-bold">{ACTIONS.find(a => a[0] === k)[1]}: {n}</span>)}
+          </div>
+          <div className="overflow-x-auto"><table className="w-full text-xs min-w-[900px]">
+            <thead className="bg-gray-100 text-left"><tr>{['Product', 'What to do', 'Category', 'Unit', 'Cost ₹', 'Price ₹', 'Stock'].map(h => <th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
+            <tbody>{rows.map((r, i) => (
+              <tr key={r.id} className={`border-t align-top ${r.action === 'skip' ? 'opacity-50' : ''}`}>
+                <td className="px-2 py-1.5 w-48"><input value={r.name} onChange={e => set(i, { name: e.target.value })} className={inp} />
+                  {r.warn?.map((w, j) => <p key={j} className="text-[10px] text-amber-600">⚠ {w}</p>)}
+                  {r.note && <p className="text-[10px] text-gray-400">{r.note}</p>}</td>
+                <td className="px-2 py-1.5 w-52">
+                  <select value={r.action} onChange={e => setAction(i, e.target.value)} className={inp}>{ACTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                  {r.action === 'koyambedu' && <select value={r.koyambeduProductId || ''} onChange={e => set(i, { koyambeduProductId: e.target.value })} className={`${inp} mt-1`}>
+                    {(r.candidates || []).map(c => <option key={c.productId} value={c.productId}>{c.name} · ₹{c.price}/{c.unit}</option>)}</select>}
+                </td>
+                <td className="px-2 py-1.5"><input value={r.category || ''} onChange={e => set(i, { category: e.target.value })} className={inp} /></td>
+                <td className="px-2 py-1.5 w-24"><select value={r.unit || ''} onChange={e => set(i, { unit: e.target.value })} className={inp}><option value="">auto</option>{UNITS.map(u => <option key={u}>{u}</option>)}</select></td>
+                {['cost', 'price', 'stock'].map(k => <td key={k} className="px-2 py-1.5 w-20"><input type="number" min="0" value={r[k] ?? ''} onChange={e => set(i, { [k]: e.target.value === '' ? null : Number(e.target.value) })} className={inp} /></td>)}
+              </tr>))}</tbody>
+          </table></div>
+          <div className="flex gap-2">
+            <button onClick={apply} disabled={busy} className="px-5 py-2 rounded-lg bg-green-600 text-white text-sm font-bold disabled:opacity-50">{busy ? 'Uploading…' : `Upload ${rows.filter(r => r.action !== 'skip').length} products`}</button>
+            <button onClick={() => setRows(null)} className="px-4 py-2 rounded-lg border text-sm">Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {result && (
+        <div className="bg-white border rounded-2xl p-4 space-y-2">
+          <p className="font-black text-green-700">Done for {result.store}</p>
+          <p className="text-sm text-gray-700">From Koyambedu: <b>{result.tally.koyambedu}</b> · Updated: <b>{result.tally.update}</b> · Created new: <b>{result.tally.create}</b> · Skipped: <b>{result.tally.skipped}</b> · Failed: <b className={result.tally.failed ? 'text-red-600' : ''}>{result.tally.failed}</b></p>
+          {result.results.filter(r => r.status === 'failed').map((r, i) => <p key={i} className="text-xs text-red-600">✗ {r.name}: {r.error}</p>)}
+          {result.results.filter(r => r.note).map((r, i) => <p key={i} className="text-xs text-amber-600">• {r.name}: {r.note}</p>)}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -14,10 +14,11 @@ import {
   FiZap, FiMapPin, FiUsers, FiUserCheck, FiPackage, FiSliders, FiBox,
   FiClipboard, FiPlus, FiToggleLeft, FiToggleRight, FiEdit2, FiTrash2, FiX, FiCheck,
   FiGrid, FiDollarSign, FiShoppingCart, FiEye, FiTrendingUp, FiTrendingDown, FiFileText,
-  FiBluetooth, FiPrinter, FiPauseCircle, FiPlayCircle, FiLink2, FiClock,
+  FiBluetooth, FiPrinter, FiPauseCircle, FiPlayCircle, FiLink2, FiClock, FiUpload,
 } from 'react-icons/fi';
 import api from '../../utils/api';
 import CategoryPicker from '../../components/express/CategoryPicker';
+import BulkUpload from '../../components/express/BulkUpload';
 import OrderMapPin from '../../components/express/OrderMapPin';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
 import { OwnerCatalogTab } from '../express/manager/ExpressOwnerTabs';
@@ -72,6 +73,8 @@ export default function ExpressAdmin() {
   const [tab, setTab] = useState('dashboard');
   const [stores, setStores] = useState([]); // shared across tabs (managers/pos/products need store dropdowns)
   const [workspaceStoreId, setWorkspaceStoreId] = useState('');
+  const [canBulk, setCanBulk] = useState(false);   // bulk upload: only the authorised super admin account
+  useEffect(() => { api.get('/express/admin/bulk-upload/access').then(({ data }) => setCanBulk(!!data.allowed)).catch(() => {}); }, []);
   const [pendingApprovals, setPendingApprovals] = useState(0);
   const loadPending = () => api.get('/express/admin/approvals', { params: { status: 'pending' } }).then(r => setPendingApprovals((r.data.items || []).length)).catch(() => {});
   useEffect(() => { loadPending(); }, []);
@@ -92,7 +95,7 @@ export default function ExpressAdmin() {
       </p>
 
       <div className="flex flex-wrap gap-1 rounded-xl p-1 mb-5 w-fit bg-indigo-50">
-        {TABS.map(t => (
+        {[...TABS, ...(canBulk ? [{ key: 'bulk', label: 'Bulk Upload', Icon: FiUpload }] : [])].map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
             style={tab === t.key ? { background: '#fff', color: '#3730a3', boxShadow: '0 1px 4px rgba(55,48,163,0.15)' } : { color: '#6b7280' }}>
@@ -107,6 +110,7 @@ export default function ExpressAdmin() {
       {tab === 'accounts'   && <StoreAccountsTab />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
       {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} />}
+      {tab === 'bulk' && canBulk && <BulkUpload stores={stores} />}
       {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} />}
       {tab === 'messages'   && <MessagesTab />}
       {tab === 'banners'    && <BannersTab stores={stores} />}
