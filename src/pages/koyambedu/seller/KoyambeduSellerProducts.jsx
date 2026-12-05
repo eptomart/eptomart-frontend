@@ -35,7 +35,7 @@ const useAI = () => {
   return { translate, describe, translating, describing };
 };
 
-const UNITS = ['kg','g','piece','bunch','dozen','litre','pack','leaf'];
+const UNITS = ['kg','g','piece','bunch','dozen','litre','pack','leaf','string'];
 const BADGES = ['fresh_arrival','low_stock','best_seller','seasonal','organic','festival_special','bulk_deal'];
 
 const EMPTY_FORM = {

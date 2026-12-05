@@ -45,7 +45,7 @@ function QuickAdd({ initialName, onClose, onCreated }) {
         </select>
         <div className="grid grid-cols-3 gap-2">
           <select className={inp} value={f.unit} onChange={set('unit')}>
-            {['kg', 'g', 'piece', 'bunch', 'dozen', 'litre', 'pack', 'leaf', 'box', 'bag', 'crate'].map(u => <option key={u}>{u}</option>)}
+            {['kg', 'g', 'piece', 'bunch', 'dozen', 'litre', 'pack', 'leaf', 'box', 'bag', 'crate', 'string'].map(u => <option key={u}>{u}</option>)}
           </select>
           <input className={inp} type="number" inputMode="decimal" placeholder="Price ₹" value={f.price} onChange={set('price')} />
           <input className={inp} type="number" inputMode="decimal" placeholder="Min qty" value={f.minQty} onChange={set('minQty')} />

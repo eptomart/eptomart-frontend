@@ -3,7 +3,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 
-const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'];
+const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'];
 const ACTIONS = [['koyambedu', 'Use Koyambedu product'], ['update', 'Update existing'], ['create', 'Create new'], ['skip', 'Skip']];
 const TEMPLATE = 'Product Name,Tamil Name,Tanglish Name,Category,Unit,Minimum Selling Quantity,Maximum Selling Quantity,AI Description,Actual Price,Discounted Price,Cost,Stock\nTomato,தக்காளி,thakkali,Vegetables,kg,1,10,Fresh country tomato,40,35,28,50\nSoap Bar,சோப்பு,soappu,Personal Care,piece,1,5,,30,25,20,12\n';
 

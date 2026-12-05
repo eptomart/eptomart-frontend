@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiPlus, FiSearch, FiToggleLeft, FiToggleRight, FiTrash2 } from 'react-icons/fi';
 import expressManagerApi from '../../../utils/expressManagerApi';
+import { confirmDialog } from '../../../utils/confirmDialog';
 import OwnerProductCard from '../../../components/express/OwnerProductCard';
 import CategoryPicker from '../../../components/express/CategoryPicker';
 import CategoryManager from '../../../components/express/CategoryManager';
@@ -18,7 +19,7 @@ import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/expres
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const errMsg = (e, d) => e?.response?.data?.message || d;
-const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'];
+const UNITS = ['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'];
 
 // Upload a photo for an own product → hosted URL
 async function uploadPhoto(file) {
@@ -54,6 +55,7 @@ export function OwnerOverview() {
 export function OwnerCatalogTab({ initialFilter = 'mine' }) {
   const [items, setItems] = useState([]);
   const [alwaysInStock, setAlwaysInStock] = useState(false);
+  const [selMode, setSelMode] = useState(false); const [picked, setPicked] = useState(new Set()); const [bulkBusy, setBulkBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState(initialFilter); // mine | online | stock | koyambedu | own | all
@@ -148,6 +150,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products…" className="w-full border rounded-lg pl-8 pr-3 py-2 text-sm bg-white" />
         </div>
         <button onClick={() => setShowNew(s => !s)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold"><FiPlus size={13} /> New product</button>
+        <button onClick={() => { setSelMode(m => !m); setPicked(new Set()); }} className={`px-3 py-2 rounded-lg border text-xs font-bold ${selMode ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600'}`}>{selMode ? 'Cancel select' : 'Select & delete'}</button>
         <button onClick={() => setShowCats(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Categories</button>
         <button onClick={() => setShowLayout(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Shop layout</button>
       </div>
@@ -210,9 +213,38 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
         </form>
       )}
 
+      {selMode && (() => {
+        const selectable = shown.filter(i => i.productId && (i.inStore || i.isOwn));
+        const allOn = selectable.length > 0 && selectable.every(i => picked.has(String(i.productId)));
+        const del = async () => {
+          const ids = [...picked]; if (!ids.length) return;
+          const ownN = items.filter(i => picked.has(String(i.productId)) && i.isOwn).length;
+          if (!(await confirmDialog(`Delete ${ids.length} product${ids.length > 1 ? 's' : ''}?\n\n${ownN} you created will be deleted permanently; the rest are removed from your store only. This cannot be undone.`, { okText: `Delete ${ids.length}` }))) return;
+          setBulkBusy(true);
+          try { const { data } = await expressManagerApi.post('/owner/items/bulk-delete', { productIds: ids }); toast.success(`${data.deleted} deleted, ${data.removed} removed from store`); setPicked(new Set()); setSelMode(false); load(); loadCats(); }
+          catch (e) { toast.error(errMsg(e, 'Could not delete')); } finally { setBulkBusy(false); }
+        };
+        return (
+          <div className="sticky top-0 z-10 flex items-center gap-3 flex-wrap bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-2">
+            <label className="flex items-center gap-2 text-sm font-bold text-red-800"><input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(selectable.map(i => String(i.productId))))} className="w-4 h-4" /> Select all shown ({selectable.length})</label>
+            <span className="text-xs text-red-700">{picked.size} selected</span>
+            <button disabled={!picked.size || bulkBusy} onClick={del} className="ml-auto px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-bold disabled:opacity-40">{bulkBusy ? 'Deleting…' : `Delete selected (${picked.size})`}</button>
+          </div>
+        );
+      })()}
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
-          {shown.slice(0, limit).map(it => <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />)}
+          {shown.slice(0, limit).map(it => {
+            const card = <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />;
+            if (!selMode) return card;
+            const canPick = it.productId && (it.inStore || it.isOwn); const id = String(it.productId);
+            return (
+              <div key={`sel-${it.source}-${it.koyambeduProductId || it.expressProductId}`} className="flex items-start gap-2">
+                <input type="checkbox" disabled={!canPick} checked={canPick && picked.has(id)} onChange={() => setPicked(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; })} className="w-5 h-5 mt-5 shrink-0 accent-red-600" />
+                <div className="flex-1 min-w-0">{card}</div>
+              </div>
+            );
+          })}
           {shown.length === 0 && (
             <p className="text-sm text-gray-400">
               {filter === 'mine' ? 'Nothing in your store yet — open "Add from Koyambedu" to inherit products, or create your own.' : 'No products match.'}

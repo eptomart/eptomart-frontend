@@ -12,7 +12,7 @@ import KoyambeduImageUploader from './KoyambeduImageUploader';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
 
-const UNITS   = ['kg','g','piece','bunch','dozen','litre','pack','leaf','box','bag','crate'];
+const UNITS   = ['kg','g','piece','bunch','dozen','litre','pack','leaf','box','bag','crate','string'];
 const BADGES  = ['fresh_arrival','low_stock','best_seller','seasonal','organic','festival_special','bulk_deal'];
 
 const GRADE_DEFS = [

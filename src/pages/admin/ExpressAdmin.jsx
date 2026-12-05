@@ -2309,7 +2309,7 @@ function ProductsTab() {
             </div>
           )}
           <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm">
-            {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'].map(u => <option key={u} value={u}>{u}</option>)}
+            {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'].map(u => <option key={u} value={u}>{u}</option>)}
           </select>
           <input placeholder="Units per kg (only if bunch/piece, e.g. 10)" value={form.unitsPerKg}
             onChange={e => setForm(f => ({ ...f, unitsPerKg: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
@@ -2408,7 +2408,7 @@ function ProductsTab() {
             {editId === p._id && (
               <div className="mt-3 pt-3 border-t grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select value={editForm.unit} onChange={e => setEditForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm">
-                  {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'].map(u => <option key={u} value={u}>{u}</option>)}
+                  {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'].map(u => <option key={u} value={u}>{u}</option>)}
                 </select>
                 <input placeholder="Units per kg" value={editForm.unitsPerKg}
                   onChange={e => setEditForm(f => ({ ...f, unitsPerKg: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />
@@ -2826,7 +2826,7 @@ function CreateProductTab({ storeId = '' }) {
           </label>
           <label className="text-xs font-semibold text-gray-500">Unit
             <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm w-full mt-1">
-              {['kg', 'g', 'piece', 'bunch', 'dozen', 'litre'].map(u => <option key={u} value={u}>{u}</option>)}
+              {['kg', 'g', 'piece', 'bunch', 'dozen', 'litre', 'string'].map(u => <option key={u} value={u}>{u}</option>)}
             </select>
           </label>
         </div>
@@ -3567,7 +3567,7 @@ function StoreInventoryTab({ stores }) {
           {!assignAlreadyLinked && (
             <>
               <select value={assignForm.unit} onChange={e => setAssignForm(f => ({ ...f, unit: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm">
-                {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen'].map(u => <option key={u} value={u}>{u}</option>)}
+                {['kg', 'gram', 'piece', 'bunch', 'litre', 'dozen', 'string'].map(u => <option key={u} value={u}>{u}</option>)}
               </select>
               <input placeholder="Procurement cost (₹/kg or ₹/unit)" value={assignForm.procurementBaseCost}
                 onChange={e => setAssignForm(f => ({ ...f, procurementBaseCost: e.target.value }))} className="border rounded-lg px-3 py-2 text-sm" />

@@ -38,7 +38,7 @@ const useAI = () => {
 
 const TABS = ['sellers', 'products', 'categories'];
 
-const UNITS   = ['kg','g','piece','bunch','dozen','litre','pack','leaf'];
+const UNITS   = ['kg','g','piece','bunch','dozen','litre','pack','leaf','string']; 
 const BADGES  = ['fresh_arrival','low_stock','best_seller','seasonal','organic','festival_special','bulk_deal'];
 
 const STATUS_COLOR = {
