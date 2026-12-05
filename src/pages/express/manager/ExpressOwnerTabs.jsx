@@ -156,7 +156,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
         <button onClick={() => setShowLayout(s => !s)} className="px-3 py-2 rounded-lg border bg-white text-xs font-bold text-indigo-700">Shop layout</button>
       </div>
       {showLayout && <ShopLayoutPanel categoryNames={[...new Set([...items.filter(i => i.inStore).map(i => (i.category === 'Combo' ? 'Combos' : i.category)).filter(Boolean)])].sort()} onClose={() => setShowLayout(false)} />}
-      {showCats && <CategoryManager categories={cats} isAdmin={catAdmin} reload={() => { loadCats(); load(); }} onClose={() => setShowCats(false)} />}
+      {showCats && <CategoryManager extraNames={[...new Set(items.map(i => i.category).filter(Boolean))].filter(n => !cats.some(c => c.name.toLowerCase() === n.toLowerCase()))} categories={cats} isAdmin={catAdmin} reload={() => { loadCats(); load(); }} onClose={() => setShowCats(false)} />}
       {cats.length > 0 && (
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="border rounded-lg px-3 py-2 text-sm bg-white mb-3 w-full sm:w-auto">
           <option value="">All categories</option>

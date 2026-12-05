@@ -7,7 +7,7 @@ import expressManagerApi from '../../utils/expressManagerApi';
 
 const errMsg = (e, d) => e?.response?.data?.message || d;
 
-export default function CategoryManager({ categories, isAdmin, reload, onClose }) {
+export default function CategoryManager({ categories, extraNames = [], isAdmin, reload, onClose }) {
   const [name, setName] = useState(''); const [shared, setShared] = useState(false); const [busy, setBusy] = useState(false);
   const [editId, setEditId] = useState(null); const [editName, setEditName] = useState('');
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); await reload(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
@@ -17,6 +17,11 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
     const fd = new FormData(); fd.append('image', file);
     const { data } = await expressManagerApi.post('/owner/upload-image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
     await expressManagerApi.patch(`/owner/categories/${c._id}`, { image: data.url });
+  }, 'Photo updated');
+  const namePhoto = (name, file) => file && run(async () => {
+    const fd = new FormData(); fd.append('image', file);
+    const { data } = await expressManagerApi.post('/owner/upload-image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+    await expressManagerApi.post('/owner/categories/photo', { name, image: data.url });
   }, 'Photo updated');
   const clearPhoto = (c) => run(() => expressManagerApi.patch(`/owner/categories/${c._id}`, { image: null }), 'Photo removed');
   const del = async (c) => { if (await confirmDialog(`Delete category "${c.name}"?`, { okText: 'Delete' })) run(() => expressManagerApi.delete(`/owner/categories/${c._id}`), 'Deleted'); };
@@ -53,6 +58,15 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
                 {c.editable && <button disabled={busy} onClick={() => del(c)} className="text-xs font-bold text-red-600">Delete</button>}
               </>
             )}
+          </div>
+        ))}
+        {extraNames.map(n => (
+          <div key={n} className="py-2 flex items-center gap-2 text-sm">
+            <label className="shrink-0 w-10 h-10 rounded-lg overflow-hidden border bg-indigo-50 flex items-center justify-center cursor-pointer text-[10px] text-indigo-600 font-bold text-center leading-tight" title="Add photo">
+              Add photo
+              <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={e => { namePhoto(n, e.target.files?.[0]); e.target.value = ''; }} />
+            </label>
+            <span className="flex-1 min-w-0 truncate">{n} <span className="text-[11px] text-gray-400">· from Koyambedu items</span></span>
           </div>
         ))}
       </div>
