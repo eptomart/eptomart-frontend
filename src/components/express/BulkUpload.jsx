@@ -9,7 +9,7 @@ const TEMPLATE = 'Product Name,Category,Unit,Minimum Selling Quantity,Maximum Se
 
 export default function BulkUpload({ stores }) {
   const [storeId, setStoreId] = useState(stores?.length === 1 ? stores[0]._id : '');
-  const [file, setFile] = useState(null); const [rows, setRows] = useState(null); const [stats, setStats] = useState(null);
+  const [file, setFile] = useState(null); const [rows, setRows] = useState(null); const [stats, setStats] = useState(null); const [newCats, setNewCats] = useState([]);
   const [goLive, setGoLive] = useState(true); const [ai, setAi] = useState(true); const [stockMode, setStockMode] = useState('add');
   const [busy, setBusy] = useState(false); const [result, setResult] = useState(null);
 
@@ -19,7 +19,7 @@ export default function BulkUpload({ stores }) {
     setBusy(true); setResult(null);
     try { const fd = new FormData(); fd.append('file', file); fd.append('storeId', storeId);
       const { data } = await api.post('/express/admin/bulk-upload/parse', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-      setRows(data.rows.map(r => ({ ...r, koyambeduProductId: r.action === 'koyambedu' ? r.match?.productId : (r.match?.productId || '') }))); setStats(data.stats);
+      setRows(data.rows.map(r => ({ ...r, koyambeduProductId: r.action === 'koyambedu' ? r.match?.productId : (r.match?.productId || '') }))); setStats(data.stats); setNewCats(data.newCategories || []);
     } catch (e) { toast.error(e?.response?.data?.message || 'Could not read the file'); } finally { setBusy(false); }
   };
   const set = (i, patch) => setRows(rs => rs.map((r, k) => k === i ? { ...r, ...patch } : r));
@@ -66,6 +66,7 @@ export default function BulkUpload({ stores }) {
             <b className="text-sm">{rows.length} products</b>
             {counts.map(([k, n]) => <span key={k} className="px-2 py-0.5 rounded-full bg-gray-100 font-bold">{ACTIONS.find(a => a[0] === k)[1]}: {n}</span>)}
           </div>
+          {newCats.length > 0 && <p className="text-xs rounded-lg bg-indigo-50 text-indigo-800 px-3 py-2">New categories that will be created for this store: <b>{newCats.join(', ')}</b></p>}
           <div className="overflow-x-auto"><table className="w-full text-xs min-w-[1250px]">
             <thead className="bg-gray-100 text-left"><tr>{['Product', 'What to do', 'Category', 'Unit', 'Min qty', 'Max qty', 'Actual ₹ (slashed)', 'Discounted ₹', 'Cost ₹', 'Stock', 'Description'].map(h => <th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r, i) => (
@@ -95,6 +96,7 @@ export default function BulkUpload({ stores }) {
         <div className="bg-white border rounded-2xl p-4 space-y-2">
           <p className="font-black text-green-700">Done for {result.store}</p>
           <p className="text-sm text-gray-700">From Koyambedu: <b>{result.tally.koyambedu}</b> · Updated: <b>{result.tally.update}</b> · Created new: <b>{result.tally.create}</b> · Skipped: <b>{result.tally.skipped}</b> · AI descriptions: <b>{result.tally.described || 0}</b> · Failed: <b className={result.tally.failed ? 'text-red-600' : ''}>{result.tally.failed}</b></p>
+          {result.categoriesCreated?.length > 0 && <p className="text-sm text-indigo-700">New categories created: <b>{result.categoriesCreated.join(', ')}</b></p>}
           {result.results.filter(r => r.status === 'failed').map((r, i) => <p key={i} className="text-xs text-red-600">✗ {r.name}: {r.error}</p>)}
           {result.results.filter(r => r.note).map((r, i) => <p key={i} className="text-xs text-amber-600">• {r.name}: {r.note}</p>)}
         </div>
