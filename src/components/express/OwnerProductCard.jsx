@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import expressManagerApi from '../../utils/expressManagerApi';
 import AiDescription from './AiDescription';
+import { confirmDialog } from '../../utils/confirmDialog';
 
 const inr = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const errMsg = (e, d) => e?.response?.data?.message || d;
@@ -85,7 +86,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
       setQty(''); setReason(''); setOther('');
     }, sMode === 'a88' ? 'Stock received from A88' : 'Stock updated');
   };
-  const confirmEmpty = () => { if (window.confirm(`Write off all ${it.stockQty} ${it.unit} of "${it.name}" as a loss?`)) stockAction(); };
+  const confirmEmpty = async () => { if (await confirmDialog(`Write off all ${it.stockQty} ${it.unit} of "${it.name}" as a loss?`, { okText: 'Write off' })) stockAction(); };
 
   const saveLimits = () => {
     const a = num(minQ), b = num(maxQ);
@@ -96,7 +97,9 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
   };
   const savePlu = (value) => run(async () => { const r = await expressManagerApi.patch(`/owner/items/${it.productId}/plu`, { plu: value }); setPlu(r.data?.plu ?? ''); }, value === null ? 'Back to system code' : 'Code saved');
   const changePhoto = (file) => file && run(async () => { const url = await uploadPhoto(file); await expressManagerApi.patch(`/owner/products/${it.productId}`, { image: url }); }, 'Photo updated');
-  const remove = () => { if (window.confirm(`Remove "${it.name}" from your store? It disappears online and at the counter. Other stores are not affected.`)) run(() => expressManagerApi.delete(`/owner/items/${it.productId}`), 'Removed from your store'); };
+  const remove = async () => { if (await confirmDialog(`Remove "${it.name}" from your store? It disappears online and at the counter. Other stores are not affected.`, { okText: 'Remove' })) run(() => expressManagerApi.delete(`/owner/items/${it.productId}`), 'Removed from your store'); };
+  // a product THIS store created can be deleted for good (shared Koyambedu / company products can only be removed from the store)
+  const deleteForever = async () => { if (await confirmDialog(`Delete "${it.name}" permanently?\n\nIt is removed from your store, the online shop and any carts. Past orders keep their record. This cannot be undone.`, { okText: 'Delete permanently' })) run(() => expressManagerApi.delete(`/owner/products/${it.productId}`), 'Product deleted'); };
 
   const channel = !it.inStore ? '' : it.isOnline && it.sellOffline ? 'Online + Counter' : it.isOnline ? 'Online only' : it.sellOffline ? 'Counter only' : 'Hidden';
   const stockCls = it.stockQty > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-red-50 text-red-600';
@@ -262,6 +265,7 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                   </label>
                 )}
                 <button disabled={busy} onClick={remove} className="px-3 py-2.5 rounded-xl border border-red-200 text-red-600 text-xs font-bold bg-white ml-auto">Remove from store</button>
+                {it.isOwn && <button disabled={busy} onClick={deleteForever} className="px-3 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">Delete product</button>}
               </div>
             </section>
           )}

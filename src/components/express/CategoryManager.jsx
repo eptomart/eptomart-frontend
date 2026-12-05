@@ -1,5 +1,6 @@
 // Express categories — add / rename / delete. Store owners manage their own; admins (acting as a store)
 // can also create shared categories that every store sees. Backend: /express/manager/owner/categories
+import { confirmDialog } from '../../utils/confirmDialog';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import expressManagerApi from '../../utils/expressManagerApi';
@@ -12,7 +13,7 @@ export default function CategoryManager({ categories, isAdmin, reload, onClose }
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); await reload(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
   const add = () => name.trim() && run(async () => { await expressManagerApi.post('/owner/categories', { name, shared }); setName(''); }, 'Category added');
   const rename = (c) => editName.trim() && run(async () => { await expressManagerApi.patch(`/owner/categories/${c._id}`, { name: editName }); setEditId(null); }, 'Renamed');
-  const del = (c) => window.confirm(`Delete category "${c.name}"?`) && run(() => expressManagerApi.delete(`/owner/categories/${c._id}`), 'Deleted');
+  const del = async (c) => { if (await confirmDialog(`Delete category "${c.name}"?`, { okText: 'Delete' })) run(() => expressManagerApi.delete(`/owner/categories/${c._id}`), 'Deleted'); };
   return (
     <div className="bg-white border rounded-xl p-3 mb-3">
       <div className="flex items-center justify-between mb-2">

@@ -3,6 +3,7 @@
 // Order list with declined items, refunds (wallet / original payment),
 // the customer's refund choice, wallet balance and the store's GST invoice.
 // ============================================
+import { confirmDialog } from '../../utils/confirmDialog';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -23,7 +24,7 @@ export default function ExpressMyOrders() {
 
   const [moving, setMoving] = useState(null);
   const sendToSource = async (o) => {
-    if (!window.confirm(`Send ₹${o.sourceRefundable} from your wallet back to your original payment? It takes about 5–7 working days and the amount leaves your wallet now.`)) return;
+    if (!(await confirmDialog(`Send ₹${o.sourceRefundable} from your wallet back to your original payment? It takes about 5–7 working days and the amount leaves your wallet now.`, { okText: 'Send to source', danger: false }))) return;
     setMoving(o._id);
     try {
       const { data } = await api.post(`/express/orders/${o._id}/refund-to-source`);

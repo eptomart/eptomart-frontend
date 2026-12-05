@@ -4,6 +4,7 @@
 // toggle product/store availability, request more stock. Scoped entirely
 // to their own store by the backend (protectExpressManager + req.manager).
 // ============================================
+import { confirmDialog } from '../../../utils/confirmDialog';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -317,7 +318,7 @@ function DeclinePanel({ order, onDone }) {
   const submit = async () => {
     if (!sel.length) return toast.error('Select the items that are not available');
     if (code === 'other' && !reason.trim()) return toast.error('Please give a reason');
-    if (!window.confirm(`Decline ${sel.length} item(s) and refund ₹${preview?.amount ?? ''} to the customer's ${order.refundPreference === 'source' ? 'original payment method' : 'wallet'}?`)) return;
+    if (!(await confirmDialog(`Decline ${sel.length} item(s) and refund ₹${preview?.amount ?? ''} to the customer's ${order.refundPreference === 'source' ? 'original payment method' : 'wallet'}?`, { okText: 'Decline & refund' }))) return;
     setBusy(true);
     try {
       const { data } = await expressManagerApi.post(`/orders/${order._id}/decline-items`, { itemIds: sel, code, reason: reason.trim() });

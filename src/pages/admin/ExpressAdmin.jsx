@@ -7,6 +7,7 @@
 // reachable by Super Admin (backend enforces this on every
 // /express/admin/* route regardless of what this page does).
 // ============================================
+import { confirmDialog } from '../../utils/confirmDialog';
 import React, { useEffect, useState } from 'react';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../components/express/OrderSearch';
 import toast from 'react-hot-toast';
@@ -1232,7 +1233,7 @@ function StoresTab({ stores, reload, onManage, canBulk = false }) {
   // Online-only / always-in-stock mode — only the authorised super admin sees and changes this
   const toggleAlways = async (s) => {
     const next = !s.alwaysInStock;
-    if (!window.confirm(next ? `Make "${s.name}" online-only and always in stock?\n\n• Stock never runs out by itself\n• Counter / POS billing is switched off\n• Only the owner or admin can stock an item out` : `Turn off online-only mode for "${s.name}"? Normal stock counting and counter selling return.`)) return;
+    if (!await confirmDialog(next ? `Make "${s.name}" online-only and always in stock?\n\n• Stock never runs out by itself\n• Counter / POS billing is switched off\n• Only the owner or admin can stock an item out` : `Turn off online-only mode for "${s.name}"? Normal stock counting and counter selling return.`, { danger: false })) return;
     try { await api.patch(`/express/admin/stores/${s._id}/always-in-stock`, { enabled: next }); toast.success(next ? 'Online-only, always-in-stock mode ON' : 'Normal mode restored'); reload(); }
     catch (e) { toast.error(e?.response?.data?.message || 'Could not change this'); }
   };
