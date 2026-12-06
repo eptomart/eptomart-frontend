@@ -43,7 +43,12 @@ export const ExpressCartProvider = ({ children }) => {
     } catch { /* silent — cart just stays empty */ }
   }, []);
 
+  // Products whose "add" request is in flight — the Add button shows a spinner immediately and ignores double-taps.
+  const [adding, setAdding] = useState({});
+  const addingRef = useRef({});
+  const isAdding = useCallback((productId) => !!adding[productId], [adding]);
   const addToCart = useCallback(async (productId, quantity = 1) => {
+    if (addingRef.current[productId]) return false;   // already adding — ignore the double tap
     if (!isLoggedIn()) {
       toast.error('Please log in to add items to your cart');
       return false;
@@ -52,6 +57,8 @@ export const ExpressCartProvider = ({ children }) => {
       toast.error('Please pin your delivery location first');
       return false;
     }
+    addingRef.current[productId] = true; setAdding(a => ({ ...a, [productId]: true }));
+    try { navigator.vibrate?.(12); } catch { /* no haptics */ }
     setLoading(true);
     try {
       const { data } = await api.post('/express/cart', { storeId: selectedStore._id, productId, quantity });
@@ -62,6 +69,7 @@ export const ExpressCartProvider = ({ children }) => {
       toast.error(err?.response?.data?.message || 'Failed to add item');
       return false;
     } finally {
+      delete addingRef.current[productId]; setAdding(a => { const n = { ...a }; delete n[productId]; return n; });
       setLoading(false);
     }
   }, [selectedStore]);
@@ -127,7 +135,7 @@ export const ExpressCartProvider = ({ children }) => {
   return (
     <ExpressCartContext.Provider value={{
       selectedStore, setSelectedStore,
-      cart, loading, fetchCart, addToCart, updateItem, clearCart,
+      cart, loading, fetchCart, addToCart, isAdding, updateItem, clearCart,
       itemCount: cart.itemCount || 0,
     }}>
       {children}

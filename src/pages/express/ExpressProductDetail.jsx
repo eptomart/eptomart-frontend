@@ -229,8 +229,8 @@ export default function ExpressProductDetail() {
             </div>
             {qtyInCart === 0 ? (
               <button onClick={handleAdd} disabled={cartLoading}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-50">
-                <FiShoppingCart size={16} /> Add to Cart
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-70 active:scale-95 transition">
+                {cartLoading ? <><span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : <><FiShoppingCart size={16} /> Add to Cart</>}
               </button>
             ) : (
               <div className="flex items-center justify-between bg-indigo-50 rounded-xl px-3 py-2.5 gap-4">

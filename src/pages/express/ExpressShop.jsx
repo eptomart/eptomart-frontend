@@ -87,7 +87,7 @@ export default function ExpressShop() {
   const navigate = useNavigate();
   const [urlParams] = useSearchParams();
   const [search, setSearch] = useState(() => urlParams.get('q') || '');
-  const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem } = useExpressCart();
+  const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, isAdding } = useExpressCart();
   const { user } = useAuth();
   // Last catalogue for this store is shown instantly while the fresh one loads
   const catCacheKey = selectedStore?._id ? `express_cat_${selectedStore._id}` : null;
@@ -456,9 +456,9 @@ export default function ExpressShop() {
                     the store is on hold — only checkout (below) is gated,
                     so nobody loses the items they picked out while waiting. */}
                 {qty === 0 ? (
-                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0}
-                    className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-40">
-                    {stockQty === 0 ? 'Out of stock' : 'Add'}
+                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0 || isAdding(product._id)}
+                    className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-60 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    {isAdding(product._id) ? <><span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : (stockQty === 0 ? 'Out of stock' : 'Add')}
                   </button>
                 ) : (
                   <div className="mt-auto flex items-center justify-between bg-indigo-50 rounded-lg px-1 py-1">
