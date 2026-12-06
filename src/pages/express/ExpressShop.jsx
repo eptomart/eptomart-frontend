@@ -445,12 +445,12 @@ export default function ExpressShop() {
                 )}
                 {isKg && (
                   <p className="text-[10px] text-gray-400 mb-1.5">
-                    {`Min ${formatWeight(minOrderQty)}`}{maxOrderQty != null ? ` · Max ${formatWeight(maxOrderQty)}` : ''}
+                    {`Min ${formatWeight(minOrderQty)}`}{maxOrderQty != null && !layout.hideMax ? ` · Max ${formatWeight(maxOrderQty)}` : ''}
                     {qty > 0 ? ` · +/- adjusts by ${formatWeight(minOrderQty)}` : ''}
                   </p>
                 )}
 
-                {!isKg && (minOrderQty > 1 || maxOrderQty != null) && <p className="text-[10px] text-gray-400 mb-1.5">{minOrderQty > 1 ? `Min ${minOrderQty}` : ''}{minOrderQty > 1 && maxOrderQty != null ? ' · ' : ''}{maxOrderQty != null ? `Max ${maxOrderQty}` : ''}</p>}
+                {!isKg && (minOrderQty > 1 || (maxOrderQty != null && !layout.hideMax)) && <p className="text-[10px] text-gray-400 mb-1.5">{minOrderQty > 1 ? `Min ${minOrderQty}` : ''}{minOrderQty > 1 && maxOrderQty != null && !layout.hideMax ? ' · ' : ''}{(maxOrderQty != null && !layout.hideMax) ? `Max ${maxOrderQty}` : ''}</p>}
 
                 {/* Browsing and building a cart stay fully usable even while
                     the store is on hold — only checkout (below) is gated,
