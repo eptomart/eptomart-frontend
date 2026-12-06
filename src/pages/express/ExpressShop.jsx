@@ -722,7 +722,7 @@ export default function ExpressShop() {
               <div className="xh-rail">
                 {r.items.map((e, i) => (
                   <div key={e.product._id} className="xh-pop shrink-0 w-[150px] relative" style={{ animationDelay: `${Math.min(i, 8) * 70 + ri * 40}ms` }}>
-                    {e.discountPercent >= 15 && <span className="xh-blink absolute -top-1.5 -left-1 z-10 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">{e.discountPercent}% OFF</span>}
+                    {e.discountPercent >= 15 && <span className="xh-blink absolute top-4 left-4 z-10 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">{e.discountPercent}% OFF</span>}
                     {renderCard(e)}
                   </div>
                 ))}

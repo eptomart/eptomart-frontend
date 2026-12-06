@@ -846,7 +846,7 @@
 .xh-anim .xh-float  { animation: xh-float 3s ease-in-out infinite; }
 .xh-anim .xh-flame  { display: inline-block; animation: xh-flame 1s ease-in-out infinite; }
 .xh-anim .xh-shimmer { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%); background-size: 200% 100%; animation: xh-shimmer 1.4s linear infinite; }
-.xh-rail { display: flex; gap: .75rem; overflow-x: auto; margin: 0 -1rem; padding: 0 1rem .5rem; scroll-snap-type: x proximity; scrollbar-width: none; }
+.xh-rail { display: flex; gap: .75rem; overflow-x: auto; margin: 0 -1rem; padding: .5rem 1rem .75rem; scroll-snap-type: x proximity; scrollbar-width: none; }
 .xh-rail::-webkit-scrollbar { display: none; }
 .xh-rail > * { scroll-snap-align: start; }
 @media (prefers-reduced-motion: reduce) {
