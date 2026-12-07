@@ -791,6 +791,10 @@ export default function KoyambeduCheckout() {
   // ── Customer-selectable offers (free delivery / free platform fee) ──
   // Super Admin sets the minimum cart value; the customer opts in when eligible.
   const [pickedOffers, setPickedOffers] = useState([]);
+  // Below the Koyambedu minimum → steer the customer to Eptomart Express (small orders, same-day) instead of a dead-end error
+  const [serverMin, setServerMin] = useState(0);
+  const minOrderValue = Math.max(Number(locationData?.minOrderValue) || 0, serverMin);
+  const belowMin = minOrderValue > 0 && subtotal < minOrderValue;
   const offerList = locationData?.offers || [];
   const offerState = offerList.map(o => ({ ...o, eligible: subtotal >= o.minOrder, shortBy: Math.max(0, Math.ceil(o.minOrder - subtotal)) }));
   const activeOffers = pickedOffers.filter(k => offerState.find(o => o.key === k && o.eligible));
@@ -1028,6 +1032,7 @@ export default function KoyambeduCheckout() {
         document.body.appendChild(s);
       } else { launch(); }
     } catch (err) {
+      if (err?.response?.data?.suggestExpress) setServerMin(Number(err.response.data.minOrderValue) || 0);   // shows the 'order on Express' card
       const violations = err?.response?.data?.minQtyViolations;
       if (violations?.length) {
         // The backend is the final authority — if it still rejected this
@@ -1991,6 +1996,17 @@ export default function KoyambeduCheckout() {
           </div>
         )}
 
+        {belowMin && (
+          <div className="mb-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
+            <p className="font-black text-indigo-900 text-sm">Koyambedu Daily needs a minimum order of ₹{minOrderValue.toLocaleString('en-IN')}</p>
+            <p className="text-xs text-indigo-800 mt-1">Your cart is ₹{Math.ceil(subtotal).toLocaleString('en-IN')} — ₹{Math.ceil(minOrderValue - subtotal).toLocaleString('en-IN')} short. Add more items, or shop on <b>Eptomart Express</b> for smaller same-day orders.</p>
+            <div className="flex gap-2 mt-3">
+              <button onClick={() => navigate('/koyambedu')} className="flex-1 py-2.5 rounded-xl border-2 border-green-300 text-green-700 font-bold text-xs bg-white">Add more items</button>
+              <button onClick={() => navigate('/express')} className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">Order on Express ⚡</button>
+            </div>
+          </div>
+        )}
+
         {/* ── Floating Place Order bar (Step 3) ── */}
         {step === 3 && (
           <div className="fixed bottom-0 left-0 right-0 z-[9970] bg-white"
@@ -2007,6 +2023,13 @@ export default function KoyambeduCheckout() {
                 ← Back
               </button>
               {user ? (
+                belowMin ? (
+                <button onClick={() => navigate('/express')}
+                  className="flex-1 text-white font-black py-3 rounded-xl text-sm active:scale-95"
+                  style={{ background: 'linear-gradient(135deg,#4338ca,#7c3aed)' }}>
+                  Order on Express instead ⚡
+                </button>
+                ) :
                 <button onClick={handlePlaceOrder} disabled={loading || minQtyIssues.length > 0}
                   className="flex-1 text-white font-black py-3 rounded-xl disabled:opacity-60 transition text-sm active:scale-95"
                   style={{ background: 'linear-gradient(135deg,#064e3b,#059669)', boxShadow: '0 4px 16px rgba(22,163,74,0.4)' }}>
