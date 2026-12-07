@@ -14,13 +14,14 @@ import {
   FiTruck, FiBell, FiUsers, FiToggleLeft, FiToggleRight, FiAlertTriangle, FiChevronRight,
 } from 'react-icons/fi';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
-import { OwnerOverview, OwnerCatalogTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
+import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
 import { OrdersTab } from './ExpressManagerDashboard';
 
 const TABS = [
   { key: 'home',      label: 'Home',          Icon: FiHome },
   { key: 'orders',    label: 'Orders',        Icon: FiPackage },
   { key: 'catalog',   label: 'Products',      Icon: FiPlus },
+  { key: 'prices',    label: 'Prices',        Icon: FiToggleRight },
   { key: 'accounts',  label: 'Accounts',      Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery',      Icon: FiTruck },
   { key: 'team',      label: 'Team & Alerts', Icon: FiBell },
@@ -38,6 +39,8 @@ export default function ExpressOwnerDashboard() {
   const [stats, setStats] = useState(null);
   const [ov, setOv] = useState(null);
   const [gstDone, setGstDone] = useState(true);
+  const [priceReview, setPriceReview] = useState(0);   // Koyambedu Express store: items to review vs Koyambedu Daily
+  const loadReview = () => expressManagerApi.get('/owner/price-review').then(({ data }) => setPriceReview(data.enabled ? data.count : 0)).catch(() => {});
 
   const loadHome = () => {
     expressManagerApi.get('/dashboard').then(({ data }) => setStats(data.stats)).catch(() => {});
@@ -53,7 +56,7 @@ export default function ExpressOwnerDashboard() {
     }).catch(() => {});
     expressManagerApi.get('/store').then(({ data }) => setStore(data.store)).catch(() => {});
     expressManagerApi.get('/owner/gst').then(({ data }) => setGstDone(!!data.complete)).catch(() => {});
-    loadHome();
+    loadHome(); loadReview();
   }, []);
 
   const toggleStore = async () => {
@@ -74,9 +77,10 @@ export default function ExpressOwnerDashboard() {
   const go = (k) => {
     if (k === 'stock') { setCatFilter('stock'); k = 'catalog'; }
     else if (k === 'catalog') setCatFilter('mine');
-    setTab(k); window.scrollTo({ top: 0 });
+    setTab(k); window.scrollTo({ top: 0 }); loadReview();
   };
   const attention = [
+    priceReview > 0 && { label: `${priceReview} item${priceReview > 1 ? 's' : ''} to price-review`, sub: 'Koyambedu Daily price changed — check your Express price', tab: 'prices', tone: 'red' },
     stats?.pendingOrders > 0 && { label: `${stats.pendingOrders} order${stats.pendingOrders > 1 ? 's' : ''} waiting`, sub: 'Confirm, prepare and deliver', tab: 'orders', tone: 'indigo' },
     ov?.pendingApproval > 0 && { label: `${ov.pendingApproval} item${ov.pendingApproval > 1 ? 's' : ''} awaiting Eptomart approval`, sub: 'Not visible online until approved (counter sales work)', tab: 'catalog', tone: 'amber' },
     ov?.rejectedApproval > 0 && { label: `${ov.rejectedApproval} item${ov.rejectedApproval > 1 ? 's' : ''} rejected`, sub: 'Open Products to see the reason', tab: 'catalog', tone: 'red' },
@@ -120,6 +124,7 @@ export default function ExpressOwnerDashboard() {
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition-colors whitespace-nowrap shrink-0"
               style={tab === t.key ? { background: '#fff', color: '#3730a3' } : { color: '#6b7280' }}>
               <t.Icon size={14} /> {t.label}
+              {t.key === 'prices' && priceReview > 0 && <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center animate-pulse">{priceReview}</span>}
             </button>
           ))}
         </div>
@@ -169,6 +174,7 @@ export default function ExpressOwnerDashboard() {
 
         {tab === 'orders'   && <OrdersTab />}
         {tab === 'catalog'  && <OwnerCatalogTab initialFilter={catFilter} />}
+        {tab === 'prices'   && <OwnerPricesTab />}
         {tab === 'accounts' && <OwnerAccountsTab />}
         {tab === 'delivery' && <OwnerDeliveryTab />}
         {tab === 'team'     && <OwnerTeamTab />}
