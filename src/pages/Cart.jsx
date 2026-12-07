@@ -723,18 +723,27 @@ function KoyambeduTab({
               the cart has a combo item, otherwise the normal ₹799 default,
               matching koyambeduController.placeOrder exactly. */}
           {kbdSubtotal < kbdMinOrder && (
-            <div className="mb-3 rounded-xl px-3 py-2.5 flex items-start gap-2"
-                 style={{ background: '#fef3c7', border: '1px solid #fde68a' }}>
-              <FiInfo size={14} className="flex-shrink-0 mt-0.5" style={{ color: '#b45309' }} />
-              <div>
-                <p className="text-xs font-semibold" style={{ color: '#92400e' }}>
-                  Minimum order ₹{kbdMinOrder}{kbdComboActive ? ' (combo)' : ''}
+            <div className="mb-4 rounded-2xl overflow-hidden shadow-lg" style={{ border: '2px solid #f59e0b', background: 'linear-gradient(135deg,#fffbeb,#fef3c7)' }}>
+              <div className="px-4 pt-3 pb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl" aria-hidden>⚠️</span>
+                  <p className="font-black text-[15px] leading-tight" style={{ color: '#92400e' }}>
+                    Minimum order ₹{kbdMinOrder.toLocaleString('en-IN')}{kbdComboActive ? ' (combo)' : ''}
+                  </p>
+                </div>
+                <p className="text-sm font-bold mt-1" style={{ color: '#b45309' }}>
+                  Add <span className="text-base font-black">₹{Math.ceil(kbdMinOrder - kbdSubtotal).toLocaleString('en-IN')}</span> more to place this order
                 </p>
-                <p className="text-[11px]" style={{ color: '#b45309' }}>
-                  Add ₹{(kbdMinOrder - kbdSubtotal).toFixed(0)} more to proceed — or order smaller quantities on{' '}
-                  <Link to="/express" className="font-black underline" style={{ color: '#4338ca' }}>Eptomart Express ⚡</Link>
-                </p>
+                <div className="mt-2 h-2.5 rounded-full overflow-hidden" style={{ background: '#fde68a' }}>
+                  <div className="h-full rounded-full transition-all" style={{ width: `${Math.min(100, Math.round((kbdSubtotal / (kbdMinOrder || 1)) * 100))}%`, background: 'linear-gradient(90deg,#f59e0b,#16a34a)' }} />
+                </div>
+                <p className="text-[11px] mt-1 font-semibold" style={{ color: '#92400e' }}>₹{Math.ceil(kbdSubtotal).toLocaleString('en-IN')} of ₹{kbdMinOrder.toLocaleString('en-IN')}</p>
               </div>
+              <Link to="/express" className="flex items-center justify-between px-4 py-3 text-white font-black text-sm active:opacity-90"
+                    style={{ background: 'linear-gradient(135deg,#4338ca,#7c3aed)' }}>
+                <span>Need less? Order small quantities on Eptomart Express</span>
+                <span className="text-lg">⚡ →</span>
+              </Link>
             </div>
           )}
 
