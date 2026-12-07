@@ -478,6 +478,18 @@ export default function ExpressCheckout() {
       }
 
       let settled = false;
+      // The payment can succeed while the app never hears back (UPI app switch, flaky network). Ask the server to re-check with
+      // Razorpay a few times so the order confirms itself instead of sitting at "payment pending".
+      const syncUntilPaid = async () => {
+        for (let i = 0; i < 8; i++) {
+          try {
+            const { data: r } = await api.post(`/express/orders/${data.orderId}/sync-payment`);
+            if (r.paymentStatus === 'paid') return true;
+          } catch { /* retry */ }
+          await new Promise(res => setTimeout(res, 3000));
+        }
+        return false;
+      };
       const rzp = new window.Razorpay({
         key: data.keyId,
         amount: Math.round(data.amount * 100),
@@ -497,7 +509,9 @@ export default function ExpressCheckout() {
             toast.success('Order placed!');
             navigate('/express/my-orders');
           } catch {
-            toast.error('Payment verification failed');
+            toast('Confirming your payment…', { icon: '⏳' });
+            if (await syncUntilPaid()) { toast.success('Order placed!'); navigate('/express/my-orders'); }
+            else { toast('Payment is being confirmed — it will update in My Orders shortly', { icon: 'ℹ️' }); navigate('/express/my-orders'); }
           } finally {
             setPlacing(false);
           }
@@ -506,7 +520,7 @@ export default function ExpressCheckout() {
           // Without this, `placing` stayed true forever if the customer
           // closed the payment sheet without paying (button stuck showing
           // "Placing order…" until they refreshed the page).
-          ondismiss: () => { if (!settled) setPlacing(false); },
+          ondismiss: () => { if (!settled) { setPlacing(false); syncUntilPaid().then(ok => { if (ok) { toast.success('Payment received — order placed!'); navigate('/express/my-orders'); } }); } },
         },
         // Razorpay rejects some methods (UPI/cards) if the contact isn't a
         // clean number — normalise to +91XXXXXXXXXX like a typed-in phone.

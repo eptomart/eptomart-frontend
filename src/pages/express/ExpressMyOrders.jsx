@@ -17,7 +17,14 @@ export default function ExpressMyOrders() {
   const [wallet, setWallet] = useState(null);
 
   const load = () => {
-    api.get('/express/my-orders').then(({ data }) => setOrders(data.orders || [])).catch(() => setOrders([]));
+    api.get('/express/my-orders').then(async ({ data }) => {
+      const list = data.orders || []; setOrders(list);
+      // Any recent online order still "payment pending" is re-checked with Razorpay, so a paid order never needs manual verification
+      const stuck = list.filter(o => o.paymentStatus !== 'paid' && o.orderStatus !== 'cancelled' && o.razorpayOrderId && !/^(demo|wallet)_/.test(o.razorpayOrderId) && Date.now() - new Date(o.createdAt).getTime() < 48 * 3600 * 1000);
+      if (!stuck.length) return;
+      const res = await Promise.all(stuck.slice(0, 5).map(o => api.post(`/express/orders/${o._id}/sync-payment`).then(r => r.data).catch(() => null)));
+      if (res.some(r => r?.paymentStatus === 'paid')) api.get('/express/my-orders').then(({ data: d }) => setOrders(d.orders || [])).catch(() => {});
+    }).catch(() => setOrders([]));
     api.get('/express/wallet').then(({ data }) => setWallet(data)).catch(() => {});
   };
   useEffect(() => { load(); }, []);
