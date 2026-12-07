@@ -40,7 +40,6 @@ const LIGHT_SHIPPING = 49;
 const HEAVY_SHIPPING = 149;
 
 // ── Koyambedu Daily minimum order value (must match backend MIN_ORDER_VALUE) ─
-const KBD_MIN_ORDER = 799;
 
 // ── Vertical configuration registry ─────────────────────
 // displayOrder controls left-to-right tab ordering.
@@ -211,12 +210,20 @@ export default function Cart() {
   useEffect(() => {
     api.get('/koyambedu/combos/status').then(r => { if (r.data?.success) setComboStatus(r.data); }).catch(() => {});
   }, []);
+  // Normal-cart minimum comes from Super Admin settings (never hard-coded). Last known value is cached so the cart doesn't flash.
+  const [normalMin, setNormalMin] = useState(() => { try { const v = Number(localStorage.getItem('kbd_normal_min')); return Number.isFinite(v) && v > 0 ? v : null; } catch { return null; } });
+  useEffect(() => {
+    api.get('/koyambedu/dev-settings/order-minimum').then(r => {
+      const v = Number(r.data?.value);
+      if (Number.isFinite(v) && v >= 0) { setNormalMin(v); try { localStorage.setItem('kbd_normal_min', String(v)); } catch { /* ignore */ } }
+    }).catch(() => {});
+  }, []);
   const kbdCartHasCombo = !!kbdCart?.items?.some(it => it.product?.isCombo);
   const kbdComboActive  = !!(comboStatus?.featureEnabled && kbdCartHasCombo);
   // NOTE: /koyambedu/combos/status returns minOrderValue as a plain number
   // (KoyambeduComboSettings.getPublicStatus flattens doc.minOrderValue.value
   // into just `minOrderValue`) — not an object, so no `.value` here.
-  const kbdMinOrder     = kbdComboActive ? (comboStatus?.minOrderValue ?? 0) : KBD_MIN_ORDER;
+  const kbdMinOrder     = kbdComboActive ? (comboStatus?.minOrderValue ?? 0) : (normalMin ?? 0);
 
   useEffect(() => {
     Promise.allSettled([kbdFetchCart(), fbFetchCart(), exFetchCart()]).finally(() => setCartsReady(true));
@@ -724,7 +731,8 @@ function KoyambeduTab({
                   Minimum order ₹{kbdMinOrder}{kbdComboActive ? ' (combo)' : ''}
                 </p>
                 <p className="text-[11px]" style={{ color: '#b45309' }}>
-                  Add ₹{(kbdMinOrder - kbdSubtotal).toFixed(0)} more to proceed
+                  Add ₹{(kbdMinOrder - kbdSubtotal).toFixed(0)} more to proceed — or order smaller quantities on{' '}
+                  <Link to="/express" className="font-black underline" style={{ color: '#4338ca' }}>Eptomart Express ⚡</Link>
                 </p>
               </div>
             </div>
