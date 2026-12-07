@@ -597,6 +597,11 @@ export function OwnerPricesTab() {
   const [loading, setLoading] = useState(true); const [q, setQ] = useState('');
   const [edits, setEdits] = useState({});   // key -> { counter, online, mrp }
   const [saving, setSaving] = useState(false);
+  const [review, setReview] = useState({ enabled: false, count: 0, items: [] });   // Koyambedu Express store: Daily-vs-Express price review
+  const loadReview = () => expressManagerApi.get('/owner/price-review').then(({ data }) => setReview(data)).catch(() => {});
+  useEffect(() => { loadReview(); }, []);
+  const rvBy = Object.fromEntries((review.items || []).map(r => [String(r.productId), r]));
+  const ack = async (ids) => { try { await expressManagerApi.post('/owner/price-review/ack', ids ? { productIds: ids } : { all: true }); toast.success('Marked as reviewed'); loadReview(); } catch (e) { toast.error(errMsg(e, 'Could not save')); } };
   const keyOf = (i) => String(i.productId || i.koyambeduProductId || i.expressProductId);
   const load = () => expressManagerApi.get('/owner/catalog').then(({ data }) => { setItems((data.items || []).filter(i => i.inStore)); setAlways(!!data.alwaysInStock); setEdits({}); })
     .catch(() => toast.error('Could not load items')).finally(() => setLoading(false));
@@ -631,6 +636,7 @@ export function OwnerPricesTab() {
       } catch (e) { bad.push(`${i.name}: ${errMsg(e, 'failed')}`); }
     }
     setSaving(false);
+    if (review.enabled) { const ids = changed.map(i => String(i.productId)).filter(id => rvBy[id]); if (ids.length) await expressManagerApi.post('/owner/price-review/ack', { productIds: ids }).catch(() => {}); loadReview(); }   // saving a price = reviewed
     if (ok) toast.success(`${ok} price${ok > 1 ? 's' : ''} updated`);
     if (bad.length) toast.error(bad.slice(0, 3).join('\n'));
     load();
@@ -645,6 +651,15 @@ export function OwnerPricesTab() {
         <div className="relative flex-1"><FiSearch className="absolute left-3 top-3 text-gray-400" size={15} />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search items…" className="w-full border rounded-xl pl-9 pr-3 py-2.5 text-sm" /></div>
       </div>
+      {review.enabled && (
+        <div className={`mb-3 rounded-2xl p-3 border-2 ${review.count > 0 ? 'border-red-300 bg-red-50' : 'border-emerald-200 bg-emerald-50'}`}>
+          {review.count > 0 ? (<>
+            <p className="font-black text-sm text-red-800">🔔 {review.count} item{review.count > 1 ? 's' : ''} to review — Koyambedu Daily price changed</p>
+            <p className="text-xs text-red-700 mt-0.5">Compare your Express price with today's Koyambedu Daily price below. Change the price, or tap "Keep" if it's fine.</p>
+            <button onClick={() => ack(null)} className="mt-2 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">Mark all as reviewed</button>
+          </>) : <p className="font-bold text-sm text-emerald-800">✅ Express prices are reviewed against Koyambedu Daily</p>}
+        </div>
+      )}
       <div className="bg-white border rounded-xl overflow-hidden">
         <div className="grid grid-cols-[1fr_72px_72px_72px] gap-2 px-3 py-2 bg-gray-50 text-[10px] font-bold uppercase text-gray-500 sticky top-0">
           <span>Item</span><span className="text-right">{alwaysInStock ? 'Price ₹' : 'Counter ₹'}</span><span className="text-right">{alwaysInStock ? '' : 'Online ₹'}</span><span className="text-right">MRP ₹</span>
@@ -655,7 +670,13 @@ export function OwnerPricesTab() {
               const dirty = changed.includes(i);
               return (
                 <div key={keyOf(i)} className={`grid grid-cols-[1fr_72px_72px_72px] gap-2 px-3 py-2 items-center ${dirty ? 'bg-amber-50' : ''}`}>
-                  <div className="min-w-0"><p className="text-sm font-semibold text-gray-800 truncate">{i.name}</p><p className="text-[10px] text-gray-400">per {i.unit}{i.category ? ` · ${i.category}` : ''}</p></div>
+                  <div className="min-w-0"><p className="text-sm font-semibold text-gray-800 truncate">{i.name}</p><p className="text-[10px] text-gray-400">per {i.unit}{i.category ? ` · ${i.category}` : ''}</p>
+                    {rvBy[keyOf(i)] && (() => { const r = rvBy[keyOf(i)]; return (
+                      <p className={`text-[10px] font-bold mt-0.5 ${r.needsReview ? (r.belowDaily ? 'text-red-600' : 'text-amber-600') : 'text-gray-400'}`}>
+                        Koyambedu Daily ₹{r.dailyPrice}{r.pct != null ? ` · Express ${r.pct >= 0 ? '+' : ''}${r.pct}%` : ''}{r.belowDaily ? ' · below Daily!' : ''}
+                        {r.needsReview && <button onClick={() => ack([String(r.productId)])} className="ml-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 underline">Keep</button>}
+                      </p>); })()}
+                  </div>
                   <input type="number" min="0" inputMode="decimal" value={alwaysInStock ? val(i, 'online') : val(i, 'counter')} onChange={e => setF(i, alwaysInStock ? 'online' : 'counter', e.target.value)} className={inp} />
                   {alwaysInStock ? <span /> : <input type="number" min="0" inputMode="decimal" value={val(i, 'online')} onChange={e => setF(i, 'online', e.target.value)} className={inp} />}
                   <input type="number" min="0" inputMode="decimal" placeholder="—" value={val(i, 'mrp')} onChange={e => setF(i, 'mrp', e.target.value)} className={inp} />

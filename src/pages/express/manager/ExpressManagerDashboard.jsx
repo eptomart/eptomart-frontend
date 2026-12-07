@@ -57,6 +57,9 @@ export default function ExpressManagerDashboard() {
   const [printerConnected, setPrinterConnected] = useState(isPrinterConnected());
   const [connectingPrinter, setConnectingPrinter] = useState(false);
   const [printingList, setPrintingList] = useState(false);
+  // Koyambedu Express store: how many items need a price review vs Koyambedu Daily (badge on the Prices tab)
+  const [priceReviewCount, setPriceReviewCount] = useState(0);
+  useEffect(() => { if (!getManagerToken()) return; expressManagerApi.get('/owner/price-review').then(({ data }) => setPriceReviewCount(data.enabled ? data.count : 0)).catch(() => {}); }, [tab]);
 
   useEffect(() => {
     if (!getManagerToken()) { navigate('/login'); return; }
@@ -165,6 +168,7 @@ export default function ExpressManagerDashboard() {
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
               style={tab === t.key ? { background: '#fff', color: '#3730a3' } : { color: '#6b7280' }}>
               <t.Icon size={14} /> {t.label}
+              {t.key === 'prices' && priceReviewCount > 0 && <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center animate-pulse">{priceReviewCount}</span>}
             </button>
           ))}
         </div>
