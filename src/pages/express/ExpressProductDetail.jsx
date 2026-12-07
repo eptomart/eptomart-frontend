@@ -218,7 +218,7 @@ export default function ExpressProductDetail() {
 
       {/* Sticky bottom action bar */}
       {!outOfStock && (
-        <div className="fixed left-0 right-0 bottom-0 bg-white border-t shadow-2xl z-30 p-4">
+        <div className="above-bottom-nav fixed left-0 right-0 bottom-0 bg-white border-t shadow-2xl z-[9970] p-4">
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-[10px] text-gray-400 leading-none">{isKg ? `${weightKg} kg` : (minOrderQty > 1 ? `min ${minOrderQty}` : 'each')} · ₹{pricePerUnit}/{product.unit}</p>

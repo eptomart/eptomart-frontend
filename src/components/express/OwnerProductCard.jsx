@@ -31,7 +31,7 @@ const marginOf = (cost, price, mode) => {
   return mode === 'rupees' ? Math.round((p - c) * 100) / 100 : Math.round(((p - c) / c) * 1000) / 10;
 };
 
-export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [], alwaysInStock = false, canEditUnit = false }) {
+export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories = [], alwaysInStock = false, isAdmin = false }) {
   const a88 = it.a88?.linked ? it.a88 : null;
   const a88Item = !!(a88 && !a88.notStocked);          // stocked from A88
   const cost = a88Item ? a88.landing : it.costPrice;
@@ -61,6 +61,11 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
 
   const ref = it.source === 'koyambedu' ? { koyambeduProductId: it.koyambeduProductId } : { expressProductId: it.expressProductId };
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); onSaved(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
+  // own product → free edit; shared product → owner gets a private copy on first edit; admin edits the product itself; Koyambedu items → admin only
+  const canEdit = !!it.isOwn || !!(it.productId && it.inStore && (isAdmin || it.source !== 'koyambedu'));
+  const sharedNote = it.isOwn ? '' : (isAdmin ? '\n\nThis is a shared product — the change applies to EVERY store that sells it.' : '\n\nThis makes your own copy of the product; other stores keep the original.');
+  const [pname, setPname] = useState(it.name || '');
+  const savePatch = (payload, ok, what) => run(async () => { await expressManagerApi.patch(`/owner/products/${it.productId}`, payload); }, ok);
   const post = (payload, ok) => run(() => expressManagerApi.post('/owner/items', { ...ref, ...payload }), ok);
 
   // margin ⇄ price: typing cost/margin recomputes the counter price; typing the price recomputes the margin
@@ -246,6 +251,15 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                 <button disabled={busy || plu === '' || Number(plu) === Number(it.plu)} onClick={() => savePlu(Number(plu))} className="px-3 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-50">Save</button>
                 {it.pluIsCustom && <button disabled={busy} onClick={() => savePlu(null)} className="px-3 py-2.5 rounded-xl border text-xs text-gray-600">Reset</button>}
               </div>
+              {canEdit && (
+                <div>
+                  <p className="text-[11px] text-gray-500 mb-1">Product name</p>
+                  <div className="flex gap-2">
+                    <input value={pname} onChange={e => setPname(e.target.value)} className={`${field} flex-1`} />
+                    {pname.trim() && pname.trim() !== it.name && <button disabled={busy} onClick={async () => { if (await confirmDialog(`Rename "${it.name}" to "${pname.trim()}"?${sharedNote}`, { okText: 'Rename', danger: false })) savePatch({ name: pname.trim() }, 'Name saved'); }} className="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save</button>}
+                  </div>
+                </div>
+              )}
               {it.isOwn && (
                 <div>
                   <p className="text-[11px] text-gray-500 mb-1">Name in Tamil & Tanglish</p>
@@ -260,11 +274,11 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
                   {desc !== (it.description || '') && <button disabled={busy} onClick={() => run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { description: desc }), 'Description saved')} className="mt-1 px-3 py-1.5 rounded-lg border text-xs font-bold">Save description</button>}
                 </div>
               )}
-              {(it.isOwn || (canEditUnit && it.productId && it.source !== 'koyambedu')) && (
+              {canEdit && (
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-gray-500 w-20">Sold per</span>
-                    <select disabled={busy} value={it.unit} onChange={async e => { const u = e.target.value; if (u !== it.unit && await confirmDialog(`Change "${it.name}" from per ${it.unit} to per ${u}?\n\nYour prices and order limits stay as they are — please check them after the change.`, { okText: 'Change unit', danger: false })) run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { unit: u }), 'Unit changed'); }} className={`${field} flex-1`}>
+                    <select disabled={busy} value={it.unit} onChange={async e => { const u = e.target.value; if (u !== it.unit && await confirmDialog(`Change "${it.name}" from per ${it.unit} to per ${u}?\n\nYour prices and order limits stay as they are — please check them after the change.${sharedNote}`, { okText: 'Change unit', danger: false })) run(() => expressManagerApi.patch(`/owner/products/${it.productId}`, { unit: u }), 'Unit changed'); }} className={`${field} flex-1`}>
                       {[...new Set([...EXPRESS_UNITS, it.unit])].map(u => <option key={u} value={u}>{u}</option>)}
                     </select>
                   </div>

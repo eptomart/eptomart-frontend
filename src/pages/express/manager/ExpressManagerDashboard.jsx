@@ -18,7 +18,7 @@ import OrderPhaseStepper from '../../../components/express/OrderPhaseStepper';
 import { STATUS_LABEL, STATUS_COLOR, nextPhase, laterPhases } from '../../../utils/expressPhases';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../../components/express/OrderSearch';
-import { OwnerOverview, OwnerCatalogTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
+import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
 import { isBluetoothSupported, connectPrinter, disconnectPrinter, isPrinterConnected, printPluList } from '../../../utils/expressThermalPrinter';
 
 const TABS = [
@@ -26,6 +26,7 @@ const TABS = [
   { key: 'products',  label: 'Products',  Icon: FiGrid },
   { key: 'inventory', label: 'Inventory', Icon: FiClipboard },
   { key: 'catalog',   label: 'Products', Icon: FiPlus },
+  { key: 'prices',    label: 'Prices', Icon: FiToggleRight },
   { key: 'staff',     label: 'POS Users', Icon: FiClipboard },
   { key: 'accounts',  label: 'Accounts', Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery', Icon: FiTruck },
@@ -35,7 +36,7 @@ const TABS = [
 
 // Which tabs each store role may open (backend enforces the same rules)
 const ROLE_TABS = {
-  owner:      ['orders', 'catalog', 'staff', 'accounts', 'delivery', 'team', 'gst'],
+  owner:      ['orders', 'catalog', 'prices', 'staff', 'accounts', 'delivery', 'team', 'gst'],
   manager:   ['orders', 'products', 'inventory'],
   accountant: ['orders', 'accounts'],
 };
@@ -172,6 +173,7 @@ export default function ExpressManagerDashboard() {
         {tab === 'products'  && <ProductsTab />}
         {tab === 'inventory' && <InventoryTab />}
         {tab === 'catalog'   && <OwnerCatalogTab />}
+        {tab === 'prices'    && <OwnerPricesTab />}
         {tab === 'staff'     && <OwnerPOSTab />}
         {tab === 'accounts'  && <OwnerAccountsTab />}
         {tab === 'delivery'  && <OwnerDeliveryTab />}

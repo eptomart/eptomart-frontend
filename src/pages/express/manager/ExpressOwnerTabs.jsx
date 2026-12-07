@@ -237,7 +237,7 @@ export function OwnerCatalogTab({ initialFilter = 'mine' }) {
       {loading ? <p className="text-sm text-gray-400">Loading catalogue…</p> : (
         <div className="grid gap-2">
           {shown.slice(0, limit).map(it => {
-            const card = <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} canEditUnit={catAdmin} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />;
+            const card = <OwnerProductCard key={`${it.source}-${it.koyambeduProductId || it.expressProductId}`} alwaysInStock={alwaysInStock} isAdmin={catAdmin} it={it} onSaved={() => { load(); loadCats(); }} uploadPhoto={uploadPhoto} categories={cats} />;
             if (!selMode) return card;
             const canPick = it.productId && (it.inStore || it.isOwn); const id = String(it.productId);
             return (
@@ -586,6 +586,95 @@ export function OwnerDeliveryTab() {
         <p className="font-bold text-sm text-gray-800 mb-2">Delivery fees & range</p>
         <DeliveryFeePanel store={store} onChanged={load} client={expressManagerApi} basePath="/owner/store" />
       </div>
+    </div>
+  );
+}
+
+// ── Prices tab: one sheet to update every item's price quickly ─────────────
+// Counter price, online price and MRP (struck-through) per item. Only changed rows are saved, all in one go.
+export function OwnerPricesTab() {
+  const [items, setItems] = useState([]); const [alwaysInStock, setAlways] = useState(false);
+  const [loading, setLoading] = useState(true); const [q, setQ] = useState('');
+  const [edits, setEdits] = useState({});   // key -> { counter, online, mrp }
+  const [saving, setSaving] = useState(false);
+  const keyOf = (i) => String(i.productId || i.koyambeduProductId || i.expressProductId);
+  const load = () => expressManagerApi.get('/owner/catalog').then(({ data }) => { setItems((data.items || []).filter(i => i.inStore)); setAlways(!!data.alwaysInStock); setEdits({}); })
+    .catch(() => toast.error('Could not load items')).finally(() => setLoading(false));
+  useEffect(() => { load(); }, []);
+
+  const cur = (i) => ({ counter: i.offlinePrice ?? '', online: i.onlinePrice ?? '', mrp: i.mrp ?? '' });
+  const val = (i, f) => { const e = edits[keyOf(i)]; return e && e[f] !== undefined ? e[f] : cur(i)[f]; };
+  const setF = (i, f, v) => setEdits(m => {
+    const k = keyOf(i); const e = { ...(m[k] || {}), [f]: v };
+    if (f === 'online' && (alwaysInStock || (m[k]?.counter === undefined && String(cur(i).counter) === String(cur(i).online)))) e.counter = v;   // one price when counter = online
+    if (f === 'counter' && alwaysInStock) e.online = v;
+    return { ...m, [k]: e };
+  });
+  const changed = items.filter(i => { const e = edits[keyOf(i)]; if (!e) return false; const c = cur(i); return ['counter', 'online', 'mrp'].some(f => e[f] !== undefined && String(e[f]) !== String(c[f])); });
+  const n = (v) => (v === '' || v == null ? NaN : Number(v));
+
+  const saveAll = async () => {
+    for (const i of changed) {
+      const on = n(val(i, 'online')), off = n(val(i, 'counter')), mrp = val(i, 'mrp');
+      if (!Number.isFinite(on) && !Number.isFinite(off)) return toast.error(`Enter a price for ${i.name}`);
+      if (Number.isFinite(on) && mrp !== '' && Number(mrp) > 0 && Number(mrp) < on) return toast.error(`${i.name}: MRP must be higher than the selling price`);
+    }
+    setSaving(true); let ok = 0; const bad = [];
+    for (const i of changed) {
+      const ref = i.source === 'koyambedu' ? { koyambeduProductId: i.koyambeduProductId } : { expressProductId: i.expressProductId };
+      const on = n(val(i, 'online')), off = n(val(i, 'counter')), mrp = val(i, 'mrp');
+      try {
+        await expressManagerApi.post('/owner/items', { ...ref,
+          ...(Number.isFinite(off) ? { offlinePrice: off } : {}), ...(Number.isFinite(on) ? { onlinePrice: on } : {}),
+          mrp: mrp === '' ? null : Number(mrp) });
+        ok++;
+      } catch (e) { bad.push(`${i.name}: ${errMsg(e, 'failed')}`); }
+    }
+    setSaving(false);
+    if (ok) toast.success(`${ok} price${ok > 1 ? 's' : ''} updated`);
+    if (bad.length) toast.error(bad.slice(0, 3).join('\n'));
+    load();
+  };
+
+  const t = q.trim().toLowerCase();
+  const shown = items.filter(i => !t || `${i.name} ${i.nameTamil || ''} ${i.nameTanglish || ''} ${i.category || ''}`.toLowerCase().includes(t));
+  const inp = 'w-full border rounded-lg px-2 py-1.5 text-sm text-right';
+  return (
+    <div className="pb-24">
+      <div className="flex items-center gap-2 mb-3">
+        <div className="relative flex-1"><FiSearch className="absolute left-3 top-3 text-gray-400" size={15} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search items…" className="w-full border rounded-xl pl-9 pr-3 py-2.5 text-sm" /></div>
+      </div>
+      <div className="bg-white border rounded-xl overflow-hidden">
+        <div className="grid grid-cols-[1fr_72px_72px_72px] gap-2 px-3 py-2 bg-gray-50 text-[10px] font-bold uppercase text-gray-500 sticky top-0">
+          <span>Item</span><span className="text-right">{alwaysInStock ? 'Price ₹' : 'Counter ₹'}</span><span className="text-right">{alwaysInStock ? '' : 'Online ₹'}</span><span className="text-right">MRP ₹</span>
+        </div>
+        {loading ? <p className="p-4 text-sm text-gray-400">Loading…</p> : shown.length === 0 ? <p className="p-4 text-sm text-gray-400">No items in your store yet.</p> : (
+          <div className="divide-y">
+            {shown.map(i => {
+              const dirty = changed.includes(i);
+              return (
+                <div key={keyOf(i)} className={`grid grid-cols-[1fr_72px_72px_72px] gap-2 px-3 py-2 items-center ${dirty ? 'bg-amber-50' : ''}`}>
+                  <div className="min-w-0"><p className="text-sm font-semibold text-gray-800 truncate">{i.name}</p><p className="text-[10px] text-gray-400">per {i.unit}{i.category ? ` · ${i.category}` : ''}</p></div>
+                  <input type="number" min="0" inputMode="decimal" value={alwaysInStock ? val(i, 'online') : val(i, 'counter')} onChange={e => setF(i, alwaysInStock ? 'online' : 'counter', e.target.value)} className={inp} />
+                  {alwaysInStock ? <span /> : <input type="number" min="0" inputMode="decimal" value={val(i, 'online')} onChange={e => setF(i, 'online', e.target.value)} className={inp} />}
+                  <input type="number" min="0" inputMode="decimal" placeholder="—" value={val(i, 'mrp')} onChange={e => setF(i, 'mrp', e.target.value)} className={inp} />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <p className="text-[11px] text-gray-400 mt-2">MRP is the struck-through price customers see (must be higher than the selling price). Leave it blank for no discount tag.</p>
+      {changed.length > 0 && (
+        <div className="fixed left-0 right-0 bottom-0 z-[9970] above-bottom-nav bg-white border-t shadow-2xl p-3 flex items-center justify-between max-w-4xl mx-auto">
+          <span className="text-sm font-bold text-gray-700">{changed.length} changed</span>
+          <div className="flex gap-2">
+            <button onClick={() => setEdits({})} className="px-3 py-2 rounded-lg border text-sm">Discard</button>
+            <button disabled={saving} onClick={saveAll} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{saving ? 'Saving…' : `Save ${changed.length} price${changed.length > 1 ? 's' : ''}`}</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

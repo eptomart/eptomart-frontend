@@ -23,7 +23,7 @@ import CategoryPicker from '../../components/express/CategoryPicker';
 import BulkUpload from '../../components/express/BulkUpload';
 import OrderMapPin from '../../components/express/OrderMapPin';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
-import { OwnerCatalogTab } from '../express/manager/ExpressOwnerTabs';
+import { OwnerCatalogTab, OwnerPricesTab } from '../express/manager/ExpressOwnerTabs';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../components/express/StoreDeliveryPanels';
 import { isBluetoothSupported, connectPrinter, disconnectPrinter, isPrinterConnected, printPluList, printReceipt } from '../../utils/expressThermalPrinter';
 
@@ -1576,6 +1576,7 @@ function StoreOwnerPanel({ store }) {
 const WS_TABS = [
   { key: 'people',    label: 'Owner & POS Users' },
   { key: 'products',  label: 'Products' },
+  { key: 'prices',    label: 'Prices' },
   { key: 'create',    label: 'Create Combo' },
   { key: 'expenses',  label: 'Expenses' },
   { key: 'requests',  label: 'Stock Requests' },
@@ -1602,6 +1603,12 @@ function StoreProductsPanel({ store, canBulk = false }) {
       <OwnerCatalogTab />
     </div>
   );
+}
+
+function StorePricesPanel({ store }) {
+  useState(() => { setActAsStore(store); return true; });
+  useEffect(() => { setActAsStore(store); return () => { if (getActAsStore()?._id === store._id) clearActAsStore(); }; }, [store]);
+  return <OwnerPricesTab />;
 }
 
 function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = false }) {
@@ -1649,6 +1656,7 @@ function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = fals
             </div>
           )}
           {sub === 'products' && <StoreProductsPanel key={store._id} store={store} canBulk={canBulk} />}
+          {sub === 'prices'   && <StorePricesPanel key={store._id} store={store} />}
           {sub === 'create'   && <CreateProductTab key={store._id} storeId={store._id} />}
           {sub === 'expenses' && <ExpensesTab key={store._id} stores={[store]} />}
           {sub === 'requests' && <InventoryRequestsTab key={store._id} storeId={store._id} />}
