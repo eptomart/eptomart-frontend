@@ -61,9 +61,9 @@ export default function OwnerProductCard({ it, onSaved, uploadPhoto, categories 
 
   const ref = it.source === 'koyambedu' ? { koyambeduProductId: it.koyambeduProductId } : { expressProductId: it.expressProductId };
   const run = async (fn, ok) => { setBusy(true); try { await fn(); if (ok) toast.success(ok); onSaved(); } catch (e) { toast.error(errMsg(e, 'Failed')); } finally { setBusy(false); } };
-  // own product → free edit; shared product → owner gets a private copy on first edit; admin edits the product itself; Koyambedu items → admin only
-  const canEdit = !!it.isOwn || !!(it.productId && it.inStore && (isAdmin || it.source !== 'koyambedu'));
-  const sharedNote = it.isOwn ? '' : (isAdmin ? '\n\nThis is a shared product — the change applies to EVERY store that sells it.' : '\n\nThis makes your own copy of the product; other stores keep the original.');
+  // Every store is independent: editing a shared item (name / unit) gives THIS store its own copy; other stores keep the original.
+  const canEdit = !!it.isOwn || !!(it.productId && it.inStore);
+  const sharedNote = it.isOwn ? '' : '\n\nThis makes your store\'s own copy of the product — other stores are not affected.';
   const [pname, setPname] = useState(it.name || '');
   const savePatch = (payload, ok, what) => run(async () => { await expressManagerApi.patch(`/owner/products/${it.productId}`, payload); }, ok);
   const post = (payload, ok) => run(() => expressManagerApi.post('/owner/items', { ...ref, ...payload }), ok);
