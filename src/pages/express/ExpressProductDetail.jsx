@@ -221,7 +221,7 @@ export default function ExpressProductDetail() {
         <div className="above-bottom-nav fixed left-0 right-0 bottom-0 bg-white border-t shadow-2xl z-[9970] p-4">
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] text-gray-400 leading-none">{isKg ? `${weightKg} kg` : (minOrderQty > 1 ? `min ${minOrderQty}` : 'each')} · ₹{pricePerUnit}/{product.unit}</p>
+              <p className={`text-[10px] leading-none ${qtyInCart > 0 ? 'text-emerald-600 font-bold' : 'text-gray-400'}`}>{qtyInCart > 0 ? '✓ In your cart' : (isKg ? `${weightKg} kg` : (minOrderQty > 1 ? `min ${minOrderQty}` : 'each'))}{qtyInCart > 0 ? '' : ` · ₹${pricePerUnit}/${product.unit}`}</p>
               <p className="font-black text-base text-gray-800 flex items-center gap-1.5">
                 <span>₹{total}</span>
                 {showDiscount && <span className="text-xs font-semibold text-gray-300 line-through">₹{mrpTotal}</span>}
@@ -233,11 +233,16 @@ export default function ExpressProductDetail() {
                 {cartLoading ? <><span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : <><FiShoppingCart size={16} /> Add to Cart</>}
               </button>
             ) : (
-              <div className="flex items-center justify-between bg-indigo-50 rounded-xl px-3 py-2.5 gap-4">
-                <button onClick={() => handleQtyChange(-1)} disabled={cartLoading} className="text-indigo-700 disabled:opacity-40"><FiMinus size={16} /></button>
-                <span className="font-bold text-base text-indigo-900">{qtyInCart}{isKg ? ' kg' : ''}</span>
-                <button onClick={() => handleQtyChange(1)} disabled={cartLoading || qtyInCart >= effectiveMax} className="text-indigo-700 disabled:opacity-40"><FiPlus size={16} /></button>
-              </div>
+              <>
+                <div className="flex items-center justify-between bg-indigo-50 rounded-xl px-3 py-2.5 gap-3">
+                  <button onClick={() => handleQtyChange(-1)} disabled={cartLoading} className="text-indigo-700 disabled:opacity-40"><FiMinus size={16} /></button>
+                  <span className="font-bold text-base text-indigo-900">{qtyInCart}{isKg ? ' kg' : ''}</span>
+                  <button onClick={() => handleQtyChange(1)} disabled={cartLoading || qtyInCart >= effectiveMax} className="text-indigo-700 disabled:opacity-40"><FiPlus size={16} /></button>
+                </div>
+                <Link to="/cart" className="flex items-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm active:scale-95 transition whitespace-nowrap">
+                  <FiShoppingCart size={16} /> View Cart
+                </Link>
+              </>
             )}
           </div>
         </div>
