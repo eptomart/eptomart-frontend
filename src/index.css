@@ -853,25 +853,29 @@
   .xh-anim .xh-hero, .xh-anim .xh-blink, .xh-anim .xh-pop, .xh-anim .xh-ring, .xh-anim .xh-float, .xh-anim .xh-flame, .xh-anim .xh-shimmer { animation: none !important; opacity: 1 !important; }
 }
 
-/* ── Festive mascot: Santa's sleigh flies right → left, tap for a surprise ───────── */
-@keyframes xm-fly   { 0% { transform: translate3d(calc(100vw + 20px), 0, 0); } 30% { transform: translate3d(70vw, -16px, 0); } 60% { transform: translate3d(35vw, 12px, 0); } 100% { transform: translate3d(-340px, -6px, 0); } }
-@keyframes xm-bob   { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
-@keyframes xm-gallop { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
-@keyframes xm-twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
-@keyframes xm-pop   { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-90px) scale(1.2); opacity: 0; } }
-.xm-fly { position: fixed; left: 0; top: 16%; z-index: 9960; background: none; border: 0; padding: 6px; cursor: pointer; animation-name: xm-fly; animation-timing-function: ease-in-out; animation-fill-mode: forwards; -webkit-tap-highlight-color: transparent; will-change: transform; }
-.xm-rig { position: relative; display: inline-flex; align-items: flex-end; font-size: 34px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
-.xm-deer { display: inline-block; animation: xm-gallop .45s ease-in-out infinite; }
-.xm-deer2 { animation-delay: .22s; margin-left: -6px; }
-.xm-sled { position: relative; display: inline-block; margin-left: 2px; font-size: 44px; animation: xm-bob 1.1s ease-in-out infinite; }
-.xm-santa { position: absolute; left: 10px; top: -17px; font-size: 28px; }
-.xm-gift { position: absolute; right: 2px; top: -6px; font-size: 18px; }
-.xm-trail { position: absolute; left: 100%; top: 4px; display: flex; gap: 2px; font-size: 16px; }
-.xm-trail i { font-style: normal; opacity: 0; animation: xm-twinkle 1s ease-in-out infinite; }
-.xm-trail i:nth-child(2) { animation-delay: .25s; } .xm-trail i:nth-child(3) { animation-delay: .5s; } .xm-trail i:nth-child(4) { animation-delay: .75s; }
+/* ── Festive mascot: Santa pops up mid-screen holding a "Tap me for gifts" board ───── */
+@keyframes xm-in    { 0% { transform: translate(-50%, 60vh) scale(.5) rotate(-8deg); opacity: 0; } 60% { transform: translate(-50%, -54%) scale(1.08) rotate(3deg); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } }
+@keyframes xm-out   { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -140%) scale(.4) rotate(10deg); opacity: 0; } }
+@keyframes xm-idle  { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes xm-sign  { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes xm-ping  { 0% { transform: scale(.7); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes xm-twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes xm-pop   { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-110px) scale(1.2); opacity: 0; } }
+.xm-santa-wrap { position: fixed; left: 50%; top: 50%; z-index: 9960; width: 170px; padding: 0; background: none; border: 0; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; transform: translate(-50%, -50%); }
+.xm-santa-wrap.xm-in  { animation: xm-in .9s cubic-bezier(.2,.9,.3,1.2) forwards; }
+.xm-santa-wrap.xm-out { animation: xm-out .6s ease-in forwards; }
+.xm-glow { position: absolute; left: 50%; top: 38%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 9999px; background: radial-gradient(circle, rgba(255,214,102,.75), rgba(255,214,102,0) 70%); animation: xm-ping 1.6s ease-out infinite; }
+.xm-santa-face { position: relative; display: block; font-size: 112px; line-height: 1; animation: xm-idle 1.8s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+.xm-sign { position: relative; display: inline-flex; flex-direction: column; align-items: center; margin-top: -6px; padding: 7px 14px 8px; border-radius: 12px; background: linear-gradient(#fff8e1, #ffe9a8); border: 3px solid #8d5a2b; color: #b71c1c; line-height: 1.05; box-shadow: 0 8px 14px rgba(0,0,0,.28); transform-origin: 50% 0; animation: xm-sign 1.6s ease-in-out infinite; }
+.xm-sign::before { content: ''; position: absolute; left: 50%; top: -14px; width: 6px; height: 14px; margin-left: -3px; background: #8d5a2b; border-radius: 3px; }
+.xm-sign b { font-size: 18px; font-weight: 900; letter-spacing: .3px; }
+.xm-sign i { font-size: 13px; font-weight: 800; font-style: normal; color: #2e7d32; text-transform: uppercase; letter-spacing: 1px; }
+.xm-sign-gift { position: absolute; right: -14px; bottom: -12px; font-size: 26px; transform: rotate(14deg); }
+.xm-sp { position: absolute; font-size: 20px; opacity: 0; animation: xm-twinkle 1.4s ease-in-out infinite; }
+.xm-sp1 { left: 4px; top: 6px; } .xm-sp2 { right: 0; top: 20px; animation-delay: .35s; } .xm-sp3 { left: -4px; top: 70px; animation-delay: .7s; } .xm-sp4 { right: 6px; top: 84px; animation-delay: 1s; }
 .xm-burst { position: fixed; z-index: 9961; width: 0; height: 0; pointer-events: none; }
-.xm-burst span { position: absolute; left: -10px; top: -10px; font-size: 20px; animation: xm-pop 1.2s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .xm-fly, .xm-burst { display: none !important; } }
+.xm-burst span { position: absolute; left: -10px; top: -10px; font-size: 24px; animation: xm-pop 1.3s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .xm-santa-wrap, .xm-burst { display: none !important; } }
 
 @keyframes xm-wiggle { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 .xm-logo-emoji { display: inline-block; animation: xm-wiggle 2.4s ease-in-out infinite; }
