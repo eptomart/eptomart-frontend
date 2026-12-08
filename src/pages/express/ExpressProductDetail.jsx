@@ -32,13 +32,27 @@ const weightOptionsFor = (minOrderQty) => {
 export default function ExpressProductDetail() {
   const { productId } = useParams();
   const navigate = useNavigate();
-  const { selectedStore, cart, fetchCart, addToCart, updateItem, loading: cartLoading } = useExpressCart();
+  const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, loading: cartLoading } = useExpressCart();
+  // A shared link carries the sharer's store (?store=ID) so the recipient lands straight on the product — no login or location step needed
+  const storeParam = new URLSearchParams(window.location.search).get('store');
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [weightKg, setWeightKg] = useState(null);
 
+  // Shared-link visitor with no store (or a different one): adopt the store from the link using the PUBLIC stores list
+  const [resolvingStore, setResolvingStore] = useState(!!storeParam && storeParam !== selectedStore?._id);
   useEffect(() => {
+    if (!storeParam || storeParam === selectedStore?._id) { setResolvingStore(false); return; }
+    api.get('/express/active-stores').then(({ data }) => {
+      const st = (data.stores || []).find(s => String(s._id) === String(storeParam));
+      if (st) setSelectedStore(st);
+    }).catch(() => {}).finally(() => setResolvingStore(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storeParam]);
+
+  useEffect(() => {
+    if (resolvingStore) return;
     if (!selectedStore?._id) {
       navigate('/express/location');
       return;
@@ -54,7 +68,7 @@ export default function ExpressProductDetail() {
       .finally(() => setLoading(false));
     fetchCart();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedStore, productId]);
+  }, [selectedStore, productId, resolvingStore]);
 
   if (loading) {
     return (
@@ -92,7 +106,11 @@ export default function ExpressProductDetail() {
   const mrpTotal = mrp ? (isKg ? Math.round(mrp * packKg) : mrp) : null;
   const showDiscount = mrp > pricePerUnit;
 
-  const handleAdd = () => addToCart(product._id, isKg ? packKg : minOrderQty);
+  // Logged-out visitors (e.g. from a shared link) are taken to login and brought straight back to this product
+  const handleAdd = () => {
+    if (!localStorage.getItem('eptomart_token')) { toast('Please log in to add this to your cart'); navigate('/login', { state: { from: `${window.location.pathname}${window.location.search}` } }); return; }
+    return addToCart(product._id, isKg ? packKg : minOrderQty);
+  };
   // Capped at min(stockQty, maxOrderQty) — see the matching fix in
   // ExpressShop.jsx's own +/- stepper for why (previously nothing stopped a
   // customer from stepping past what was actually in stock/allowed here
@@ -163,7 +181,7 @@ export default function ExpressProductDetail() {
             </span>
           )}
           <h1 className="font-extrabold text-gray-900 text-xl leading-tight">{product.name}</h1>
-          <button type="button" onClick={() => shareOnWhatsApp(`${product.name} — Eptomart\n${window.location.href}`)} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold active:scale-95">Share on WhatsApp</button>
+          <button type="button" onClick={() => shareOnWhatsApp(`${product.name} — Eptomart Express\n${window.location.origin}/express/product/${productId}${selectedStore?._id ? `?store=${selectedStore._id}` : ''}`)} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold active:scale-95">Share on WhatsApp</button>
           <p className="font-black text-2xl text-indigo-700 mt-2 flex items-center gap-2 flex-wrap">
             <span>₹{pricePerUnit}<span className="text-sm font-semibold text-gray-400">/{product.unit}</span></span>
             {showDiscount && (
