@@ -22,9 +22,9 @@ const TEMPLATES = [
   { name: 'Tamil New Year', secondary: '#2e7d32', badge: '🌺 Puthandu', logoEmoji: '🌺', ornament: '🥭', lights: false, iconTint: true, emoji: '🌺', primary: '#e65100', accent: '#2e7d32', dark: '#2b1305', pageBg: '#fff8f1', effect: 'flowers', text: 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துகள்! Happy Tamil New Year' },
   { name: 'Navratri', secondary: '#f57c00', badge: '🪷 Navratri', logoEmoji: '🪷', ornament: '✨', lights: true, iconTint: true, emoji: '🪷', primary: '#d81b60', accent: '#f57c00', dark: '#2b0a18', pageBg: '#fff6f9', effect: 'sparkle', text: 'Happy Navratri! Fresh fruits for your vrat' },
 ];
-const blank = { name: '', emoji: '🎉', primary: '#f4941c', accent: '#4f46e5', dark: '#0b1928', pageBg: '', secondary: '', badge: '', logoEmoji: '', ornament: '', lights: false, iconTint: false, bannerText: '', bannerLink: '', bannerEnabled: true, effect: 'none', effectIntensity: 'low', mascot: 'none', mascotMessage: '', autoApply: false, startAt: '', endAt: '' };
+const blank = { name: '', emoji: '🎉', primary: '#f4941c', accent: '#4f46e5', dark: '#0b1928', pageBg: '', secondary: '', badge: '', logoEmoji: '', ornament: '', lights: false, iconTint: false, bannerText: '', bannerLink: '', bannerEnabled: true, effect: 'none', effectIntensity: 'low', mascot: 'none', mascotImage: '', mascotMessage: '', autoApply: false, startAt: '', endAt: '' };
 const toLocal = (d) => { if (!d) return ''; const x = new Date(d); const p = (n) => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };
-const FEST = (f) => ({ mascot: f.mascot || 'none', mascotMessage: f.mascotMessage || '', secondary: f.secondary, badge: f.badge, logoEmoji: f.logoEmoji, ornament: f.ornament, lights: f.lights, iconTint: f.iconTint });
+const FEST = (f) => ({ mascot: f.mascot || 'none', mascotImage: f.mascotImage || '', mascotMessage: f.mascotMessage || '', secondary: f.secondary, badge: f.badge, logoEmoji: f.logoEmoji, ornament: f.ornament, lights: f.lights, iconTint: f.iconTint });
 const toTheme = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, ...FEST(f), effect: f.effect, effectIntensity: f.effectIntensity,
   banner: { enabled: f.bannerEnabled, text: f.bannerText, link: f.bannerLink } });
 
@@ -43,7 +43,7 @@ export default function Themes() {
   useEffect(() => { load(); }, []);
 
   const startNew = (tpl) => { setEditId(null); setForm(tpl ? { ...blank, ...tpl, bannerText: tpl.text } : { ...blank }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const startEdit = (t) => { setEditId(t._id); setForm({ name: t.name, emoji: t.emoji, primary: t.primary, accent: t.accent, dark: t.dark, pageBg: t.pageBg || '', secondary: t.secondary || '', badge: t.badge || '', logoEmoji: t.logoEmoji || '', ornament: t.ornament || '', lights: !!t.lights, iconTint: !!t.iconTint, mascot: t.mascot || 'none', mascotMessage: t.mascotMessage || '', bannerText: t.banner?.text || '', bannerLink: t.banner?.link || '', bannerEnabled: t.banner?.enabled !== false, effect: t.effect, effectIntensity: t.effectIntensity, autoApply: !!t.autoApply, startAt: toLocal(t.startAt), endAt: toLocal(t.endAt) }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const startEdit = (t) => { setEditId(t._id); setForm({ name: t.name, emoji: t.emoji, primary: t.primary, accent: t.accent, dark: t.dark, pageBg: t.pageBg || '', secondary: t.secondary || '', badge: t.badge || '', logoEmoji: t.logoEmoji || '', ornament: t.ornament || '', lights: !!t.lights, iconTint: !!t.iconTint, mascot: t.mascot || 'none', mascotImage: t.mascotImage || '', mascotMessage: t.mascotMessage || '', bannerText: t.banner?.text || '', bannerLink: t.banner?.link || '', bannerEnabled: t.banner?.enabled !== false, effect: t.effect, effectIntensity: t.effectIntensity, autoApply: !!t.autoApply, startAt: toLocal(t.startAt), endAt: toLocal(t.endAt) }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const payload = (f) => ({ name: f.name, emoji: f.emoji, primary: f.primary, accent: f.accent, dark: f.dark, pageBg: f.pageBg, ...FEST(f), effect: f.effect, effectIntensity: f.effectIntensity,
     banner: { enabled: f.bannerEnabled, text: f.bannerText, link: f.bannerLink }, autoApply: f.autoApply, startAt: f.startAt || null, endAt: f.endAt ? `${f.endAt}T23:59:59` : null });
   const save = async (e) => {
@@ -148,6 +148,9 @@ export default function Themes() {
           <div className="rounded-xl border p-3 grid sm:grid-cols-2 gap-3">
             <label className="text-xs font-semibold text-gray-500">Festive mascot
               <select value={form.mascot} onChange={F('mascot')} className={`${field} mt-1`}><option value="none">None</option><option value="santa">🎅 Santa sleigh (flies across now and then)</option></select></label>
+            <label className="text-xs font-semibold text-gray-500 sm:col-span-2">Your own Santa artwork (optional)
+              <input value={form.mascotImage} onChange={F('mascotImage')} placeholder="https://… transparent PNG/WebP of your own Santa (replaces the built-in one)" className={`${field} mt-1`} />
+              <span className="block text-[10px] font-normal text-gray-400 mt-0.5">Made with an AI image tool or a designer, background removed, about 600px wide. Leave blank to use the built-in Santa.</span></label>
             <label className="text-xs font-semibold text-gray-500">Message when tapped
               <input value={form.mascotMessage} onChange={F('mascotMessage')} maxLength={120} placeholder="🎁 Merry Christmas! Use code XMAS10" className={`${field} mt-1`} /></label>
           </div>
