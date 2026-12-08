@@ -58,7 +58,7 @@ function SantaArt() {
   );
 }
 
-export default function FestiveMascot({ message, image }) {
+export default function FestiveMascot({ message, image, preview = false }) {
   const [phase, setPhase] = useState('off');   // off | in | out
   const [bursts, setBursts] = useState([]);
   const count = useRef(0); const timers = useRef([]);
@@ -66,17 +66,19 @@ export default function FestiveMascot({ message, image }) {
 
   useEffect(() => {
     if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    try { count.current = Number(sessionStorage.getItem('xm_count') || 0); } catch { /* ignore */ }
+    // Previewing a theme: show Santa straight away and ignore the per-visit limit so the admin can see him
+    const cap = preview ? 999 : MAX_PER_SESSION;
+    if (!preview) { try { count.current = Number(sessionStorage.getItem('xm_count') || 0); } catch { /* ignore */ } }
     const schedule = (ms) => later(() => {
       if (document.hidden) return schedule(15000);
-      if (count.current >= MAX_PER_SESSION) return;
-      count.current += 1; try { sessionStorage.setItem('xm_count', String(count.current)); } catch { /* ignore */ }
+      if (count.current >= cap) return;
+      count.current += 1; if (!preview) try { sessionStorage.setItem('xm_count', String(count.current)); } catch { /* ignore */ }
       setPhase('in');
       later(() => leave(), STAY_MS);
     }, ms);
-    const leave = () => { setPhase('out'); later(() => { setPhase('off'); if (count.current < MAX_PER_SESSION) schedule(GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0])); }, 600); };
+    const leave = () => { setPhase('out'); later(() => { setPhase('off'); if (count.current < cap) schedule(preview ? 12000 : GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0])); }, 600); };
     leaveRef.current = leave;
-    schedule(FIRST_MS);
+    schedule(preview ? 1200 : FIRST_MS);
     return () => timers.current.forEach(clearTimeout);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
