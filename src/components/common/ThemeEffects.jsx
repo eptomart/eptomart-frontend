@@ -32,12 +32,12 @@ export default function ThemeEffects({ effect, intensity = 'low' }) {
 
   if (!items.length) return null;
   return (
-    <div className={`fx-layer ${paused ? 'fx-paused' : ''}`} aria-hidden="true">
+    <div className={`fx-layer ${effect === 'snow' ? 'fx-snow' : ''} ${paused ? 'fx-paused' : ''}`} aria-hidden="true">
       {items.map(p => (
         <span key={p.id} className={`fx-p ${p.up ? 'fx-up' : ''}`}
           style={{ left: `${p.left}%`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, fontSize: p.size, '--fx-drift': `${p.drift}px`, '--fx-spin': `${p.spin}deg`,
-            ...(p.glyph ? {} : { width: p.size, height: p.size * 0.55, background: p.color, borderRadius: 2 }) }}>
-          {p.glyph}
+            ...(effect === 'snow' && p.id % 2 === 1 ? { width: p.size * 0.55, height: p.size * 0.55, background: '#fff', borderRadius: '50%', boxShadow: '0 0 4px 1px rgba(255,255,255,.9), 0 0 0 1px rgba(150,180,225,.45)' } : (p.glyph ? {} : { width: p.size, height: p.size * 0.55, background: p.color, borderRadius: 2 })) }}>
+          {effect === 'snow' && p.id % 2 === 1 ? null : p.glyph}
         </span>
       ))}
     </div>

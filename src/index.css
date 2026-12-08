@@ -880,3 +880,7 @@
 @keyframes xm-wiggle { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 .xm-logo-emoji { display: inline-block; animation: xm-wiggle 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .xm-logo-emoji { animation: none; } }
+
+/* Snow: crisp white flakes with a soft blue edge so they read on light AND dark pages */
+.fx-layer.fx-snow { opacity: .95; }
+.fx-snow .fx-p { color: #fff; text-shadow: 0 0 2px rgba(110,150,215,.95), 0 0 5px rgba(110,150,215,.55), 0 1px 1px rgba(80,110,170,.5); }
