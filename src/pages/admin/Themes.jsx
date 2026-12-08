@@ -151,6 +151,8 @@ export default function Themes() {
             <label className="text-xs font-semibold text-gray-500 sm:col-span-2">Your own Santa artwork (optional)
               <input value={form.mascotImage} onChange={F('mascotImage')} placeholder="https://… transparent PNG/WebP of your own Santa (replaces the built-in one)" className={`${field} mt-1`} />
               <span className="block text-[10px] font-normal text-gray-400 mt-0.5">Made with an AI image tool or a designer, background removed, about 600px wide. Leave blank to use the built-in Santa.</span></label>
+            <div className="sm:col-span-2"><button type="button" onClick={() => { setPreview({ ...toTheme(form), mascot: 'santa' }); window.location.assign('/?santa=1'); }} className="px-3 py-2 rounded-lg border-2 border-red-300 text-red-700 text-xs font-bold">🎅 Test Santa now (opens home)</button>
+              <span className="text-[10px] text-gray-400 ml-2">Shows Santa within a second, even if the phone has “reduce motion” on.</span></div>
             <label className="text-xs font-semibold text-gray-500">Message when tapped
               <input value={form.mascotMessage} onChange={F('mascotMessage')} maxLength={120} placeholder="🎁 Merry Christmas! Use code XMAS10" className={`${field} mt-1`} /></label>
           </div>

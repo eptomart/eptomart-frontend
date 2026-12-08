@@ -30,8 +30,11 @@ export default function FestivalTheme() {
     return () => { off = true; };
   }, []);
 
-  if (!theme) return null;
+  // ?santa=1 forces Santa on (for testing, even without a live theme)
+  const forceSanta = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('santa') === '1';
+  if (!theme && !forceSanta) return null;
   const preview = !!getPreview();
+  if (!theme) return <FestiveMascot preview force />;   // ?santa=1 with no live theme: just test Santa
   return (
     <>
       {preview && (
@@ -43,7 +46,7 @@ export default function FestivalTheme() {
       {!plainScreen(pathname) && <ThemeBanner theme={theme} />}
       {/* falling effect only on the landing screens — never over product lists, carts or checkout */}
       {['/', '/express', '/koyambedu'].includes(pathname.replace(/\/+$/, '') || '/') && <ThemeEffects effect={theme.effect} intensity={theme.effectIntensity} />}
-      {!plainScreen(pathname) && theme.mascot === 'santa' && <FestiveMascot message={theme.mascotMessage} image={theme.mascotImage} preview={preview} />}
+      {!plainScreen(pathname) && (theme.mascot === 'santa' || forceSanta) && <FestiveMascot message={theme.mascotMessage} image={theme.mascotImage} preview={preview || forceSanta} force={forceSanta} />}
     </>
   );
 }

@@ -58,14 +58,14 @@ function SantaArt() {
   );
 }
 
-export default function FestiveMascot({ message, image, preview = false }) {
+export default function FestiveMascot({ message, image, preview = false, force = false }) {
   const [phase, setPhase] = useState('off');   // off | in | out
   const [bursts, setBursts] = useState([]);
   const count = useRef(0); const timers = useRef([]);
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.current.push(t); return t; };
 
   useEffect(() => {
-    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (typeof window === 'undefined' || (!force && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return undefined;
     // Previewing a theme: show Santa straight away and ignore the per-visit limit so the admin can see him
     const cap = preview ? 999 : MAX_PER_SESSION;
     if (!preview) { try { count.current = Number(sessionStorage.getItem('xm_count') || 0); } catch { /* ignore */ } }
@@ -97,7 +97,7 @@ export default function FestiveMascot({ message, image, preview = false }) {
   return (
     <>
       {phase !== 'off' && (
-        <button type="button" onClick={tap} aria-label="Santa — tap me for gifts" className={`xm-santa-wrap ${phase === 'out' ? 'xm-out' : 'xm-in'}`}>
+        <button type="button" onClick={tap} aria-label="Santa — tap me for gifts" className={`xm-santa-wrap ${force ? 'xm-force' : ''} ${phase === 'out' ? 'xm-out' : 'xm-in'}`}>
           <span className="xm-glow" aria-hidden="true" />
           <span className="xm-sp xm-sp1" aria-hidden="true">✨</span><span className="xm-sp xm-sp2" aria-hidden="true">⭐</span>
           <span className="xm-sp xm-sp3" aria-hidden="true">❄️</span><span className="xm-sp xm-sp4" aria-hidden="true">✨</span>

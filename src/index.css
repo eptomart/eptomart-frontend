@@ -875,7 +875,7 @@
 .xm-sp1 { left: 4px; top: 6px; } .xm-sp2 { right: 0; top: 20px; animation-delay: .35s; } .xm-sp3 { left: -4px; top: 70px; animation-delay: .7s; } .xm-sp4 { right: 6px; top: 84px; animation-delay: 1s; }
 .xm-burst { position: fixed; z-index: 9961; width: 0; height: 0; pointer-events: none; }
 .xm-burst span { position: absolute; left: -10px; top: -10px; font-size: 24px; animation: xm-pop 1.3s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .xm-santa-wrap, .xm-burst { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .xm-santa-wrap:not(.xm-force), .xm-burst { display: none !important; } }
 
 @keyframes xm-wiggle { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 .xm-logo-emoji { display: inline-block; animation: xm-wiggle 2.4s ease-in-out infinite; }
