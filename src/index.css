@@ -923,3 +923,7 @@
 .xm-custom { width: 190px; max-height: 230px; }
 .xm-santa-wrap { width: 190px; }
 .xm-sp { display: none; }
+
+/* Santa: a bit smaller, standing right on top of the bottom bar */
+.xm-santa-wrap { width: 150px; bottom: calc(var(--bottom-nav-h, 0px) - 6px); }
+.xm-custom { width: 150px; max-height: 180px; }
