@@ -917,3 +917,9 @@
 .xm-code { display: block; width: 100%; padding: 10px 8px; border-radius: 14px; border: 2px dashed #c62828; background: #fff; font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #c62828; font-family: ui-monospace, Menlo, monospace; }
 .xm-code span { display: block; font-size: 10px; letter-spacing: .5px; font-weight: 700; color: #888; font-family: system-ui, sans-serif; }
 .xm-card-fine { font-size: 11px; color: #777; margin-top: 8px; }
+
+/* Santa artwork is itself animated (GIF-style) — keep him steady: no bobbing/tilting */
+.xm-art, .xm-custom { animation: none !important; transform: none; }
+.xm-custom { width: 190px; max-height: 230px; }
+.xm-santa-wrap { width: 190px; }
+.xm-sp { display: none; }

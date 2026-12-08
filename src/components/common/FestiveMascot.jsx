@@ -9,7 +9,7 @@ const STAY_MS = 15000;             // how long he waits to be tapped
 const FIRST_MS = 1000;             // first appearance after load
 const GAP_MS = [50000, 90000];     // random wait between visits
 const MAX_PER_SESSION = 4;
-const DEFAULT_ART = '/santa-gift.png';
+const DEFAULT_ART = '/santa-gift.webp';
 const WISH = '🎅 Ho ho ho! Merry Christmas from Eptomart!';
 
 const copyText = async (txt) => {
