@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 const STAY_MS = 9000;              // how long he waits to be tapped
-const FIRST_MS = 6000;             // first appearance after load
+const FIRST_MS = 1500;             // first appearance after load
 const GAP_MS = [50000, 90000];     // random wait between visits
 const MAX_PER_SESSION = 4;
 
