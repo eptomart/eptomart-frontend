@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 
-const STAY_MS = 12000;             // how long he waits to be tapped
-const FIRST_MS = 1500;             // first appearance after load
+const STAY_MS = 15000;             // how long he waits to be tapped
+const FIRST_MS = 1000;             // first appearance after load
 const GAP_MS = [50000, 90000];     // random wait between visits
 const MAX_PER_SESSION = 4;
 const DEFAULT_ART = '/santa-gift.png';
