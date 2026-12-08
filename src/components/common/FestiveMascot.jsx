@@ -8,28 +8,15 @@ const FIRST_MS = 7000;             // first appearance after load
 const GAP_MS = [45000, 80000];     // random wait between flights
 const MAX_PER_SESSION = 5;
 
+// Made from native emoji (crisp, polished art on iPhone and Android): reindeer lead, Santa rides the sleigh, sparkles trail behind.
+// Flies right → left so the reindeer face the way they travel.
 const Sleigh = () => (
-  <svg viewBox="0 0 260 110" width="190" height="80" aria-hidden="true" style={{ display: 'block', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.25))' }}>
-    {/* reindeer */}
-    <g>
-      <ellipse cx="42" cy="62" rx="20" ry="11" fill="#8d5a2b" /><circle cx="22" cy="52" r="8" fill="#8d5a2b" /><circle cx="15" cy="52" r="3.2" fill="#e53935" className="xm-nose" />
-      <path d="M22 45 l-5 -12 m5 12 l6 -11 M16 38 l-7 -3" stroke="#5d3a1a" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <g className="xm-legs"><path d="M34 70 l-6 18 M50 70 l8 16" stroke="#5d3a1a" strokeWidth="3" strokeLinecap="round" /></g>
-    </g>
-    {/* reins */}
-    <path d="M60 60 C 85 55, 100 62, 125 68" stroke="#6d4c41" strokeWidth="1.6" fill="none" />
-    {/* sleigh */}
-    <path d="M118 62 h92 q16 0 16 -14 v-4 h-12 v6 h-96 z" fill="#b71c1c" />
-    <path d="M112 72 h118 q10 0 12 -10 h-14 q-3 6 -10 6 h-96 z" fill="#8e0f0f" />
-    <path d="M108 88 h126 q14 0 14 -12" stroke="#d4af37" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-    <path d="M108 88 q-8 0 -6 -9" stroke="#d4af37" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-    <rect x="150" y="34" width="26" height="22" rx="4" fill="#2e7d32" /><path d="M150 45 h26 M163 34 v22" stroke="#ffd54f" strokeWidth="2.4" />
-    {/* santa */}
-    <circle cx="198" cy="42" r="10" fill="#ffd8b5" />
-    <path d="M187 38 q11 -20 22 0 z" fill="#d32f2f" /><circle cx="209" cy="28" r="3.4" fill="#fff" /><rect x="187" y="37" width="22" height="4.5" rx="2" fill="#fff" />
-    <path d="M190 47 q8 12 16 0 q-4 4 -8 4 q-4 0 -8 -4z" fill="#fff" />
-    <rect x="186" y="50" width="26" height="14" rx="6" fill="#d32f2f" />
-  </svg>
+  <span className="xm-rig" aria-hidden="true">
+    <span className="xm-deer">🦌</span>
+    <span className="xm-deer xm-deer2">🦌</span>
+    <span className="xm-sled">🛷<span className="xm-santa">🎅</span><span className="xm-gift">🎁</span></span>
+    <span className="xm-trail"><i>✨</i><i>⭐</i><i>✨</i><i>❄️</i></span>
+  </span>
 );
 
 export default function FestiveMascot({ message }) {
