@@ -157,21 +157,19 @@ export default function Themes() {
               <textarea rows={3} value={form.mascotMessage} onChange={F('mascotMessage')} maxLength={240} placeholder="🎅 Merry Christmas! Wishing you a joyful, fresh & healthy season." className={`${field} mt-1`} /></label>
             <div className="sm:col-span-2 rounded-lg bg-red-50 border border-red-100 p-3">
               <p className="text-xs font-bold text-red-800">🎁 Santa’s gifts — up to 5 flat-off offers</p>
-              <p className="text-[10px] text-gray-500 mb-2">A random code is generated for each offer when you save / enable the theme. Santa gives one at random per customer (one use each). Codes stop working when the theme is switched off.</p>
+              <p className="text-[10px] text-gray-500 mb-2">When a customer taps Santa, a fresh single-use code is created for one of these offers at random. Logged-in customers get a personal code that works only on their account (one gift per customer); logged-out visitors get a code that needs login at checkout. Each gift lasts one session (3 hours) and stops when the theme is switched off.</p>
               {(form.gifts || []).map((g, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 mb-2">
                   <span className="text-xs text-gray-600">Flat ₹</span>
                   <input type="number" min="1" max="5000" value={g.amount} onChange={(e) => setForm(f => ({ ...f, gifts: f.gifts.map((x, j) => j === i ? { ...x, amount: e.target.value } : x) }))} className={`${field} w-20`} />
                   <span className="text-xs text-gray-600">off, min order ₹</span>
                   <input type="number" min="0" value={g.minOrder} onChange={(e) => setForm(f => ({ ...f, gifts: f.gifts.map((x, j) => j === i ? { ...x, minOrder: e.target.value } : x) }))} className={`${field} w-24`} />
-                  {g.code && <code className="text-xs font-bold bg-white border border-dashed border-red-300 text-red-700 px-2 py-1 rounded">{g.code}</code>}
                   <button type="button" onClick={() => setForm(f => ({ ...f, gifts: f.gifts.filter((_, j) => j !== i) }))} className="text-xs text-red-600 font-bold">Remove</button>
                 </div>
               ))}
               <div className="flex flex-wrap items-center gap-3">
                 {(form.gifts || []).length < 5 && <button type="button" onClick={() => setForm(f => ({ ...f, gifts: [...(f.gifts || []), { amount: 50, minOrder: 0 }] }))} className="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 text-xs font-bold">+ Add gift</button>}
-                <label className="text-xs text-gray-600">Each code usable
-                  <input type="number" min="1" value={form.giftMaxUses} onChange={F('giftMaxUses')} className={`${field} w-20 mx-1 inline-block`} />times in total</label>
+
               </div>
             </div>
           </div>

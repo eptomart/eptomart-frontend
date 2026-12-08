@@ -52,14 +52,15 @@ export default function FestiveMascot({ message, image, preview = false, force =
     try { navigator.vibrate?.([15, 40, 15]); } catch { /* ignore */ }
     if (cardOpen.current) return;
     cardOpen.current = true; setCard({ loading: true, gift: null });
-    let gift = null;
+    let gift = null; let already = '';
     try {
-      // the same visitor keeps the gift they were first given, so they can't reroll for a bigger one
-      const saved = JSON.parse(localStorage.getItem('xm_gift') || 'null');
-      if (saved?.code && (!saved.validTo || new Date(saved.validTo) > new Date())) gift = saved;
-      else { const { data } = await api.post('/theme/santa-gift'); gift = data?.gift || null; if (gift) localStorage.setItem('xm_gift', JSON.stringify(gift)); }
+      // Logged in: the server returns their personal coupon (same one every tap). Logged out: one code per browser session.
+      const loggedIn = !!localStorage.getItem('eptomart_token');
+      const saved = !loggedIn ? JSON.parse(sessionStorage.getItem('xm_gift') || 'null') : null;
+      if (saved?.code && new Date(saved.validTo) > new Date()) gift = saved;
+      else { const { data } = await api.post('/theme/santa-gift'); gift = data?.gift || null; already = data?.already || ''; if (gift && !loggedIn) sessionStorage.setItem('xm_gift', JSON.stringify(gift)); }
     } catch { /* wishes only */ }
-    setCard({ loading: false, gift });
+    setCard({ loading: false, gift, already, loggedIn: !!localStorage.getItem('eptomart_token') });
   };
 
   const copy = async () => { toast((await copyText(card.gift.code)) ? `Code ${card.gift.code} copied — use it at checkout` : `Your code: ${card.gift.code}`, { icon: '🎁', duration: 4000 }); };
@@ -77,9 +78,9 @@ export default function FestiveMascot({ message, image, preview = false, force =
                 <>
                   <p className="xm-card-sub">🎁 {card.gift.label}</p>
                   <button type="button" onClick={copy} className="xm-code" aria-label="Copy code">{card.gift.code}<span>Tap to copy</span></button>
-                  <p className="xm-card-fine">Valid till {new Date(card.gift.validTo).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · one use per customer</p>
+                  <p className="xm-card-fine">{card.loggedIn ? 'Your personal code — works only on your account' : 'Log in at checkout to use it'} · valid for this session (till {new Date(card.gift.validTo).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}) · one use</p>
                 </>
-              ) : <p className="xm-card-sub">🎄 Wishing you joy and fresh feasts this season!</p>}
+              ) : <p className="xm-card-sub">{card.already === 'used' ? '🎁 You’ve already unwrapped Santa’s gift this season — thank you!' : card.already === 'expired' ? '🎁 Your gift has expired — Santa’s waiting for your next visit!' : '🎄 Wishing you joy and fresh feasts this season!'}</p>}
           </div>
         </div>
       )}
