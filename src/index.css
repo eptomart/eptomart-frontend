@@ -795,7 +795,7 @@
 
 
 /* ── Festival effects (see components/common/ThemeEffects.jsx) ───────────── */
-.fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9000; }
+.fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9000; opacity: .5; }
 .fx-layer.fx-paused .fx-p { animation-play-state: paused; }
 .fx-p { position: absolute; top: -8vh; will-change: transform, opacity; animation: fx-fall linear infinite; user-select: none; }
 .fx-p.fx-up { top: auto; bottom: -8vh; animation-name: fx-rise; }

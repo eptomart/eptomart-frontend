@@ -19,12 +19,12 @@ export default function ThemeEffects({ effect, intensity = 'low' }) {
   const items = useMemo(() => {
     if (!effect || effect === 'none') return [];
     const small = typeof window !== 'undefined' && window.innerWidth < 500;
-    const n = Math.round((intensity === 'medium' ? 26 : 14) * (small ? 0.7 : 1));
+    const n = Math.max(4, Math.round((intensity === 'medium' ? 12 : 6) * (small ? 0.7 : 1)));   // a gentle sprinkle, not a blizzard
     const rising = effect === 'lanterns' || effect === 'hearts';
     return Array.from({ length: n }, (_, i) => ({
       id: i, up: rising,
-      left: rand(0, 100), delay: -rand(0, 14), dur: rand(effect === 'confetti' ? 7 : 9, effect === 'confetti' ? 12 : 16),
-      size: effect === 'confetti' ? rand(6, 10) : rand(12, 22), drift: rand(-40, 40), spin: rand(-540, 540),
+      left: rand(0, 100), delay: -rand(0, 14), dur: rand(effect === 'confetti' ? 9 : 16, effect === 'confetti' ? 14 : 26),
+      size: effect === 'confetti' ? rand(5, 8) : rand(9, 15), drift: rand(-40, 40), spin: rand(-540, 540),
       glyph: effect === 'confetti' ? null : GLYPHS[effect]?.[i % (GLYPHS[effect]?.length || 1)],
       color: CONFETTI[i % CONFETTI.length],
     }));

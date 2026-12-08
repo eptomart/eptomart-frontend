@@ -41,7 +41,8 @@ export default function FestivalTheme() {
         </div>
       )}
       {!plainScreen(pathname) && <ThemeBanner theme={theme} />}
-      {!plainScreen(pathname) && <ThemeEffects effect={theme.effect} intensity={theme.effectIntensity} />}
+      {/* falling effect only on the landing screens — never over product lists, carts or checkout */}
+      {['/', '/express', '/koyambedu'].includes(pathname.replace(/\/+$/, '') || '/') && <ThemeEffects effect={theme.effect} intensity={theme.effectIntensity} />}
       {!plainScreen(pathname) && theme.mascot === 'santa' && <FestiveMascot message={theme.mascotMessage} />}
     </>
   );
