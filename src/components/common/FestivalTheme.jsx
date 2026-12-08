@@ -6,6 +6,7 @@ import api from '../../utils/api';
 import { applyTheme, clearTheme, readCache, writeCache, getPreview, setPreview, publishTheme } from '../../utils/theme';
 import ThemeBanner from './ThemeBanner';
 import ThemeEffects from './ThemeEffects';
+import FestiveMascot from './FestiveMascot';
 
 // Staff / admin work screens stay plain (no banner or falling confetti over work tools)
 const plainScreen = (p) => p.startsWith('/admin') || p.startsWith('/seller') || p.startsWith('/express/manager') || p.startsWith('/express/owner') || p.startsWith('/express/pos')
@@ -41,6 +42,7 @@ export default function FestivalTheme() {
       )}
       {!plainScreen(pathname) && <ThemeBanner theme={theme} />}
       {!plainScreen(pathname) && <ThemeEffects effect={theme.effect} intensity={theme.effectIntensity} />}
+      {!plainScreen(pathname) && theme.mascot === 'santa' && <FestiveMascot message={theme.mascotMessage} />}
     </>
   );
 }

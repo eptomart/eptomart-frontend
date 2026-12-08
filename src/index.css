@@ -852,3 +852,15 @@
 @media (prefers-reduced-motion: reduce) {
   .xh-anim .xh-hero, .xh-anim .xh-blink, .xh-anim .xh-pop, .xh-anim .xh-ring, .xh-anim .xh-float, .xh-anim .xh-flame, .xh-anim .xh-shimmer { animation: none !important; opacity: 1 !important; }
 }
+
+/* ── Festive mascot: Santa's sleigh flies across, tap for a surprise ───────── */
+@keyframes xm-fly { 0% { transform: translate3d(-240px, 0, 0) rotate(4deg); } 25% { transform: translate3d(25vw, -14px, 0) rotate(-2deg); } 50% { transform: translate3d(50vw, 10px, 0) rotate(3deg); } 75% { transform: translate3d(75vw, -12px, 0) rotate(-2deg); } 100% { transform: translate3d(calc(100vw + 40px), 0, 0) rotate(2deg); } }
+@keyframes xm-leg { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes xm-glow { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes xm-pop { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-90px) scale(1.2); opacity: 0; } }
+.xm-fly { position: fixed; left: 0; top: 17%; z-index: 9960; background: none; border: 0; padding: 0; cursor: pointer; animation-name: xm-fly; animation-timing-function: linear; animation-fill-mode: forwards; -webkit-tap-highlight-color: transparent; }
+.xm-fly .xm-legs { transform-origin: 40px 70px; animation: xm-leg .35s ease-in-out infinite; }
+.xm-fly .xm-nose { animation: xm-glow .6s ease-in-out infinite; }
+.xm-burst { position: fixed; z-index: 9961; width: 0; height: 0; pointer-events: none; }
+.xm-burst span { position: absolute; left: -10px; top: -10px; font-size: 20px; animation: xm-pop 1.2s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .xm-fly, .xm-burst { display: none !important; } }
