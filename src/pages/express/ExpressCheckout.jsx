@@ -125,9 +125,11 @@ function buildSlots(store) {
   const tomorrowStr = tomorrow.toISOString().slice(0, 10);
 
   // Only windows still ahead of "now" (IST) are offered for today.
+  // A window that has already STARTED (we're inside it) can't be promised any more — it stays visible
+  // but disabled, so the customer sees why (Quick Delivery or the next window are the options).
   const todaySlots = windows
     .filter(w => w.endHour > hourFraction)
-    .map(w => ({ date: todayStr, label: w.label, isNextDay: false, key: `today-${w.label}` }));
+    .map(w => ({ date: todayStr, label: w.label, isNextDay: false, key: `today-${w.label}`, disabled: w.startHour <= hourFraction }));
 
   // Tomorrow offers every enabled window regardless of current time.
   const tomorrowSlots = nextDayEnabled
@@ -146,8 +148,11 @@ export default function ExpressCheckout() {
   const [address, setAddress] = useState({ name: '', phone: '', addressLine: '', city: '', pincode: '' });
   const [showManualForm, setShowManualForm] = useState(true);
 
-  const { todaySlots, tomorrowSlots, todayStr, nextDayEnabled } = useMemo(() => buildSlots(selectedStore), [selectedStore]);
+  const { todaySlots, tomorrowSlots, todayStr, nextDayEnabled } = useMemo(() => buildSlots(selectedStore), [selectedStore, clockTick]);
   const [slot, setSlot] = useState(null);
+  // re-evaluate which windows have started, once a minute
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => { const t = setInterval(() => setClockTick(n => n + 1), 60000); return () => clearInterval(t); }, []);
 
   // Device location, captured once on mount as a fallback source of
   // coordinates for customers who type a manual address (which has no
@@ -562,12 +567,15 @@ export default function ExpressCheckout() {
 
   const SlotButton = ({ s }) => (
     <button
-      onClick={() => { setSlot(s); setQuote(null); }}
+      disabled={s.disabled}
+      onClick={() => { if (s.disabled) return; setSlot(s); setQuote(null); }}
       className={`px-3 py-2 rounded-xl border-2 text-xs font-bold text-left transition ${
-        slot?.key === s.key ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-100 bg-white text-gray-600 hover:border-indigo-200'
+        s.disabled ? 'border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed'
+          : slot?.key === s.key ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-100 bg-white text-gray-600 hover:border-indigo-200'
       }`}
     >
-      {s.label}
+      <span className={s.disabled ? 'line-through' : ''}>{s.label}</span>
+      {s.disabled && <span className="block text-[9px] font-semibold normal-case text-gray-400 no-underline">Slot in progress</span>}
     </button>
   );
 
@@ -599,7 +607,7 @@ export default function ExpressCheckout() {
             </button>
           )}
 
-          {todaySlots.length > 0 ? (
+          {todaySlots.some(s => !s.disabled) ? (
             <div>
               <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">
                 {quickSlot ? 'Or pick a time today' : 'Today'}
