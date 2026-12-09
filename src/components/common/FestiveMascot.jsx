@@ -91,11 +91,9 @@ export default function FestiveMascot({ message, image, preview = false, force =
                   <button type="button" onClick={copy} className="xm-code" aria-label="Copy code">{card.gift.code}<span>Tap to copy</span></button>
                   <p className="xm-card-fine">{card.loggedIn ? 'Your personal code — works only on your account' : 'Log in at checkout to use it'} · valid for this session (till {new Date(card.gift.validTo).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}) · one use</p>
                 </>
-              ) : <p className="xm-card-sub">{card.already === 'used' ? '🎁 You’ve already unwrapped Santa’s gift this season — thank you!' : card.already === 'expired' ? '⏰ Your gift has expired.' : '🎄 Wishing you joy and fresh feasts this season!'}</p>}
+              ) : <p className="xm-card-sub">{card.already === 'used' ? '🎁 You’ve already unwrapped Santa’s gift this season — thank you!' : card.already === 'expired' ? '⏰ Your last gift expired — Santa has another box for you!' : '🎄 Wishing you joy and fresh feasts this season!'}</p>}
               {!card.loading && !card.gift && card.already === 'expired' && (
-                <div className="xm-ask"><p>Would you like Santa to open a new gift for you?</p>
-                  <button type="button" className="xm-yes" onClick={() => openGift(true)}>🎁 Yes, open a new gift</button>
-                  <button type="button" className="xm-no" onClick={closeCard}>Not now</button></div>)}
+                <button type="button" className="xm-yes" onClick={() => openGift(true)}>🎁 Open a gift box</button>)}
           </div>
         </div>
       )}
