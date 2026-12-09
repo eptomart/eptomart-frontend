@@ -45,22 +45,33 @@ export default function FestiveMascot({ message, image, preview = false, force =
 
   const closeCard = () => { cardOpen.current = false; setCard(null); later(() => leaveRef.current(), 300); };
 
+  // Fetch a gift. renew=true opens a NEW one after the customer agreed (their previous gift had expired unused).
+  const openGift = async (renew = false) => {
+    setCard({ loading: true, gift: null });
+    let gift = null; let already = '';
+    try {
+      // Logged in: the server returns their personal coupon (same one every tap). Logged out: one code per browser session.
+      const loggedIn = !!localStorage.getItem('eptomart_token');
+      const saved = !loggedIn && !renew ? JSON.parse(sessionStorage.getItem('xm_gift') || 'null') : null;
+      if (saved?.code) {
+        if (new Date(saved.validTo) > new Date()) gift = saved; else already = 'expired';   // expired → ask before opening another
+      } else {
+        const { data } = await api.post('/theme/santa-gift', renew ? { renew: true } : {});
+        gift = data?.gift || null; already = data?.already || '';
+        if (!loggedIn) { if (gift) sessionStorage.setItem('xm_gift', JSON.stringify(gift)); else if (renew) sessionStorage.removeItem('xm_gift'); }
+      }
+    } catch { /* wishes only */ }
+    setCard({ loading: false, gift, already, loggedIn: !!localStorage.getItem('eptomart_token') });
+  };
+
   const tap = async (e) => {
     const r = e.currentTarget.getBoundingClientRect(); const id = Date.now();
     setBursts(b => [...b, { id, x: r.left + r.width / 2, y: r.top + r.height / 3 }]);
     later(() => setBursts(b => b.filter(x => x.id !== id)), 1600);
     try { navigator.vibrate?.([15, 40, 15]); } catch { /* ignore */ }
     if (cardOpen.current) return;
-    cardOpen.current = true; setCard({ loading: true, gift: null });
-    let gift = null; let already = '';
-    try {
-      // Logged in: the server returns their personal coupon (same one every tap). Logged out: one code per browser session.
-      const loggedIn = !!localStorage.getItem('eptomart_token');
-      const saved = !loggedIn ? JSON.parse(sessionStorage.getItem('xm_gift') || 'null') : null;
-      if (saved?.code && new Date(saved.validTo) > new Date()) gift = saved;
-      else { const { data } = await api.post('/theme/santa-gift'); gift = data?.gift || null; already = data?.already || ''; if (gift && !loggedIn) sessionStorage.setItem('xm_gift', JSON.stringify(gift)); }
-    } catch { /* wishes only */ }
-    setCard({ loading: false, gift, already, loggedIn: !!localStorage.getItem('eptomart_token') });
+    cardOpen.current = true;
+    openGift(false);
   };
 
   const copy = async () => { toast((await copyText(card.gift.code)) ? `Code ${card.gift.code} copied — use it at checkout` : `Your code: ${card.gift.code}`, { icon: '🎁', duration: 4000 }); };
@@ -80,7 +91,11 @@ export default function FestiveMascot({ message, image, preview = false, force =
                   <button type="button" onClick={copy} className="xm-code" aria-label="Copy code">{card.gift.code}<span>Tap to copy</span></button>
                   <p className="xm-card-fine">{card.loggedIn ? 'Your personal code — works only on your account' : 'Log in at checkout to use it'} · valid for this session (till {new Date(card.gift.validTo).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}) · one use</p>
                 </>
-              ) : <p className="xm-card-sub">{card.already === 'used' ? '🎁 You’ve already unwrapped Santa’s gift this season — thank you!' : card.already === 'expired' ? '🎁 Your gift has expired — Santa’s waiting for your next visit!' : '🎄 Wishing you joy and fresh feasts this season!'}</p>}
+              ) : <p className="xm-card-sub">{card.already === 'used' ? '🎁 You’ve already unwrapped Santa’s gift this season — thank you!' : card.already === 'expired' ? '⏰ Your gift has expired.' : '🎄 Wishing you joy and fresh feasts this season!'}</p>}
+              {!card.loading && !card.gift && card.already === 'expired' && (
+                <div className="xm-ask"><p>Would you like Santa to open a new gift for you?</p>
+                  <button type="button" className="xm-yes" onClick={() => openGift(true)}>🎁 Yes, open a new gift</button>
+                  <button type="button" className="xm-no" onClick={closeCard}>Not now</button></div>)}
           </div>
         </div>
       )}

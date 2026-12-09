@@ -927,3 +927,7 @@
 /* Santa: a bit smaller, standing right on top of the bottom bar */
 .xm-santa-wrap { width: 150px; bottom: calc(var(--bottom-nav-h, 0px) - 6px); }
 .xm-custom { width: 150px; max-height: 180px; }
+
+.xm-ask p { font-size: 13px; font-weight: 700; color: #444; margin: 2px 0 10px; }
+.xm-yes { display: block; width: 100%; padding: 10px; border-radius: 12px; background: #c62828; color: #fff; font-weight: 800; font-size: 14px; }
+.xm-no { display: block; width: 100%; margin-top: 6px; padding: 8px; font-size: 12px; font-weight: 700; color: #777; }
