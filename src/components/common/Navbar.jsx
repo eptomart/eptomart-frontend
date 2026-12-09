@@ -366,7 +366,7 @@ export default function Navbar() {
             {/* Mobile: search trigger pill */}
             <button
               onClick={() => setMobileSearchOpen(true)}
-              className="md:hidden flex-1 mx-2 flex items-center gap-2 px-3 py-2 rounded-xl text-left transition-all active:scale-[0.98]"
+              className="md:hidden flex-1 min-w-0 mx-2 flex items-center gap-2 px-3 py-2 rounded-xl text-left transition-all active:scale-[0.98]"
               style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.18)' }}
             >
               <FiSearch size={14} className="text-gray-400 shrink-0" />
