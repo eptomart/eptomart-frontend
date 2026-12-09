@@ -120,6 +120,9 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
   const [freeKm, setFreeKm] = useState(store.deliveryFeeConfig?.freeDeliveryDistanceKm ?? 5);
   const [stepKm, setStepKm] = useState(store.deliveryFeeConfig?.distanceStepKm ?? 2);
   const [chargePerStep, setChargePerStep] = useState(store.deliveryFeeConfig?.distanceChargePerStep ?? 0);
+  // This store's own delivery-time tiers; none = the platform default times apply
+  const [tiers, setTiers] = useState((store.deliveryFeeConfig?.deliveryTimeTiers || []).map(t => ({ km: t.maxDistanceKm, mins: t.etaMinutes })));
+  const setTier = (i, k, v) => setTiers(ts => ts.map((t, j) => j === i ? { ...t, [k]: v } : t));
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -135,9 +138,11 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
     if (!Number.isFinite(freeKmNum) || freeKmNum < 0 || !Number.isFinite(stepKmNum) || stepKmNum <= 0 || !Number.isFinite(chargeNum) || chargeNum < 0) {
       return toast.error('Enter valid numbers for the distance surcharge fields');
     }
+    if (tiers.some(t => !(Number(t.km) > 0) || !(Number(t.mins) >= 1))) return toast.error('Each delivery-time row needs a distance above 0 km and minutes of 1 or more');
     setSaving(true);
     try {
       await client.patch(`${basePath || `/express/admin/stores/${store._id}`}/delivery-fee`, {
+        deliveryTimeTiers: tiers.map(t => ({ maxDistanceKm: Number(t.km), etaMinutes: Number(t.mins) })),
         minOrderForFreeDelivery: minOrderNum, deliveryFeeBelowMinimum: feeNum,
         maxDeliveryDistanceKm: maxKmNum,
         freeDeliveryDistanceKm: freeKmNum, distanceStepKm: stepKmNum, distanceChargePerStep: chargeNum,
@@ -169,12 +174,31 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
       </div>
 
       <p className="text-xs text-gray-500 pt-2 border-t">
-        Maximum delivery distance for this store — leave blank to use the platform-wide default set in Settings.
+        Delivery range — the farthest distance this store delivers to. Leave blank to use the platform-wide default set in Settings.
       </p>
       <label className="text-xs font-semibold text-gray-500">Max Delivery Distance (km)
         <input type="number" min={0} placeholder="Platform default" value={maxKm} onChange={e => setMaxKm(e.target.value)}
           className="border rounded-lg px-3 py-2 text-sm w-full mt-1 sm:w-48" />
       </label>
+
+      <p className="text-xs text-gray-500 pt-2 border-t">
+        Quick delivery time shown to customers, by distance from this store — e.g. within 3 km → 20 min, within 6 km → 35 min.
+        {tiers.length === 0 && ' Currently using the platform default times.'}
+      </p>
+      {tiers.map((t, i) => (
+        <div key={i} className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+          Within
+          <input type="number" min={0.5} step="0.5" value={t.km} onChange={e => setTier(i, 'km', e.target.value)} className="border rounded-lg px-2 py-1.5 text-sm w-20" />
+          km →
+          <input type="number" min={1} value={t.mins} onChange={e => setTier(i, 'mins', e.target.value)} className="border rounded-lg px-2 py-1.5 text-sm w-20" />
+          min
+          <button type="button" onClick={() => setTiers(ts => ts.filter((_, j) => j !== i))} className="text-red-600 font-bold">Remove</button>
+        </div>
+      ))}
+      <div className="flex gap-3">
+        {tiers.length < 8 && <button type="button" onClick={() => setTiers(ts => [...ts, { km: '', mins: '' }])} className="text-xs font-bold text-indigo-600">+ Add time row</button>}
+        {tiers.length > 0 && <button type="button" onClick={() => setTiers([])} className="text-xs font-bold text-gray-500">Use platform default</button>}
+      </div>
 
       <p className="text-xs text-gray-500 pt-2 border-t">
         Distance surcharge, added on top of the fee above — e.g. first 5 km free, then +₹18 for every
