@@ -772,6 +772,8 @@ export default function KoyambeduCheckout() {
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [couponCode,    setCouponCode]    = useState('');
   const [couponApplied, setCouponApplied] = useState(null);
+  const [business, setBusiness] = useState(null);   // registered-business profile (null for everyone else)
+  useEffect(() => { api.get('/koyambedu/business/me').then(({ data }) => setBusiness(data.business || null)).catch(() => {}); }, []);
   const [couponLoading, setCouponLoading] = useState(false);
 
   // ── Wallet ─────────────────────────────────
@@ -818,7 +820,15 @@ export default function KoyambeduCheckout() {
   const originalPlatformFee = (offerPlatform != null && platformFee < srvPlatform && basePlatform > 0) ? (srvOrigPlatform ?? basePlatform) : srvOrigPlatform;
   const packingCharge  = locationData?.packingCharge ?? 0; // flat ₹35 for small orders only
   const isSmallOrder   = locationData?.isSmallOrder ?? false;
-  const couponDiscount = couponApplied?.discount || 0;
+  const couponOnlyDiscount = couponApplied?.discount || 0;
+  // Registered-business special discount (server re-computes and enforces it on the order)
+  const businessDiscount = (() => {
+    const b = business; if (!b || !b.discountValue || b.discountType === 'none' || subtotal < (b.minOrderValue || 0)) return 0;
+    let d = b.discountType === 'percent' ? (subtotal * b.discountValue) / 100 : b.discountValue;
+    if (b.discountType === 'percent' && b.maxDiscount > 0) d = Math.min(d, b.maxDiscount);
+    return Math.round(Math.min(d, Math.max(0, subtotal - couponOnlyDiscount)) * 100) / 100;
+  })();
+  const couponDiscount = parseFloat((couponOnlyDiscount + businessDiscount).toFixed(2));
   const baseTotal      = parseFloat((subtotal + deliveryCharge + platformFee + packingCharge - couponDiscount).toFixed(2));
 
   // Mirror backend wallet logic: positive = discount, negative = extra charge
@@ -938,6 +948,14 @@ export default function KoyambeduCheckout() {
         await clearCart();
         setPlaced(data.order);
         toast.success('Order placed! Wallet balance applied in full.');
+        return;
+      }
+
+      // ── Pay on delivery (registered business): order is already placed by the server ──
+      if (effectivePaymentMethod === 'cod') {
+        await clearCart();
+        setPlaced(data.order);
+        toast.success('Order placed! Pay on delivery.');
         return;
       }
 
@@ -1747,6 +1765,9 @@ export default function KoyambeduCheckout() {
               <h2 className="font-bold text-gray-800 text-sm">Payment Method</h2>
               {[
                 { val: 'razorpay', label: 'Online Payment',   sub: 'Card / UPI / NetBanking', icon: '💳' },
+                // Pay on delivery appears ONLY for registered businesses the admin enabled it for
+                ...(business?.payOnDelivery && total > 0 && !(business.podMaxOrderValue > 0 && total > business.podMaxOrderValue)
+                  ? [{ val: 'cod', label: 'Pay on Delivery', sub: 'Pay cash / UPI when your order arrives', icon: '🚚' }] : []),
               ].map(opt => (
                 <button key={opt.val} onClick={() => setPaymentMethod(opt.val)}
                   className="w-full p-3.5 rounded-xl text-left flex items-center gap-3 transition"
@@ -1898,9 +1919,14 @@ export default function KoyambeduCheckout() {
                 {packingCharge > 0 && (
                   <div className="flex justify-between text-gray-700 font-medium"><span>Packing Charge</span><span>₹{packingCharge}</span></div>
                 )}
-                {couponDiscount > 0 && (
+                {couponOnlyDiscount > 0 && (
                   <div className="flex justify-between font-semibold text-green-600">
-                    <span>Promo ({couponApplied?.code})</span><span>−₹{couponDiscount.toFixed(2)}</span>
+                    <span>Promo ({couponApplied?.code})</span><span>−₹{couponOnlyDiscount.toFixed(2)}</span>
+                  </div>
+                )}
+                {businessDiscount > 0 && (
+                  <div className="flex justify-between font-semibold text-green-600">
+                    <span>🏢 Business discount</span><span>−₹{businessDiscount.toFixed(2)}</span>
                   </div>
                 )}
                 {walletAdjustment > 0 && (

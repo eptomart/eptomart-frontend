@@ -21,10 +21,11 @@ import WhatsAppMediaContent from '../../components/admin/WhatsAppMedia';
 import KoyambeduDailyPricePanel from '../../components/koyambedu/KoyambeduDailyPricePanel';
 import toast from 'react-hot-toast';
 import CustomReportTab from './koyambedu/CustomReportTab';
+import BusinessAdminPanel from '../../components/koyambedu/BusinessAdminPanel';
 import { imgThumb } from '../../utils/cloudinary';
 import { FiToggleLeft, FiToggleRight, FiClock, FiTruck, FiX } from 'react-icons/fi';
 
-const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelled-orders', 'sellers', 'seller-admins', 'categories', 'products', 'combos', 'product-approvals', 'daily-price', 'schedule', 'hubs', 'printer', 'fulfillment', 'pnl', 'bulk-harvest', 'news', 'refund-requests', 'wallets', 'users-cart', 'procurement', 'offers', 'quotation', 'reports', 'whatsapp-inbox', 'dev-settings'];
+const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelled-orders', 'sellers', 'seller-admins', 'categories', 'products', 'combos', 'product-approvals', 'daily-price', 'schedule', 'hubs', 'printer', 'fulfillment', 'pnl', 'bulk-harvest', 'news', 'refund-requests', 'wallets', 'users-cart', 'procurement', 'offers', 'quotation', 'reports', 'whatsapp-inbox', 'business', 'dev-settings'];
 
 const EXPIRY_OPTIONS = [
   { value: 'never', label: 'Never (Manual Disable Only)' },
@@ -2014,7 +2015,7 @@ export default function KoyambeduAdmin() {
           {TAB_LIST.map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap transition ${tab === t ? 'bg-white text-green-700' : 'bg-white/20 text-white hover:bg-white/30'}`}>
-              {t === 'seller-admins' ? 'Seller Admins' : t === 'pending-approval' ? `⏳ Approvals${pendingApprovalOrders.length ? ` (${pendingApprovalOrders.length})` : ''}` : t === 'alerts' ? `🚨 Alerts${deliveryAlerts.length ? ` (${deliveryAlerts.length})` : ''}` : t === 'cancelled-orders' ? '❌ Cancelled' : t === 'refund-requests' ? '💸 Refunds' : t === 'wallets' ? '💳 Wallets' : t === 'users-cart' ? '👥 User Activity' : t === 'procurement' ? '📦 Procurement' : t === 'offers' ? '📣 Offers' : t === 'daily-price' ? '🏷️ Daily Price' : t === 'schedule' ? '📅 Schedule' : t === 'hubs' ? '📍 Hubs' : t === 'printer' ? '🖨️ Printer' : t === 'fulfillment' ? '📋 Fulfillment' : t === 'pnl' ? '💰 P&L' : t === 'reports' ? '📊 Reports' : t === 'product-approvals' ? '✅ Product Approvals' : t === 'combos' ? '🧺 Combos' : t === 'bulk-harvest' ? '🌾 Bulk Harvest' : t === 'news' ? '📰 News' : t === 'quotation' ? '🧾 Quotation' : t === 'dev-settings' ? `🔧 Dev Settings${testModeActive ? ' 🔴' : ''}` : t === 'whatsapp-inbox' ? `💬 WhatsApp${waUnread > 0 ? ` (${waUnread})` : ''}` : t.charAt(0).toUpperCase() + t.slice(1)}
+              {t === 'seller-admins' ? 'Seller Admins' : t === 'pending-approval' ? `⏳ Approvals${pendingApprovalOrders.length ? ` (${pendingApprovalOrders.length})` : ''}` : t === 'alerts' ? `🚨 Alerts${deliveryAlerts.length ? ` (${deliveryAlerts.length})` : ''}` : t === 'cancelled-orders' ? '❌ Cancelled' : t === 'refund-requests' ? '💸 Refunds' : t === 'wallets' ? '💳 Wallets' : t === 'users-cart' ? '👥 User Activity' : t === 'procurement' ? '📦 Procurement' : t === 'offers' ? '📣 Offers' : t === 'daily-price' ? '🏷️ Daily Price' : t === 'schedule' ? '📅 Schedule' : t === 'hubs' ? '📍 Hubs' : t === 'printer' ? '🖨️ Printer' : t === 'fulfillment' ? '📋 Fulfillment' : t === 'pnl' ? '💰 P&L' : t === 'reports' ? '📊 Reports' : t === 'product-approvals' ? '✅ Product Approvals' : t === 'combos' ? '🧺 Combos' : t === 'bulk-harvest' ? '🌾 Bulk Harvest' : t === 'news' ? '📰 News' : t === 'quotation' ? '🧾 Quotation' : t === 'dev-settings' ? `🔧 Dev Settings${testModeActive ? ' 🔴' : ''}` : t === 'business' ? '🏢 Business' : t === 'whatsapp-inbox' ? `💬 WhatsApp${waUnread > 0 ? ` (${waUnread})` : ''}` : t.charAt(0).toUpperCase() + t.slice(1)}
             </button>
           ))}
         </div>
@@ -2292,6 +2293,12 @@ export default function KoyambeduAdmin() {
                             className="text-xs text-orange-700 font-bold border border-orange-200 px-2 py-1 rounded-lg">
                             💰 Costs
                           </button>
+                          {order.paymentMethod === 'cod' && order.paymentStatus !== 'paid' && !['cancelled'].includes(order.orderStatus) && (
+                            <button onClick={async () => { try { await api.patch(`/koyambedu/admin/business/orders/${order._id}/cod-collected`, {}); toast.success('Marked as collected'); loadTab('orders'); } catch { toast.error('Could not update'); } }}
+                              className="text-xs text-emerald-700 font-bold border border-emerald-200 px-2 py-1 rounded-lg">
+                              🚚 Mark POD collected
+                            </button>
+                          )}
                           {isSuperAdmin && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && (
                             <button onClick={() => { setRefundModal(order); setRefundAmt(''); setRefundReason(''); }}
                               className="text-xs text-purple-700 font-bold border border-purple-200 px-2 py-1 rounded-lg">
@@ -2638,6 +2645,8 @@ export default function KoyambeduAdmin() {
         )}
 
         {/* ── BULK HARVEST (ad board, tab on/off + lead dashboard) ── */}
+        {tab === 'business' && <BusinessAdminPanel isSuperAdmin={isSuperAdmin} />}
+
         {tab === 'bulk-harvest' && (
           <BulkHarvestTab />
         )}

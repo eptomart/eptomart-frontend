@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fi';
 import { FaLeaf, FaWallet } from 'react-icons/fa';
 import BottomNav from '../../components/common/BottomNav';
+import BusinessBanner from '../../components/koyambedu/BusinessBanner';
 import api from '../../utils/api';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -229,6 +230,9 @@ export default function KoyambeduHome() {
         )}
 
         {/* Market Closed Banner removed — cutoff logic unchanged in checkout */}
+
+        {/* Registered-business offer banner (admin master switch) */}
+        <BusinessBanner />
 
         {/* No location nudge */}
         {!locationLabel && (
