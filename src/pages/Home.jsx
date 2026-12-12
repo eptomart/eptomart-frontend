@@ -25,6 +25,7 @@ import api from '../utils/api';
 import { imgCard, imgThumb } from '../utils/cloudinary';
 import HomeTopPicks from '../components/home/HomeTopPicks';
 import HomeRepeatStrip from '../components/home/HomeRepeatStrip';
+import BusinessBanner from '../components/koyambedu/BusinessBanner';
 import { useExpressCart } from '../context/ExpressCartContext';
 
 // ── Recently viewed (localStorage) ────────────────────────────
@@ -370,6 +371,7 @@ function ShopBySource() {
   return (
     <div className="px-4 space-y-2">
       <WholesaleExpressTiles />
+      <BusinessBanner />
       <HomeRepeatStrip />
       <HomeTopPicks />
 
@@ -2037,6 +2039,7 @@ export default function Home() {
         <div className="hidden md:block max-w-7xl mx-auto px-4 pt-4">
           <DesktopHero />
           <div className="mb-4"><WholesaleExpressTiles /></div>
+          <BusinessBanner />
           <div className="mb-4"><HomeRepeatStrip /><HomeTopPicks /></div>
           <div className="mb-4"><PromoBannersRow /></div>
           <DesktopPromoGrid onScrollTo={(id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })} />
