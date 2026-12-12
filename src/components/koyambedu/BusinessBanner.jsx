@@ -88,8 +88,8 @@ export default function BusinessBanner() {
     <>
       {banner}
       {open && (
-        <div className="fixed inset-0 z-[9995] bg-black/50 flex items-end sm:items-center justify-center" onClick={() => setOpen(false)}>
-          <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }} onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[99999] bg-black/50 flex items-center justify-center p-3" onClick={() => setOpen(false)}>
+          <div className="bg-white w-full sm:max-w-md rounded-3xl p-5 overflow-y-auto" style={{ maxHeight: 'calc(100dvh - 7rem)', marginBottom: 'var(--bottom-nav-h, 0px)' }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-1">
               <h2 className="font-extrabold text-gray-800">🏢 Business enquiry</h2>
               <button onClick={() => setOpen(false)} className="text-gray-400 text-lg leading-none" aria-label="Close">✕</button>
