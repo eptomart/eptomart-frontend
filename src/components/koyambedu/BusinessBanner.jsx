@@ -1,6 +1,7 @@
 // Business offer banner + small enquiry form. The look (strip / hero / tile / carousel / floating) is chosen by the admin.
 // Renders nothing unless the admin's master switch is on, and hides itself for customers already on the business list.
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FiBriefcase, FiChevronRight } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
@@ -87,7 +88,7 @@ export default function BusinessBanner() {
   return (
     <>
       {banner}
-      {open && (
+      {open && createPortal(
         <div className="fixed inset-0 z-[99999] bg-black/50 flex items-center justify-center p-3" onClick={() => setOpen(false)}>
           <div className="bg-white w-full sm:max-w-md rounded-3xl p-5 overflow-y-auto" style={{ maxHeight: 'calc(100dvh - 7rem)', marginBottom: 'var(--bottom-nav-h, 0px)' }} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-1">
@@ -116,7 +117,8 @@ export default function BusinessBanner() {
             )}
           </div>
         </div>
-      )}
+      ,
+        document.body)}
     </>
   );
 }
