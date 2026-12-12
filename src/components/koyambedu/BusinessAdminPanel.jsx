@@ -67,6 +67,16 @@ export default function BusinessAdminPanel({ isSuperAdmin }) {
             className={`shrink-0 px-4 py-2 rounded-full text-sm font-extrabold ${cfg.enabled ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600'} disabled:opacity-50`}>{cfg.enabled ? 'ON' : 'OFF'}</button>
         </div>
         {isSuperAdmin && (
+          <div className="mt-3">
+            <p className="text-[11px] font-semibold text-gray-500 mb-1.5">Banner style on the home screens</p>
+            <div className="flex flex-wrap gap-1.5">
+              {[['hero', 'Hero card'], ['strip', 'Slim strip'], ['tile', 'Home tile'], ['carousel', 'Sliding promo'], ['floating', 'Floating button']].map(([k, l]) => (
+                <button key={k} onClick={() => saveCfg({ bannerStyle: k })}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${(cfg.bannerStyle || 'hero') === k ? 'bg-green-700 text-white border-green-700' : 'bg-white text-gray-600'}`}>{l}</button>))}
+            </div>
+          </div>
+        )}
+        {isSuperAdmin && (
           <div className="grid sm:grid-cols-2 gap-2 mt-3">
             <input className={inp} maxLength={80} defaultValue={cfg.bannerTitle} onBlur={e => e.target.value !== cfg.bannerTitle && saveCfg({ bannerTitle: e.target.value })} placeholder="Banner title" />
             <input className={inp} maxLength={160} defaultValue={cfg.bannerText} onBlur={e => e.target.value !== cfg.bannerText && saveCfg({ bannerText: e.target.value })} placeholder="Banner text" />
