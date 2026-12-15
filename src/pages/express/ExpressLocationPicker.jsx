@@ -49,14 +49,14 @@ function reverseGeocode(lat, lng) {
   return new Promise(resolve => {
     const g = new window.google.maps.Geocoder();
     g.geocode({ location: { lat, lng } }, (results, status) => {
-      if (status !== 'OK' || !results?.length) { resolve({ short: 'Unknown area', full: '' }); return; }
+      if (status !== 'OK' || !results?.length) { resolve({ short: 'Unknown area', full: '', city: '', state: '', pincode: '' }); return; }
       const r = results[0];
       const c = r.address_components || [];
       const get = t => c.find(x => x.types.includes(t))?.long_name || '';
       const nb  = get('sublocality_level_2') || get('sublocality_level_1') || get('sublocality') || get('neighborhood');
       const loc = get('locality') || get('postal_town');
       const short = nb ? `${nb}, ${loc}`.replace(/^, |, $/, '') : loc || r.formatted_address.split(',')[0];
-      resolve({ short, full: r.formatted_address });
+      resolve({ short, full: r.formatted_address, city: loc, state: get('administrative_area_level_1'), pincode: get('postal_code') });
     });
   });
 }
@@ -99,6 +99,7 @@ export default function ExpressLocationPicker() {
   const [center, setCenter] = useState(DEFAULT);
   const [shortAddr, setShortAddr] = useState('');
   const [fullAddr, setFullAddr] = useState('');
+  const [geoParts, setGeoParts] = useState({ city: '', state: '', pincode: '' });   // city / state / pincode of the pin, from the map
   const [mapMoving, setMapMoving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [outOfRange, setOutOfRange] = useState(null);
@@ -158,7 +159,7 @@ export default function ExpressLocationPicker() {
       setOutOfRange(null);
       clearTimeout(geoTimer.current);
       geoTimer.current = setTimeout(() => {
-        reverseGeocode(pos.lat, pos.lng).then(r => { setShortAddr(r.short); setFullAddr(r.full); });
+        reverseGeocode(pos.lat, pos.lng).then(r => { setShortAddr(r.short); setFullAddr(r.full); setGeoParts({ city: r.city, state: r.state, pincode: r.pincode }); });
       }, 400);
     });
     mapRef.current = map;
@@ -306,12 +307,16 @@ export default function ExpressLocationPicker() {
     setSaving(true);
     setChecking(true);
     try {
-      await api.post('/auth/add-address', {
-        label: saveForm.label, fullName: saveForm.fullName, phone: saveForm.phone,
-        addressLine1: fullAddr || shortAddr, city: '', state: '', pincode: '',
-        lat, lng,
-      });
-      await loadUser();
+      // Saving the address is a convenience — if it fails for any reason the customer must NOT be stuck:
+      // the pin itself is enough to find their store, so we carry on to the store step regardless.
+      try {
+        await api.post('/auth/add-address', {
+          label: saveForm.label, fullName: saveForm.fullName, phone: saveForm.phone,
+          addressLine1: fullAddr || shortAddr || 'Pinned location', city: geoParts.city || 'Chennai', state: geoParts.state || '', pincode: geoParts.pincode || '',
+          areaName: shortAddr || '', lat, lng,
+        });
+        await loadUser();
+      } catch (e) { console.warn('[express] address not saved, continuing with the pin:', e?.response?.data?.message || e.message); }
       setShowSaveForm(false);
       const result = await checkAndProceed(lat, lng);
       if (!result.ok && result.message) setOutOfRange({ message: result.message });
