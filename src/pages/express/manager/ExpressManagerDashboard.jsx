@@ -192,6 +192,9 @@ export function OrdersTab({ readOnly = false }) {
   const [expenseForm, setExpenseForm] = useState({}); // orderId -> { partner, amount }
   // Store-level orders: the backend scopes this to the caller's own store.
   const [filters, setFilters] = useState({ ...blankFilters });
+  // Sub-stores of this store (owners only; stays empty — and the filter hidden — when the store has none)
+  const [subStoreList, setSubStoreList] = useState([]);
+  useEffect(() => { expressManagerApi.get('/owner/sub-stores').then(({ data }) => setSubStoreList(data.config?.enabled ? data.config.assignments : [])).catch(() => {}); }, []);
   const { orders, summary, total, hasMore, loading, reload: load, loadMore } = useOrderSearch(expressManagerApi, '/orders', filters);
 
   // Move an order to a later phase. Going out for delivery asks for the rider (name + mobile, remembered for next time).
@@ -228,7 +231,7 @@ export function OrdersTab({ readOnly = false }) {
   return (
     <div className="grid gap-3">
       <div>
-        <OrderFilterBar filters={filters} onChange={setFilters} onExport={() => downloadOrdersCsv(expressManagerApi, '/orders-export', filters)} />
+        <OrderFilterBar filters={filters} onChange={setFilters} subStores={subStoreList} onExport={() => downloadOrdersCsv(expressManagerApi, '/orders-export', filters)} />
         <OrderSummary summary={summary} total={total} />
       </div>
       {orders.map(o => (
@@ -244,7 +247,7 @@ export function OrdersTab({ readOnly = false }) {
           <ul className="text-xs text-gray-600 mb-3">
             {o.items?.map((it, i) => it.status === 'declined'
               ? <li key={i} className="text-red-500 line-through">{it.name} × {it.quantity} <span className="no-underline">(declined · refund ₹{it.refundAmount})</span></li>
-              : <li key={i}>{it.name} × {it.quantity}</li>)}
+              : <li key={i}>{it.name} × {it.quantity}{it.subStoreName && <span className="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5">{it.subStoreName}</span>}</li>)}
           </ul>
           <p className="font-bold text-sm text-gray-800 mb-1">Total: ₹{o.pricing?.total}{o.pricing?.refundedAmount > 0 && <span className="text-red-500 font-semibold"> · refunded ₹{o.pricing.refundedAmount}</span>}</p>
           <p className="text-[11px] text-gray-400 mb-3">Customer refund choice: {o.refundPreference === 'source' ? 'Original payment' : 'Wallet'}</p>

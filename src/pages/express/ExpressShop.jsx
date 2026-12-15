@@ -7,6 +7,7 @@
 // cart summary (spec section 10). No checkout yet — Phase 3.
 // ============================================
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SubStoreCards, SubStoreBar } from '../../components/express/SubStoreHome';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
@@ -85,7 +86,7 @@ const qtyOptionsFor = (min, ceiling, current) => {
 
 export default function ExpressShop() {
   const navigate = useNavigate();
-  const [urlParams] = useSearchParams();
+  const [urlParams, setUrlParams] = useSearchParams();
   const [search, setSearch] = useState(() => urlParams.get('q') || '');
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, isAdding } = useExpressCart();
   const { user } = useAuth();
@@ -95,6 +96,8 @@ export default function ExpressShop() {
     try { return catCacheKey ? (JSON.parse(localStorage.getItem(catCacheKey) || 'null') || []) : []; } catch { return []; }
   });
   const catalogueRef = useRef([]);
+  // Sub-stores (Proteins, Flowers…): arrive with the catalogue, only for stores the admin enabled them on
+  const [subStores, setSubStores] = useState(() => { try { return JSON.parse(localStorage.getItem(`express_subs_${selectedStore?._id}`) || 'null') || { enabled: false, items: [] }; } catch { return { enabled: false, items: [] }; } });
   const DEFAULT_LAYOUT = { view: 'grid', columns: 2, categoryStyle: 'chips', homeStyle: 'classic', animations: true, categoryOrder: [], hiddenCategories: [] };
   const [layout, setLayout] = useState(() => { try { return { ...DEFAULT_LAYOUT, ...(JSON.parse(localStorage.getItem(`express_layout_${selectedStore?._id}`) || 'null') || {}) }; } catch { return DEFAULT_LAYOUT; } });
   const [loading, setLoading] = useState(() => { try { return !(catCacheKey && localStorage.getItem(catCacheKey)); } catch { return true; } });
@@ -150,6 +153,9 @@ export default function ExpressShop() {
           if (cancelled) return;
           const next = data.catalogue || [];
           setCatalogue(prev => (sameJson(prev, next) ? prev : next));
+          const subs = data.subStores || { enabled: false, items: [] };
+          setSubStores(prev => (sameJson(prev, subs) ? prev : subs));
+          try { localStorage.setItem(`express_subs_${selectedStore._id}`, JSON.stringify(subs)); } catch { /* ignore */ }
           try { localStorage.setItem(`express_cat_${selectedStore._id}`, JSON.stringify(next)); } catch { /* storage full */ }
           const st = { isPaused: !!data.store?.isPaused, pauseMessage: data.store?.pauseMessage || null };
           setStoreStatus(prev => (prev.isPaused === st.isPaused && prev.pauseMessage === st.pauseMessage ? prev : st));
@@ -258,9 +264,20 @@ export default function ExpressShop() {
   // category string, so it never silently disappears.
   catalogueRef.current = catalogue;
   const hiddenSet = useMemo(() => new Set(layout.hiddenCategories || []), [layout]);
+  // Sub-store scoping: inside a sub-store only its products; on the store home the products that aren't in any
+  // sub-store (so existing content is unchanged); while searching, everything. No sub-stores → no change at all.
+  const activeSub = subStores.enabled ? subStores.items.find(s => s.slug === urlParams.get('sub')) || null : null;
+  const scopedCatalogue = useMemo(() => {
+    if (!subStores.enabled) return catalogue;
+    if (activeSub) return catalogue.filter(it => it.subStore === activeSub._id);
+    if (search.trim()) return catalogue;
+    return catalogue.filter(it => !it.subStore);
+  }, [catalogue, subStores, activeSub, search]);
+  const openSub = (s) => { setSearch(''); setUrlParams(prev => { const n = new URLSearchParams(prev); n.set('sub', s.slug); return n; }, { replace: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const leaveSub = () => setUrlParams(prev => { const n = new URLSearchParams(prev); n.delete('sub'); return n; });
   const visibleCatalogue = useMemo(
-    () => catalogue.filter(({ product }) => !hiddenSet.has(product.isCombo ? 'Combos' : (product.category || ''))),
-    [catalogue, hiddenSet]);
+    () => scopedCatalogue.filter(({ product }) => !hiddenSet.has(product.isCombo ? 'Combos' : (product.category || ''))),
+    [scopedCatalogue, hiddenSet]);
   const categories = useMemo(() => {
     const names = new Set();
     let hasCombo = false;
@@ -611,6 +628,9 @@ export default function ExpressShop() {
           )}
         </>
       )}
+
+      {!loading && !search.trim() && !activeSub && <SubStoreCards subStores={subStores} onOpen={openSub} storeName={selectedStore?.name} />}
+      {!loading && activeSub && <SubStoreBar subStores={subStores} active={activeSub} onOpen={openSub} onBack={leaveSub} storeName={selectedStore?.name} />}
 
       {appHome && !loading && catalogue.length > 0 && (
         <div className={anim ? 'xh-anim' : ''}>

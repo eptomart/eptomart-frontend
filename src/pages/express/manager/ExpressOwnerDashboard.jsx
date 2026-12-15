@@ -16,6 +16,7 @@ import {
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
 import { OrdersTab } from './ExpressManagerDashboard';
+import SubStoreManager from '../../../components/express/SubStoreManager';
 
 const TABS = [
   { key: 'home',      label: 'Home',          Icon: FiHome },
@@ -39,6 +40,7 @@ export default function ExpressOwnerDashboard() {
   const [stats, setStats] = useState(null);
   const [ov, setOv] = useState(null);
   const [gstDone, setGstDone] = useState(true);
+  const [subStoresOn, setSubStoresOn] = useState(false);   // the Sub-stores tab only exists when the admin enabled them for this store
   const [priceReview, setPriceReview] = useState(0);   // Koyambedu Express store: items to review vs Koyambedu Daily
   const loadReview = () => expressManagerApi.get('/owner/price-review').then(({ data }) => setPriceReview(data.enabled ? data.count : 0)).catch(() => {});
 
@@ -56,6 +58,7 @@ export default function ExpressOwnerDashboard() {
     }).catch(() => {});
     expressManagerApi.get('/store').then(({ data }) => setStore(data.store)).catch(() => {});
     expressManagerApi.get('/owner/gst').then(({ data }) => setGstDone(!!data.complete)).catch(() => {});
+    expressManagerApi.get('/owner/sub-stores').then(({ data }) => setSubStoresOn(!!data.config?.enabled)).catch(() => {});
     loadHome(); loadReview();
   }, []);
 
@@ -119,7 +122,7 @@ export default function ExpressOwnerDashboard() {
 
       <div className="p-4 max-w-3xl mx-auto">
         <div className="flex gap-1 overflow-x-auto rounded-xl p-1 mb-4 bg-indigo-50 no-scrollbar">
-          {TABS.map(t => (
+          {[...TABS.slice(0, 3), ...(subStoresOn ? [{ key: 'substores', label: 'Sub-stores', Icon: FiGrid }] : []), ...TABS.slice(3)].map(t => (
             <button key={t.key} onClick={() => go(t.key)}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition-colors whitespace-nowrap shrink-0"
               style={tab === t.key ? { background: '#fff', color: '#3730a3' } : { color: '#6b7280' }}>
@@ -174,6 +177,7 @@ export default function ExpressOwnerDashboard() {
 
         {tab === 'orders'   && <OrdersTab />}
         {tab === 'catalog'  && <OwnerCatalogTab initialFilter={catFilter} />}
+        {tab === 'substores' && <SubStoreManager mode="owner" />}
         {tab === 'prices'   && <OwnerPricesTab />}
         {tab === 'accounts' && <OwnerAccountsTab />}
         {tab === 'delivery' && <OwnerDeliveryTab />}

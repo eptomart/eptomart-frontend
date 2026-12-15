@@ -8,6 +8,7 @@
 // /express/admin/* route regardless of what this page does).
 // ============================================
 import { EXPRESS_UNITS } from '../../utils/expressUnits';
+import SubStoreManager from '../../components/express/SubStoreManager';
 import { confirmDialog } from '../../utils/confirmDialog';
 import React, { useEffect, useState } from 'react';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../components/express/OrderSearch';
@@ -1576,6 +1577,7 @@ function StoreOwnerPanel({ store }) {
 const WS_TABS = [
   { key: 'people',    label: 'Owner & POS Users' },
   { key: 'products',  label: 'Products' },
+  { key: 'substores', label: 'Sub-stores' },
   { key: 'prices',    label: 'Prices' },
   { key: 'create',    label: 'Create Combo' },
   { key: 'expenses',  label: 'Expenses' },
@@ -1656,6 +1658,7 @@ function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = fals
             </div>
           )}
           {sub === 'products' && <StoreProductsPanel key={store._id} store={store} canBulk={canBulk} />}
+          {sub === 'substores' && <SubStoreManager key={store._id} mode="admin" store={store} />}
           {sub === 'prices'   && <StorePricesPanel key={store._id} store={store} />}
           {sub === 'create'   && <CreateProductTab key={store._id} storeId={store._id} />}
           {sub === 'expenses' && <ExpensesTab key={store._id} stores={[store]} />}

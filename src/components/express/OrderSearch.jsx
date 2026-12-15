@@ -19,7 +19,7 @@ export function istDay(offset = 0) {
 }
 const PRESETS = [['Today', () => [istDay(0), istDay(0)]], ['Yesterday', () => [istDay(-1), istDay(-1)]], ['7 days', () => [istDay(-6), istDay(0)]], ['30 days', () => [istDay(-29), istDay(0)]], ['All time', () => ['', '']]];
 
-export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', from: '', to: '' };
+export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', subStore: '', from: '', to: '' };
 
 /**
  * @param client    axios instance
@@ -78,7 +78,7 @@ export async function downloadOrdersCsv(client, exportPath, filters) {
   } catch (e) { toast.error('Export failed'); }
 }
 
-export function OrderFilterBar({ filters, onChange, stores, showPayment = false, onExport }) {
+export function OrderFilterBar({ filters, onChange, stores, showPayment = false, onExport, subStores = null }) {
   const set = (patch) => onChange({ ...filters, ...patch });
   const cls = 'border rounded-lg px-2.5 py-1.5 text-xs bg-white';
   const activePreset = PRESETS.find(([, fn]) => { const [f, t] = fn(); return f === filters.from && t === filters.to; })?.[0];
@@ -99,6 +99,12 @@ export function OrderFilterBar({ filters, onChange, stores, showPayment = false,
           <input placeholder="Order ID, customer, phone" value={filters.search} onChange={e => set({ search: e.target.value })} className={`${cls} w-full pl-7`} />
         </div>
         <input placeholder="Item (e.g. Tomato)" value={filters.item} onChange={e => set({ item: e.target.value })} className={cls} />
+        {subStores && subStores.length > 0 && (
+          <select value={filters.subStore} onChange={e => set({ subStore: e.target.value })} className={cls}>
+            <option value="">All sub-stores</option><option value="main">Main shop only</option>
+            {subStores.map(s => <option key={s.subStore || s._id} value={s.subStore || s._id}>{s.name}</option>)}
+          </select>
+        )}
         <input placeholder="Location / area / pincode" value={filters.location} onChange={e => set({ location: e.target.value })} className={cls} />
         {stores && (
           <select value={filters.storeId} onChange={e => set({ storeId: e.target.value })} className={cls}>
