@@ -236,7 +236,6 @@ export default function ExpressProductDetail() {
 
       {/* Sticky bottom action bar */}
       {!outOfStock && (
-        {/* `sticky` (not `fixed`) so iOS Safari / in-app browsers can never push the bar off-screen; sits above the bottom nav */}
         <div className="sticky z-[9970] bg-white border-t-2 border-indigo-100 shadow-[0_-6px_20px_rgba(0,0,0,0.12)] p-3 mt-4" style={{ bottom: 'calc(var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px))' }}>
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             <div className="flex-1 min-w-0">
