@@ -134,7 +134,7 @@ export default function ExpressProductDetail() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto pb-32">
+    <div className="max-w-2xl mx-auto pb-4">
       {/* Sticky header */}
       <div className="sticky top-0 z-30 bg-white border-b px-4 py-3 flex items-center gap-3">
         <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0 active:scale-90 transition">
@@ -236,7 +236,8 @@ export default function ExpressProductDetail() {
 
       {/* Sticky bottom action bar */}
       {!outOfStock && (
-        <div className="above-bottom-nav fixed left-0 right-0 bottom-0 bg-white border-t shadow-2xl z-[9970] p-4">
+        {/* `sticky` (not `fixed`) so iOS Safari / in-app browsers can never push the bar off-screen; sits above the bottom nav */}
+        <div className="sticky z-[9970] bg-white border-t-2 border-indigo-100 shadow-[0_-6px_20px_rgba(0,0,0,0.12)] p-3 mt-4" style={{ bottom: 'calc(var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px))' }}>
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className={`text-[10px] leading-none ${qtyInCart > 0 ? 'text-emerald-600 font-bold' : 'text-gray-400'}`}>{qtyInCart > 0 ? '✓ In your cart' : (isKg ? `${weightKg} kg` : (minOrderQty > 1 ? `min ${minOrderQty}` : 'each'))}{qtyInCart > 0 ? '' : ` · ₹${pricePerUnit}/${product.unit}`}</p>
@@ -247,7 +248,7 @@ export default function ExpressProductDetail() {
             </div>
             {qtyInCart === 0 ? (
               <button onClick={handleAdd} disabled={cartLoading}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-70 active:scale-95 transition">
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 text-white font-black text-base shadow-lg shadow-indigo-200 hover:bg-indigo-700 disabled:opacity-70 active:scale-95 transition">
                 {cartLoading ? <><span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : <><FiShoppingCart size={16} /> Add to Cart</>}
               </button>
             ) : (
