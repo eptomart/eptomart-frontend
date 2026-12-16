@@ -32,6 +32,7 @@ const Home           = lazy(() => import('./pages/Home'));
 const HomeTabs       = lazy(() => import('./pages/HomeTabs'));
 const Categories     = lazy(() => import('./pages/Categories'));
 const Shop           = lazy(() => import('./pages/Shop'));
+const SearchResults  = lazy(() => import('./pages/SearchResults'));
 const ProductPage    = lazy(() => import('./pages/ProductPage'));
 const SellerStore    = lazy(() => import('./pages/SellerStore'));
 const Cart           = lazy(() => import('./pages/Cart'));
@@ -255,6 +256,7 @@ function AppRoutes() {
           <Route path="/categories"    element={<Categories />} />
           <Route path="/wholesale-chennai" element={<WholesaleChennai />} />
           <Route path="/shop"          element={<Shop />} />
+          <Route path="/search"        element={<SearchResults />} />
           <Route path="/shop/:category"element={<Shop />} />
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/store/:sellerId" element={<SellerStore />} />

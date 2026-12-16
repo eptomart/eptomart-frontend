@@ -1347,7 +1347,8 @@ function MobileSearchBar() {
         const { data } = await api.get(`/search?q=${encodeURIComponent(query)}&limit=10`);
         const all = data.results || [];
         const kbd = all.filter(r => r.vertical === 'koyambedu').slice(0, 5);
-        const ept = all.filter(r => r.vertical === 'main').slice(0, 5);
+        let ept = all.filter(r => r.vertical !== 'koyambedu').slice(0, 5);   // Express (all stores) + marketplace
+        if (!kbd.length && !ept.length) ept = (data.suggestions || []).slice(0, 5);   // nothing exact → similar items
         setKbdResults(kbd);
         setEptResults(ept);
         setOpen(kbd.length > 0 || ept.length > 0 || query.length >= 3);
@@ -1367,13 +1368,8 @@ function MobileSearchBar() {
     if (!v) return;
     setOpen(false);
     // Navigate to whichever store has results; default to Koyambedu (primary vertical)
-    if (destination === 'eptomart') {
-      navigate(`/shop?search=${encodeURIComponent(v)}`);
-    } else if (kbdResults.length > 0 || destination === 'koyambedu') {
-      navigate(`/koyambedu/shop?search=${encodeURIComponent(v)}`);
-    } else {
-      navigate(`/shop?search=${encodeURIComponent(v)}`);
-    }
+    // One results page for everything: Express stores, Koyambedu Daily and the marketplace (+ similar items)
+    navigate(`/search?q=${encodeURIComponent(v)}`);
     if (v.length < 3) return;
 
     // Re-check with a fresh, authoritative search for the exact submitted query
@@ -1447,7 +1443,7 @@ function MobileSearchBar() {
                         </button>
                       ))}
                       <button onClick={() => submit(query, 'koyambedu')} className="w-full px-4 py-2 text-xs font-bold text-green-600 border-b border-gray-100 hover:bg-green-50 transition-colors text-left flex items-center gap-2">
-                        <FiSearch size={12} /> See all Koyambedu results for "{query}"
+                        <FiSearch size={12} /> See all results for "{query}"
                       </button>
                     </>
                   )}
@@ -1455,7 +1451,7 @@ function MobileSearchBar() {
                   {eptResults.length > 0 && (
                     <>
                       <div className="px-4 py-1.5 bg-orange-50 border-b border-orange-100">
-                        <p className="text-[10px] font-bold text-orange-600">🛒 Eptomart</p>
+                        <p className="text-[10px] font-bold text-orange-600">🛒 Eptomart Express &amp; Marketplace</p>
                       </div>
                       {eptResults.map(p => (
                         <button key={p._id} onClick={() => { setOpen(false); navigate(p.link); }}
@@ -1470,7 +1466,7 @@ function MobileSearchBar() {
                         </button>
                       ))}
                       <button onClick={() => submit(query, 'eptomart')} className="w-full px-4 py-2.5 text-xs font-bold text-orange-500 border-t border-gray-100 hover:bg-orange-50 transition-colors text-left flex items-center gap-2">
-                        <FiSearch size={12} /> See all Eptomart results for "{query}"
+                        <FiSearch size={12} /> See all results &amp; stores for "{query}"
                       </button>
                     </>
                   )}

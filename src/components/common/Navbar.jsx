@@ -69,8 +69,10 @@ function MobileSearchOverlay({ onClose }) {
       try {
         const { data } = await api.get(`/search?q=${encodeURIComponent(query)}&limit=11`);
         const all = data.results || [];
-        setEptResults(all.filter(r => r.vertical === 'main').slice(0, 6));
-        setKbdResults(all.filter(r => r.vertical === 'koyambedu').slice(0, 5));
+        let ept = all.filter(r => r.vertical !== 'koyambedu').slice(0, 6);   // Express (all stores) + marketplace
+        const kbd = all.filter(r => r.vertical === 'koyambedu').slice(0, 5);
+        if (!ept.length && !kbd.length) ept = (data.suggestions || []).slice(0, 5);   // nothing exact → similar items
+        setEptResults(ept); setKbdResults(kbd);
       } catch { setEptResults([]); setKbdResults([]); } finally { setLoading(false); }
     }, 300);
   }, [query]);
@@ -79,9 +81,7 @@ function MobileSearchOverlay({ onClose }) {
     const v = (q || query).trim();
     if (!v) return;
     onClose();
-    if (dest === 'koyambedu') { navigate(`/koyambedu/shop?search=${encodeURIComponent(v)}`); return; }
-    if (kbdResults.length > 0 && eptResults.length === 0) { navigate(`/koyambedu/shop?search=${encodeURIComponent(v)}`); return; }
-    navigate(`/shop?search=${encodeURIComponent(v)}`);
+    navigate(`/search?q=${encodeURIComponent(v)}`);   // one results page: Express stores + Koyambedu + marketplace
     if (v.length < 3) return;
 
     // Re-check with a fresh, authoritative search for the exact submitted query
@@ -305,8 +305,9 @@ export default function Navbar() {
       try {
         const { data } = await api.get(`/search?q=${encodeURIComponent(query)}&limit=9`);
         const all = data.results || [];
-        const ept = all.filter(r => r.vertical === 'main').slice(0, 5);
+        let ept = all.filter(r => r.vertical !== 'koyambedu').slice(0, 5);
         const kbd = all.filter(r => r.vertical === 'koyambedu').slice(0, 4);
+        if (!ept.length && !kbd.length) ept = (data.suggestions || []).slice(0, 4);
         setResults(ept);
         setKbdResults(kbd);
         if (ept.length > 0 || kbd.length > 0) setDropOpen(true);
@@ -316,9 +317,7 @@ export default function Navbar() {
 
   const submit = (q = query, dest) => {
     if (!q.trim()) return;
-    if (dest === 'koyambedu') navigate(`/koyambedu/shop?search=${encodeURIComponent(q.trim())}`);
-    else if (kbdResults.length > 0 && results.length === 0) navigate(`/koyambedu/shop?search=${encodeURIComponent(q.trim())}`);
-    else navigate(`/shop?search=${encodeURIComponent(q.trim())}`);
+    navigate(`/search?q=${encodeURIComponent(q.trim())}`);
     setQuery(''); setResults([]); setKbdResults([]); setDropOpen(false);
   };
 

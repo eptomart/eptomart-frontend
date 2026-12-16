@@ -525,10 +525,8 @@ export default function ExpressShop() {
             )}
           </div>
         </div>
-        <button onClick={() => navigate('/express/location?mode=stores')}
-          className="shrink-0 text-xs font-black px-3 py-1.5 rounded-lg bg-indigo-600 text-white active:scale-95 transition">
-          Change store
-        </button>
+        {/* No "Change store": the store is chosen once on entry (nearest to the pinned location), so Express
+            feels like one app. Only the location link remains; a closed store still offers alternatives below. */}
         <button onClick={() => navigate('/express/location')}
           className="shrink-0 text-[11px] font-bold text-indigo-600 underline">
           Location
