@@ -3,39 +3,23 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 
-export function BuyAgainStrip({ storeId, user, onAdd }) {
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// One slim row: [🧺 Lists] pill + "Buy again" chips (swipe). The list manager opens only when tapped.
+export function QuickRow({ storeId, user, cartItems, onAdd, onChanged }) {
   const [items, setItems] = useState([]);
+  const [lists, setLists] = useState([]);
+  const [open, setOpen] = useState(false);
+  const loadLists = () => api.get('/express/lists').then(r => setLists(r.data.lists || [])).catch(() => {});
   useEffect(() => {
     if (!user || !storeId) { setItems([]); return; }
     api.get(`/express/reorder/frequent?storeId=${storeId}`).then(r => setItems(r.data.items || [])).catch(() => setItems([]));
+    loadLists();
   }, [user, storeId]);
-  if (!items.length) return null;
-  return (
-    <section className="mb-4">
-      <h2 className="font-extrabold text-gray-900 text-sm mb-2">Buy again</h2>
-      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        {items.map(i => (
-          <button key={i.productId} onClick={() => onAdd(i.productId, i.quantity)} className="shrink-0 rounded-xl bg-white border border-indigo-100 px-3 py-2 text-left active:scale-95 transition">
-            <span className="block text-xs font-bold text-gray-900 whitespace-nowrap">{i.name}</span>
-            <span className="block text-[10px] font-bold text-indigo-600">+ Add · ordered {i.times}×</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export function SavedLists({ storeId, user, cartItems, onChanged }) {
-  const [lists, setLists] = useState([]);
-  const [open, setOpen] = useState(false);
-  const load = () => api.get('/express/lists').then(r => setLists(r.data.lists || [])).catch(() => {});
-  useEffect(() => { if (user) load(); }, [user]);
   if (!user) return null;
   const saveCart = async () => {
     if (!cartItems?.length) return toast.error('Add items to your cart first');
     const n = `My list ${lists.length + 1}`;
-    try { await api.post('/express/lists', { name: n, store: storeId, items: cartItems.map(i => ({ product: i.product, name: i.name, unit: i.unit, quantity: i.quantity })) }); toast.success(`Saved as "${n}"`); load(); } catch { toast.error('Could not save'); }
+    try { await api.post('/express/lists', { name: n, store: storeId, items: cartItems.map(i => ({ product: i.product, name: i.name, unit: i.unit, quantity: i.quantity })) }); toast.success(`Saved as "${n}"`); loadLists(); } catch { toast.error('Could not save'); }
   };
   const add = async (l) => {
     try {
@@ -44,37 +28,39 @@ export function SavedLists({ storeId, user, cartItems, onChanged }) {
       onChanged && onChanged();
     } catch (e) { toast.error(e?.response?.data?.message || 'Could not add list'); }
   };
-  const remind = async (l, patch) => { await api.put(`/express/lists/${l._id}`, { name: l.name, store: l.store, items: l.items, reminder: { ...l.reminder, ...patch } }).catch(() => toast.error('Could not update')); load(); };
-  const del = async (l) => { await api.delete(`/express/lists/${l._id}`).catch(() => {}); load(); };
+  const remind = async (l, patch) => { await api.put(`/express/lists/${l._id}`, { name: l.name, store: l.store, items: l.items, reminder: { ...l.reminder, ...patch } }).catch(() => toast.error('Could not update')); loadLists(); };
+  const del = async (l) => { await api.delete(`/express/lists/${l._id}`).catch(() => {}); loadLists(); };
+  if (!items.length && !lists.length && !cartItems?.length) return null;
   return (
-    <section className="mb-4">
-      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between rounded-xl bg-white border border-gray-100 px-3 py-2">
-        <span className="text-sm font-extrabold text-gray-900">🧺 My lists &amp; weekly basket {lists.length ? `(${lists.length})` : ''}</span>
-        <span className="text-xs font-bold text-indigo-600">{open ? 'Hide' : 'Open'}</span>
-      </button>
+    <div className="mb-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide -mx-4 px-4">
+        <button onClick={() => setOpen(o => !o)} className={`shrink-0 text-[11px] font-black px-2.5 py-1 rounded-full border ${open ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'}`}>🧺 Lists{lists.length ? ` ${lists.length}` : ''}</button>
+        {items.length > 0 && <span className="shrink-0 text-[10px] font-bold text-gray-400 pl-1">Buy again</span>}
+        {items.map(i => (
+          <button key={i.productId} onClick={() => onAdd(i.productId, i.quantity)} className="shrink-0 text-[11px] font-bold text-gray-800 bg-white border border-gray-200 rounded-full px-2.5 py-1 active:scale-95 transition whitespace-nowrap">+ {i.name}</button>
+        ))}
+      </div>
       {open && (
         <div className="mt-2 space-y-2">
           {lists.map(l => (
-            <div key={l._id} className="rounded-xl bg-white border border-gray-100 p-3">
+            <div key={l._id} className="rounded-xl bg-white border border-gray-100 p-2.5">
               <div className="flex items-center gap-2">
                 <p className="flex-1 min-w-0 text-sm font-bold text-gray-900 truncate">{l.name} <span className="text-[11px] font-semibold text-gray-400">· {l.items.length} items</span></p>
                 <button onClick={() => add(l)} className="text-xs font-black px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Add all</button>
                 <button onClick={() => del(l)} className="text-xs font-bold text-gray-400" aria-label="Delete list">✕</button>
               </div>
-              <label className="flex items-center gap-2 mt-2 text-[11px] text-gray-600 flex-wrap">
+              <label className="flex items-center gap-2 mt-1.5 text-[11px] text-gray-600 flex-wrap">
                 <input type="checkbox" checked={!!l.reminder?.enabled} onChange={e => remind(l, { enabled: e.target.checked })} />
-                Remind me every
+                Weekly reminder
                 <select value={l.reminder?.dayOfWeek ?? 6} onChange={e => remind(l, { dayOfWeek: +e.target.value })} className="border rounded px-1 py-0.5">{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select>
-                at
                 <select value={l.reminder?.hour ?? 7} onChange={e => remind(l, { hour: +e.target.value })} className="border rounded px-1 py-0.5">{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{h % 12 || 12} {h < 12 ? 'AM' : 'PM'}</option>)}</select>
               </label>
             </div>
           ))}
           <button onClick={saveCart} className="w-full text-xs font-black py-2 rounded-xl bg-indigo-50 text-indigo-700">+ Save current cart as a list</button>
-          {!lists.length && <p className="text-[11px] text-gray-400 text-center">Save your regular shopping once, add it in one tap, and get a weekly reminder.</p>}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@
 // ============================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubStoreCards, SubStoreBar } from '../../components/express/SubStoreHome';
-import { BuyAgainStrip, SavedLists, NotifyMe } from '../../components/express/ShopExtras';
+import { QuickRow, NotifyMe } from '../../components/express/ShopExtras';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
@@ -583,6 +583,15 @@ export default function ExpressShop() {
         );
       })()}
 
+      {!loading && catalogue.length > 0 && (
+        <div className="relative mb-2">
+          <FiSearch className="absolute left-3 top-3 text-gray-400" size={16} />
+          <input id="xh-search" type="search" autoFocus={urlParams.get('search') === '1'} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Express items…"
+            className="w-full border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm bg-white focus:outline-none focus:border-indigo-400" />
+          {search && <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2 top-2 p-1.5 text-gray-400"><FiX size={16} /></button>}
+        </div>
+      )}
+
       {banners.length > 0 && (
         <>
           <div ref={bannerScrollRef} onTouchStart={restartBannerAutoplay} onMouseDown={restartBannerAutoplay}
@@ -630,10 +639,7 @@ export default function ExpressShop() {
         </>
       )}
 
-      {!loading && !search.trim() && !activeSub && (<>
-        <BuyAgainStrip storeId={selectedStore?._id} user={user} onAdd={(pid, q) => addToCart(pid, q || 1)} />
-        <SavedLists storeId={selectedStore?._id} user={user} cartItems={cart.items} onChanged={fetchCart} />
-      </>)}
+      {!loading && !search.trim() && !activeSub && <QuickRow storeId={selectedStore?._id} user={user} cartItems={cart.items} onAdd={(pid, q) => addToCart(pid, q || 1)} onChanged={fetchCart} />}
       {!loading && !search.trim() && !activeSub && <SubStoreCards subStores={subStores} onOpen={openSub} storeName={selectedStore?.name} />}
       {!loading && activeSub && <SubStoreBar subStores={subStores} active={activeSub} onOpen={openSub} onBack={leaveSub} storeName={selectedStore?.name} />}
 
@@ -665,14 +671,6 @@ export default function ExpressShop() {
         </div>
       )}
 
-      {!loading && catalogue.length > 0 && (
-        <div className="relative mb-3">
-          <FiSearch className="absolute left-3 top-3 text-gray-400" size={16} />
-          <input id="xh-search" type="search" autoFocus={urlParams.get('search') === '1'} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search Express items…"
-            className="w-full border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm bg-white focus:outline-none focus:border-indigo-400" />
-          {search && <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2 top-2 p-1.5 text-gray-400"><FiX size={16} /></button>}
-        </div>
-      )}
 
       {!loading && !search.trim() && categories.length > 1 && !appHome && layout.categoryStyle === 'chips' && (
         <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4 scrollbar-hide">
