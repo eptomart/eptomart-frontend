@@ -149,11 +149,11 @@ export default function ExpressCheckout() {
   const [address, setAddress] = useState({ name: '', phone: '', addressLine: '', city: '', pincode: '' });
   const [showManualForm, setShowManualForm] = useState(true);
 
-  const { todaySlots, tomorrowSlots, todayStr, nextDayEnabled } = useMemo(() => buildSlots(selectedStore), [selectedStore, clockTick]);
-  const [slot, setSlot] = useState(null);
-  // re-evaluate which windows have started, once a minute
+  // re-evaluate which windows have started, once a minute (declared BEFORE the memo that depends on it)
   const [clockTick, setClockTick] = useState(0);
   useEffect(() => { const t = setInterval(() => setClockTick(n => n + 1), 60000); return () => clearInterval(t); }, []);
+  const { todaySlots, tomorrowSlots, todayStr, nextDayEnabled } = useMemo(() => buildSlots(selectedStore), [selectedStore, clockTick]);
+  const [slot, setSlot] = useState(null);
 
   // Device location, captured once on mount as a fallback source of
   // coordinates for customers who type a manual address (which has no
