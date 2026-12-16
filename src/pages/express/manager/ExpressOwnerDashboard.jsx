@@ -17,6 +17,7 @@ import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, get
 import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
 import { OrdersTab } from './ExpressManagerDashboard';
 import SubStoreManager from '../../../components/express/SubStoreManager';
+import AvailabilityPanel from '../../../components/express/AvailabilityPanel';
 
 const TABS = [
   { key: 'home',      label: 'Home',          Icon: FiHome },
@@ -25,6 +26,7 @@ const TABS = [
   { key: 'prices',    label: 'Prices',        Icon: FiToggleRight },
   { key: 'accounts',  label: 'Accounts',      Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery',      Icon: FiTruck },
+  { key: 'switches',  label: 'Switches',      Icon: FiToggleRight },
   { key: 'team',      label: 'Team & Alerts', Icon: FiBell },
   { key: 'staff',     label: 'POS Users',     Icon: FiUsers },
   { key: 'gst',       label: 'GST & Invoice', Icon: FiClipboard },
@@ -178,6 +180,7 @@ export default function ExpressOwnerDashboard() {
         {tab === 'orders'   && <OrdersTab />}
         {tab === 'catalog'  && <OwnerCatalogTab initialFilter={catFilter} />}
         {tab === 'substores' && <SubStoreManager mode="owner" />}
+        {tab === 'switches' && <AvailabilityPanel mode="owner" />}
         {tab === 'prices'   && <OwnerPricesTab />}
         {tab === 'accounts' && <OwnerAccountsTab />}
         {tab === 'delivery' && <OwnerDeliveryTab />}

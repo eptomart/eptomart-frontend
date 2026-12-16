@@ -17,7 +17,7 @@
 // ============================================
 import CheckoutExtras from '../../components/express/CheckoutExtras';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { FiSearch, FiZap, FiAlertTriangle, FiCheck, FiClock, FiPhoneCall, FiPauseCircle, FiChevronRight, FiEdit2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
@@ -144,6 +144,9 @@ export default function ExpressCheckout() {
   const navigate = useNavigate();
   const { selectedStore, setSelectedStore, cart, fetchCart, clearCart } = useExpressCart();
   const { user } = useAuth();
+  // Sub-stores set to "separate checkout": the cart is paid in parts, one group at a time (?group=main | <subStoreId>)
+  const [groupParams, setGroupParams] = useSearchParams();
+  const group = groupParams.get('group') || (cart.groups?.length === 1 ? cart.groups[0].key : null);
 
   const [selectedAddrId, setSelectedAddrId] = useState(null);
   const [address, setAddress] = useState({ name: '', phone: '', addressLine: '', city: '', pincode: '' });
@@ -368,7 +371,7 @@ export default function ExpressCheckout() {
       const { data } = await api.post('/express/quote', {
         deliveryAddress: { ...address, lat: effectiveLat, lng: effectiveLng },
         couponCode: couponApplied?.code || undefined,
-        useWallet,
+        useWallet, group: group || undefined,
       });
       setQuote(data);
       // Server is the source of truth — if the coupon didn't actually apply
@@ -445,7 +448,7 @@ export default function ExpressCheckout() {
         substitutionPref: extras.substitutionPref, deliveryInstructions: extras.deliveryInstructions, deliveryNote: extras.deliveryNote,
         deliverySlot: { date: slot.date, label: slot.label, isNextDay: slot.isNextDay },
         couponCode: couponApplied?.code || undefined,
-        useWallet, refundPreference,
+        useWallet, refundPreference, group: group || undefined,
       });
 
       // Fully paid from the Express wallet — no card payment needed
@@ -581,6 +584,23 @@ export default function ExpressCheckout() {
       {s.disabled && <span className="block text-[9px] font-semibold normal-case text-gray-400 no-underline">Slot in progress</span>}
     </button>
   );
+
+  if (cart.splitCheckout && !group) {
+    return (
+      <div className="max-w-lg mx-auto p-4 pb-6">
+        <h1 className="text-xl font-black text-indigo-900 mb-1">Choose what to check out</h1>
+        <p className="text-xs text-gray-500 mb-4">Some items in your cart are delivered as separate orders. Check out one at a time — the rest stay in your cart.</p>
+        <div className="space-y-2.5">
+          {cart.groups.map(g => (
+            <button key={g.key} onClick={() => setGroupParams({ group: g.key })} className="w-full text-left bg-white border-2 border-indigo-100 rounded-2xl p-4 active:scale-[0.99] transition flex items-center gap-3">
+              <span className="flex-1 min-w-0"><span className="block font-black text-gray-900">{g.name}</span><span className="block text-xs text-gray-500">{g.itemCount} item{g.itemCount > 1 ? 's' : ''} · ₹{g.subtotal}</span></span>
+              <span className="text-xs font-black text-white bg-indigo-600 rounded-full px-4 py-2">Check out →</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-lg mx-auto p-4 pb-6">
