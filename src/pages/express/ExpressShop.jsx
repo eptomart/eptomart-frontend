@@ -8,6 +8,7 @@
 // ============================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubStoreCards, SubStoreBar } from '../../components/express/SubStoreHome';
+import { BuyAgainStrip, SavedLists, NotifyMe } from '../../components/express/ShopExtras';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
@@ -472,7 +473,9 @@ export default function ExpressShop() {
                 {/* Browsing and building a cart stay fully usable even while
                     the store is on hold — only checkout (below) is gated,
                     so nobody loses the items they picked out while waiting. */}
-                {qty === 0 ? (
+                {qty === 0 && stockQty === 0 ? (
+                  <NotifyMe storeId={selectedStore?._id} productId={product._id} user={user} onAdd={(pid) => addToCart(pid, 1)} />
+                ) : qty === 0 ? (
                   <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0 || isAdding(product._id)}
                     className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-60 active:scale-95 transition flex items-center justify-center gap-1.5">
                     {isAdding(product._id) ? <><span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : (stockQty === 0 ? 'Out of stock' : 'Add')}
@@ -627,6 +630,10 @@ export default function ExpressShop() {
         </>
       )}
 
+      {!loading && !search.trim() && !activeSub && (<>
+        <BuyAgainStrip storeId={selectedStore?._id} user={user} onAdd={(pid, q) => addToCart(pid, q || 1)} />
+        <SavedLists storeId={selectedStore?._id} user={user} cartItems={cart.items} onChanged={fetchCart} />
+      </>)}
       {!loading && !search.trim() && !activeSub && <SubStoreCards subStores={subStores} onOpen={openSub} storeName={selectedStore?.name} />}
       {!loading && activeSub && <SubStoreBar subStores={subStores} active={activeSub} onOpen={openSub} onBack={leaveSub} storeName={selectedStore?.name} />}
 

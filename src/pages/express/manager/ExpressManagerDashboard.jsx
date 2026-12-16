@@ -243,6 +243,13 @@ export function OrdersTab({ readOnly = false }) {
           <OrderPhaseStepper order={o} />
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
           <p className="text-xs text-gray-500 mb-1">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
+          {(o.deliveryAddress?.landmark || o.deliveryInstructions?.length > 0 || o.deliveryNote || o.substitutionPref) && (
+            <div className="text-[11px] bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-1.5 text-amber-900 space-y-0.5">
+              {o.deliveryAddress?.landmark && <p>📍 {o.deliveryAddress.landmark}</p>}
+              {(o.deliveryInstructions?.length > 0 || o.deliveryNote) && <p>🚪 {[...(o.deliveryInstructions || []).map(k => ({ leave_at_door: 'Leave at door', call_before: 'Call before arriving', no_bell: "Don't ring bell", hand_to_me: 'Hand to customer', security: 'Give to security' }[k] || k)), o.deliveryNote].filter(Boolean).join(' · ')}</p>}
+              {o.substitutionPref && <p>🔁 If unavailable: <b>{{ similar: 'replace with similar', call: 'call the customer', remove: 'remove the item' }[o.substitutionPref]}</b></p>}
+            </div>
+          )}
           <OrderMapPin order={o} />
           <ul className="text-xs text-gray-600 mb-3">
             {o.items?.map((it, i) => it.status === 'declined'

@@ -15,6 +15,7 @@
 // same-day windows (only ones still in the future) plus a next-day
 // option, per the same-day-delivery business model.
 // ============================================
+import CheckoutExtras from '../../components/express/CheckoutExtras';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { FiSearch, FiZap, FiAlertTriangle, FiCheck, FiClock, FiPhoneCall, FiPauseCircle, FiChevronRight, FiEdit2 } from 'react-icons/fi';
@@ -253,6 +254,7 @@ export default function ExpressCheckout() {
   const [couponCode, setCouponCode] = useState('');
   const [couponApplied, setCouponApplied] = useState(null); // { code, discount }
   const [couponLoading, setCouponLoading] = useState(false);
+  const [extras, setExtras] = useState({ substitutionPref: 'call', deliveryInstructions: [], deliveryNote: '', landmark: '' });
 
   // Express wallet (refunds from declined items land here) + where future
   // refunds should go: back to the wallet (instant) or the original payment.
@@ -400,8 +402,8 @@ export default function ExpressCheckout() {
     }
   };
 
-  const handleApplyCoupon = async () => {
-    const code = couponCode.trim();
+  const handleApplyCoupon = async (forced) => {
+    const code = (typeof forced === 'string' ? forced : couponCode).trim();
     if (!code) return;
     setCouponLoading(true);
     try {
@@ -439,7 +441,8 @@ export default function ExpressCheckout() {
     setPlacing(true);
     try {
       const { data } = await api.post('/express/orders/create-razorpay', {
-        deliveryAddress: { ...address, lat: effectiveLat, lng: effectiveLng },
+        deliveryAddress: { ...address, landmark: extras.landmark, lat: effectiveLat, lng: effectiveLng },
+        substitutionPref: extras.substitutionPref, deliveryInstructions: extras.deliveryInstructions, deliveryNote: extras.deliveryNote,
         deliverySlot: { date: slot.date, label: slot.label, isNextDay: slot.isNextDay },
         couponCode: couponApplied?.code || undefined,
         useWallet, refundPreference,
@@ -822,13 +825,15 @@ export default function ExpressCheckout() {
                   placeholder="Enter coupon code"
                   className="flex-1 border rounded-lg px-3 py-2 text-xs uppercase"
                 />
-                <button onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()}
+                <button onClick={() => handleApplyCoupon()} disabled={couponLoading || !couponCode.trim()}
                   className="px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold disabled:opacity-50">
                   {couponLoading ? '…' : 'Apply'}
                 </button>
               </div>
             )}
           </div>
+
+          <CheckoutExtras value={extras} onChange={setExtras} quote={quote} couponApplied={couponApplied} onApplyCoupon={(c) => handleApplyCoupon(c)} />
 
           {(quote.walletBalance > 0 || useWallet) && (
             <label className="flex items-center justify-between gap-2 mt-2 pt-2 border-t text-sm text-gray-700">

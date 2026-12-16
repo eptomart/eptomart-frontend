@@ -5,10 +5,11 @@
 // ============================================
 import { confirmDialog } from '../../utils/confirmDialog';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FiSearch, FiZap, FiPackage, FiFileText } from 'react-icons/fi';
 import api from '../../utils/api';
+import RateOrder from '../../components/express/RateOrder';
 import OrderPhaseStepper from '../../components/express/OrderPhaseStepper';
 import { STATUS_LABEL, STATUS_COLOR } from '../../utils/expressPhases';
 
@@ -29,6 +30,24 @@ export default function ExpressMyOrders() {
   };
   useEffect(() => { load(); }, []);
 
+  const navigate = useNavigate();
+  const [busyId, setBusyId] = useState(null);
+  const reorder = async (o) => {
+    setBusyId(o._id);
+    try {
+      const { data } = await api.post(`/express/orders/${o._id}/reorder`);
+      if (data.skipped?.length) toast(`${data.added.length} added. Not available now: ${data.skipped.map(s => s.split(' — ')[0]).join(', ')}`, { duration: 6000 });
+      else toast.success('Items added to your cart');
+      if (data.added.length) navigate('/express/checkout');
+    } catch (e) { toast.error(e?.response?.data?.message || 'Could not reorder'); } finally { setBusyId(null); }
+  };
+  const saveAsList = async (o) => {
+    const name = `Order ${o.orderId}`;
+    try {
+      await api.post('/express/lists', { name, store: o.store, items: (o.items || []).filter(i => i.status !== 'declined').map(i => ({ product: i.product, name: i.name, unit: i.unit, quantity: i.quantity })) });
+      toast.success('Saved to your lists — find it on the Express shop');
+    } catch { toast.error('Could not save list'); }
+  };
   const [moving, setMoving] = useState(null);
   const sendToSource = async (o) => {
     if (!(await confirmDialog(`Send ₹${o.sourceRefundable} from your wallet back to your original payment? It takes about 5–7 working days and the amount leaves your wallet now.`, { okText: 'Send to source', danger: false }))) return;
@@ -118,6 +137,14 @@ export default function ExpressMyOrders() {
                     <button disabled={moving === o._id} onClick={() => sendToSource(o)} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold disabled:opacity-50">{moving === o._id ? 'Sending…' : 'Send to original payment'}</button>
                   </div>
                 )}
+
+                {o.paymentStatus === 'paid' && o.orderStatus !== 'cancelled' && (
+                  <div className="mt-2 flex gap-2">
+                    <button disabled={busyId === o._id} onClick={() => reorder(o)} className="text-xs font-black px-3 py-1.5 rounded-lg bg-indigo-600 text-white disabled:opacity-50">{busyId === o._id ? 'Adding…' : '🔁 Order again'}</button>
+                    <button onClick={() => saveAsList(o)} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700">Save as list</button>
+                  </div>
+                )}
+                {o.orderStatus === 'delivered' && <RateOrder order={o} onDone={load} />}
 
                 {o.paymentStatus === 'paid' && o.orderStatus !== 'cancelled' && (
                   <Link to={`/express/invoice/${o.orderId}`} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 underline">
