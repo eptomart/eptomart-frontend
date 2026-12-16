@@ -639,14 +639,10 @@ export default function ExpressShop() {
 
       {appHome && !loading && catalogue.length > 0 && (
         <div className={anim ? 'xh-anim' : ''}>
-          <div className="xh-hero rounded-3xl p-4 mb-4 text-white relative overflow-hidden">
-            <span className="xh-float absolute -right-3 -top-3 text-6xl opacity-30 select-none">🛒</span>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">{selectedStore?.name || 'Eptomart Express'}</p>
-            <p className="text-xl font-black leading-tight mt-0.5">What would you like<br />delivered today?</p>
-            <button type="button" onClick={() => { const el = document.getElementById('xh-search'); el?.focus(); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}
-              className="mt-3 w-full flex items-center gap-2 bg-white/95 text-gray-500 rounded-2xl px-3 py-2.5 text-sm text-left shadow-lg active:scale-[0.99] transition">
-              <FiSearch size={16} className="text-indigo-600" /> Search groceries, flowers, more…
-            </button>
+          {/* Slim greeting — the real search box sits right below, so no second (fake) search bar here */}
+          <div className="xh-hero rounded-2xl px-4 py-2.5 mb-3 text-white relative overflow-hidden">
+            <span className="xh-float absolute -right-2 -top-2 text-4xl opacity-30 select-none">🛒</span>
+            <p className="text-sm font-black leading-tight">What would you like delivered today?</p>
           </div>
           {categories.length > 1 && (
             <div className="mb-4">
