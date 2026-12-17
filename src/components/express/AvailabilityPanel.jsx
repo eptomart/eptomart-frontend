@@ -69,10 +69,34 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
                   <Switch on={on} disabled={busy || locked} label={s.name}
                     onChange={(v) => send(admin ? { subStore: { id: s._id, isActive: v } } : { subStore: { id: s._id, visible: v } })} />
                 </div>
+                {!admin && (
+                  <div className="mt-2 rounded-xl bg-gray-50 border border-gray-100 p-2">
+                    <p className="text-[11px] font-black text-gray-700 mb-1.5">Delivery for this sub-store</p>
+                    <div className="flex gap-1.5">
+                      {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-book']].map(([k, l]) => (
+                        <button key={k} type="button" disabled={busy} onClick={() => send({ subStore: { id: s._id, deliveryMode: k } })}
+                          className={`flex-1 py-2 rounded-lg text-xs font-black border ${s.deliveryMode === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200'}`}>{l}</button>
+                      ))}
+                    </div>
+                    {s.deliveryMode === 'prebook' && (
+                      <div className="flex items-center gap-2 mt-2 text-[12px] text-gray-600 flex-wrap">
+                        Customers choose a date from
+                        <select value={s.prebookMinDays} disabled={busy} onChange={e => send({ subStore: { id: s._id, prebookMinDays: +e.target.value, prebookMaxDays: Math.max(+e.target.value, s.prebookMaxDays) } })} className="border rounded px-1 py-0.5">
+                          {[1, 2, 3, 4, 5, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                        </select>
+                        to
+                        <select value={s.prebookMaxDays} disabled={busy} onChange={e => send({ subStore: { id: s._id, prebookMinDays: s.prebookMinDays, prebookMaxDays: +e.target.value } })} className="border rounded px-1 py-0.5">
+                          {[1, 2, 3, 5, 7, 10, 14, 21, 30].filter(n => n >= s.prebookMinDays).map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                        </select>
+                        from the order day. No Quick Delivery or same-day slots.
+                      </div>
+                    )}
+                  </div>
+                )}
                 <label className="flex items-center gap-2 mt-1.5 text-[12px] text-gray-600">
-                  <input type="checkbox" checked={!!sep} disabled={busy}
+                  <input type="checkbox" checked={!!sep} disabled={busy || (!admin && s.deliveryMode === 'prebook')}
                     onChange={(e) => send({ subStore: { id: s._id, separateCheckout: e.target.checked } })} />
-                  Treat orders from this sub-store as a separate checkout
+                  Treat orders from this sub-store as a separate checkout{!admin && s.deliveryMode === 'prebook' ? ' (always, for pre-book)' : ''}
                   {!admin && s.override !== null && (
                     <button type="button" onClick={() => send({ subStore: { id: s._id, separateCheckout: null } })} className="ml-auto text-[11px] font-bold text-indigo-600 underline">Use default ({s.defaultSeparate ? 'separate' : 'together'})</button>
                   )}

@@ -210,8 +210,24 @@ export default function ExpressCheckout() {
   // auto-picking Quick Delivery the instant its ETA loaded used to skip
   // straight past this screen for anyone with a known ETA, which is the
   // normal case, so most customers never actually saw it as a real choice.
+  // Pre-book sections: customer picks a FUTURE date (owner-set window) + time window — no Quick Delivery, no same-day
+  const groupInfo = cart.groups?.find(g => g.key === group) || null;
+  const prebook = groupInfo?.mode === 'prebook' ? groupInfo : null;
+  const prebookDays = useMemo(() => {
+    if (!prebook) return [];
+    const windows = (selectedStore?.deliverySlots?.windows?.length ? selectedStore.deliverySlots.windows : DEFAULT_WINDOWS).filter(w => w.enabled !== false);
+    const { year, month, day } = getISTParts();
+    const out = [];
+    for (let n = prebook.minDays || 1; n <= (prebook.maxDays || 3); n++) {
+      const d = new Date(Date.UTC(year, month - 1, day + n));
+      const date = d.toISOString().slice(0, 10);
+      const dayLabel = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      out.push({ date, dayLabel, slots: windows.map(w => ({ date, label: w.label, isNextDay: true, dayLabel, key: `pre-${date}-${w.label}` })) });
+    }
+    return out;
+  }, [prebook?.minDays, prebook?.maxDays, selectedStore]);
   const quickEtaMinutes = selectedStore?.estimatedDeliveryMinutes ?? null;
-  const quickSlot = quickEtaMinutes != null
+  const quickSlot = !prebook && quickEtaMinutes != null
     ? { key: 'quick', label: `Quick Delivery (~${quickEtaMinutes} min)`, date: todayStr, isNextDay: false, isQuick: true }
     : null;
 
@@ -617,6 +633,19 @@ export default function ExpressCheckout() {
           <h2 className="font-bold text-gray-700 text-sm mb-1 flex items-center gap-1.5"><FiClock size={14} /> Delivery Slot</h2>
           <p className="text-xs text-gray-400 mb-3">Select a delivery slot to continue to checkout.</p>
 
+          {prebook && (
+            <div className="mb-3">
+              <p className="text-[11px] font-bold text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2 mb-3">📅 {groupInfo.name} is delivered by pre-booking — choose the day and time you want it.</p>
+              {prebookDays.map(d => (
+                <div key={d.date} className="mb-3">
+                  <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">{d.dayLabel}</p>
+                  <div className="grid grid-cols-2 gap-2">{d.slots.map(s => <SlotButton key={s.key} s={s} />)}</div>
+                </div>
+              ))}
+              {!prebookDays.length && <p className="text-xs text-gray-400">No pre-book dates are available right now.</p>}
+            </div>
+          )}
+
           {quickSlot && (
             <button onClick={() => { setSlot(quickSlot); setQuote(null); }}
               className="w-full mb-3 flex items-center gap-3 px-3 py-3 rounded-xl border-2 text-left transition border-emerald-100 bg-emerald-50/40 hover:border-emerald-300">
@@ -630,7 +659,7 @@ export default function ExpressCheckout() {
             </button>
           )}
 
-          {todaySlots.some(s => !s.disabled) ? (
+          {prebook ? null : todaySlots.some(s => !s.disabled) ? (
             <div>
               <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">
                 {quickSlot ? 'Or pick a time today' : 'Today'}
@@ -645,7 +674,7 @@ export default function ExpressCheckout() {
             </p>
           )}
 
-          {tomorrowSlots.length > 0 && (
+          {!prebook && tomorrowSlots.length > 0 && (
             <div className={todaySlots.length > 0 || quickSlot ? 'mt-3 pt-3 border-t border-gray-100' : ''}>
               <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">Tomorrow</p>
               <div className="grid grid-cols-2 gap-2">
@@ -654,7 +683,7 @@ export default function ExpressCheckout() {
             </div>
           )}
 
-          {!quickSlot && todaySlots.length === 0 && tomorrowSlots.length === 0 && (
+          {!prebook && !quickSlot && todaySlots.length === 0 && tomorrowSlots.length === 0 && (
             <p className="text-xs text-gray-400 mt-2">No delivery slots are available right now — please check back later.</p>
           )}
         </div>
@@ -667,7 +696,7 @@ export default function ExpressCheckout() {
             <span className="flex items-center gap-2 min-w-0">
               <FiClock size={15} className="text-indigo-600 shrink-0" />
               <span className="text-sm font-bold text-indigo-900 truncate">
-                {slot.isQuick ? `Quick Delivery (~${quickEtaMinutes} min)` : `${slot.isNextDay ? 'Tomorrow' : 'Today'}, ${slot.label}`}
+                {slot.isQuick ? `Quick Delivery (~${quickEtaMinutes} min)` : `${slot.dayLabel || (slot.isNextDay ? 'Tomorrow' : 'Today')}, ${slot.label}`}
               </span>
             </span>
             <span className="flex items-center gap-1 text-xs font-bold text-indigo-600 shrink-0">
