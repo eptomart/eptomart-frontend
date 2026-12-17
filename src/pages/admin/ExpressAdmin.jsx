@@ -92,7 +92,7 @@ export default function ExpressAdmin() {
   useEffect(() => { loadStores(); }, []);
 
   return (
-    <div className="p-4 md:p-6 max-w-6xl mx-auto">
+    <div className="p-4 md:p-6 max-w-6xl mx-auto overflow-x-hidden">
       <h1 className="text-xl font-black flex items-center gap-2 mb-1 text-indigo-900">
         <FiZap className="text-amber-500" /> Eptomart Express — Same-Day Delivery
       </h1>
@@ -1371,9 +1371,9 @@ function StoresTab({ stores, reload, onManage, canBulk = false }) {
 
       <div className="grid gap-3">
         {stores.map(s => (
-          <div key={s._id} className="bg-white border rounded-xl p-4">
+          <div key={s._id} className="bg-white border rounded-xl p-4 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
+              <div className="min-w-0 w-full sm:w-auto sm:flex-1 break-words">
                 <p className="font-bold text-gray-800">{s.name} <span className="text-xs text-gray-400 font-normal">({s.code})</span>
                   {s.isPaused && <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold align-middle">ON HOLD</span>}
                 </p>
@@ -1398,7 +1398,7 @@ function StoresTab({ stores, reload, onManage, canBulk = false }) {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                 <button onClick={() => openEdit(s)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:bg-gray-50">
                   <FiEdit2 size={12} /> Edit
                 </button>
