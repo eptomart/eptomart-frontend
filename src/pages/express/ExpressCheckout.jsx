@@ -16,6 +16,7 @@
 // option, per the same-day-delivery business model.
 // ============================================
 import CheckoutExtras from '../../components/express/CheckoutExtras';
+import { trackExpress } from '../../utils/expressTrack';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { FiSearch, FiZap, FiAlertTriangle, FiCheck, FiClock, FiPhoneCall, FiPauseCircle, FiChevronRight, FiEdit2 } from 'react-icons/fi';
@@ -212,20 +213,22 @@ export default function ExpressCheckout() {
   // normal case, so most customers never actually saw it as a real choice.
   // Pre-book sections: customer picks a FUTURE date (owner-set window) + time window — no Quick Delivery, no same-day
   const groupInfo = cart.groups?.find(g => g.key === group) || null;
-  const prebook = groupInfo?.mode === 'prebook' ? groupInfo : null;
+  const prebook = groupInfo?.mode === 'prebook' ? groupInfo : null;          // future date only
+  const both = groupInfo?.mode === 'both' ? groupInfo : null;                // same-day OR a future date
   const prebookDays = useMemo(() => {
-    if (!prebook) return [];
+    const pb = prebook || both;
+    if (!pb) return [];
     const windows = (selectedStore?.deliverySlots?.windows?.length ? selectedStore.deliverySlots.windows : DEFAULT_WINDOWS).filter(w => w.enabled !== false);
     const { year, month, day } = getISTParts();
     const out = [];
-    for (let n = prebook.minDays || 1; n <= (prebook.maxDays || 3); n++) {
+    for (let n = pb.minDays || 1; n <= (pb.maxDays || 3); n++) {
       const d = new Date(Date.UTC(year, month - 1, day + n));
       const date = d.toISOString().slice(0, 10);
       const dayLabel = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
       out.push({ date, dayLabel, slots: windows.map(w => ({ date, label: w.label, isNextDay: true, dayLabel, key: `pre-${date}-${w.label}` })) });
     }
     return out;
-  }, [prebook?.minDays, prebook?.maxDays, selectedStore]);
+  }, [prebook?.minDays, prebook?.maxDays, both?.minDays, both?.maxDays, selectedStore]);
   const quickEtaMinutes = selectedStore?.estimatedDeliveryMinutes ?? null;
   const quickSlot = !prebook && quickEtaMinutes != null
     ? { key: 'quick', label: `Quick Delivery (~${quickEtaMinutes} min)`, date: todayStr, isNextDay: false, isQuick: true }
@@ -275,6 +278,7 @@ export default function ExpressCheckout() {
   const [couponLoading, setCouponLoading] = useState(false);
   const [extras, setExtras] = useState({ substitutionPref: 'call', deliveryInstructions: [], deliveryNote: '', landmark: '' });
   const [giftMessage, setGiftMessage] = useState('');
+  useEffect(() => { if (selectedStore?._id) trackExpress(user, 'checkout_view', { storeId: selectedStore._id, page: '/express/checkout' }); }, [user, selectedStore?._id]);
 
   // Express wallet (refunds from declined items land here) + where future
   // refunds should go: back to the wallet (instant) or the original payment.
@@ -676,7 +680,7 @@ export default function ExpressCheckout() {
             </p>
           )}
 
-          {!prebook && tomorrowSlots.length > 0 && (
+          {!prebook && !both && tomorrowSlots.length > 0 && (
             <div className={todaySlots.length > 0 || quickSlot ? 'mt-3 pt-3 border-t border-gray-100' : ''}>
               <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">Tomorrow</p>
               <div className="grid grid-cols-2 gap-2">
@@ -685,7 +689,19 @@ export default function ExpressCheckout() {
             </div>
           )}
 
-          {!prebook && !quickSlot && todaySlots.length === 0 && tomorrowSlots.length === 0 && (
+          {both && prebookDays.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-gray-100">
+              <p className="text-[11px] font-bold text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2 mb-3">📅 Or pre-book for a later date</p>
+              {prebookDays.map(d => (
+                <div key={d.date} className="mb-3">
+                  <p className="text-[10px] font-black uppercase tracking-wide text-gray-400 mb-1.5">{d.dayLabel}</p>
+                  <div className="grid grid-cols-2 gap-2">{d.slots.map(s => <SlotButton key={s.key} s={s} />)}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!prebook && !both && !quickSlot && todaySlots.length === 0 && tomorrowSlots.length === 0 && (
             <p className="text-xs text-gray-400 mt-2">No delivery slots are available right now — please check back later.</p>
           )}
         </div>

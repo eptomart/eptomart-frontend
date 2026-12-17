@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubStoreCards, SubStoreBar } from '../../components/express/SubStoreHome';
 import { QuickRow, NotifyMe } from '../../components/express/ShopExtras';
+import { trackExpress } from '../../utils/expressTrack';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
@@ -310,6 +311,12 @@ export default function ExpressShop() {
     return () => { live = false; clearTimeout(tm); };
   }, [search, selectedStore?._id]);
   const smartFresh = smart.q === search.trim();
+  useEffect(() => { if (selectedStore?._id) trackExpress(user, 'page_view', { storeId: selectedStore._id, page: '/express/shop' }); }, [user, selectedStore?._id]);
+  useEffect(() => {
+    const q = search.trim(); if (q.length < 2 || !selectedStore?._id) return undefined;
+    const tm = setTimeout(() => trackExpress(user, 'search', { storeId: selectedStore._id, query: q }), 1500);
+    return () => clearTimeout(tm);
+  }, [search, user, selectedStore?._id]);
   const filteredCatalogue = useMemo(() => {
     const t = search.trim().toLowerCase();
     if (t) {

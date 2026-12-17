@@ -73,12 +73,12 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
                   <div className="mt-2 rounded-xl bg-gray-50 border border-gray-100 p-2">
                     <p className="text-[11px] font-black text-gray-700 mb-1.5">Delivery for this sub-store</p>
                     <div className="flex gap-1.5">
-                      {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-book']].map(([k, l]) => (
+                      {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-book'], ['both', '⚡+📅 Both']].map(([k, l]) => (
                         <button key={k} type="button" disabled={busy} onClick={() => send({ subStore: { id: s._id, deliveryMode: k } })}
                           className={`flex-1 py-2 rounded-lg text-xs font-black border ${s.deliveryMode === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200'}`}>{l}</button>
                       ))}
                     </div>
-                    {s.deliveryMode === 'prebook' && (
+                    {(s.deliveryMode === 'prebook' || s.deliveryMode === 'both') && (
                       <div className="flex items-center gap-2 mt-2 text-[12px] text-gray-600 flex-wrap">
                         Customers choose a date from
                         <select value={s.prebookMinDays} disabled={busy} onChange={e => send({ subStore: { id: s._id, prebookMinDays: +e.target.value, prebookMaxDays: Math.max(+e.target.value, s.prebookMaxDays) } })} className="border rounded px-1 py-0.5">
@@ -88,7 +88,7 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
                         <select value={s.prebookMaxDays} disabled={busy} onChange={e => send({ subStore: { id: s._id, prebookMinDays: s.prebookMinDays, prebookMaxDays: +e.target.value } })} className="border rounded px-1 py-0.5">
                           {[1, 2, 3, 5, 7, 10, 14, 21, 30].filter(n => n >= s.prebookMinDays).map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
                         </select>
-                        from the order day. No Quick Delivery or same-day slots.
+                        from the order day.{s.deliveryMode === 'prebook' ? ' No Quick Delivery or same-day slots.' : ' Customers can also choose same-day delivery.'}
                       </div>
                     )}
                   </div>

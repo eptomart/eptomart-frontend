@@ -13,6 +13,8 @@ import toast from 'react-hot-toast';
 import { FiSearch, FiArrowLeft, FiShoppingCart, FiMinus, FiPlus, FiZap, FiPackage, FiCheckCircle } from 'react-icons/fi';
 import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
+import { useAuth } from '../../context/AuthContext';
+import { trackExpress } from '../../utils/expressTrack';
 import { imgHero } from '../../utils/cloudinary';
 import { shareOnWhatsApp } from '../../utils/share';
 
@@ -33,6 +35,7 @@ export default function ExpressProductDetail() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, loading: cartLoading } = useExpressCart();
+  const { user: authUser } = useAuth();
   // A shared link carries the sharer's store (?store=ID) so the recipient lands straight on the product — no login or location step needed
   const storeParam = new URLSearchParams(window.location.search).get('store');
 
@@ -60,6 +63,7 @@ export default function ExpressProductDetail() {
     api.get(`/express/stores/${selectedStore._id}/online-catalogue/${productId}`)
       .then(({ data }) => {
         setData(data);
+        trackExpress(authUser, 'product_view', { storeId: selectedStore._id, productId, name: data?.product?.name, page: '/express/product' });
         // Default the pack-size selector to this product's own minimum
         // order quantity, not a one-size-fits-all 1 kg.
         setWeightKg(data?.product?.minOrderQty || 0.25);

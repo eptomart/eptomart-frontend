@@ -10,6 +10,7 @@
 import { EXPRESS_UNITS } from '../../utils/expressUnits';
 import SubStoreManager from '../../components/express/SubStoreManager';
 import AvailabilityPanel from '../../components/express/AvailabilityPanel';
+import ActivityPanel from '../../components/express/ActivityPanel';
 import { confirmDialog } from '../../utils/confirmDialog';
 import React, { useEffect, useState } from 'react';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../components/express/OrderSearch';
@@ -61,8 +62,7 @@ const TABS = [
   { key: 'approvals',  label: 'Approvals',      Icon: FiCheck },
   { key: 'accounts',   label: 'Store Accounts', Icon: FiDollarSign },
   { key: 'pnl',        label: 'P&L',            Icon: FiTrendingUp },
-  { key: 'stores',     label: 'Stores',         Icon: FiMapPin },
-  { key: 'workspace',  label: 'Manage a Store', Icon: FiBox },
+  { key: 'stores',     label: 'Stores',         Icon: FiMapPin },   // list + manage a store (one tab)
   { key: 'messages',   label: 'Messages',       Icon: FiClipboard },
   { key: 'switches',   label: 'Switches',       Icon: FiToggleRight },
   { key: 'banners',    label: 'Hero Banners',   Icon: FiZap },
@@ -83,7 +83,7 @@ export default function ExpressAdmin() {
   const [pendingApprovals, setPendingApprovals] = useState(0);
   const loadPending = () => api.get('/express/admin/approvals', { params: { status: 'pending' } }).then(r => setPendingApprovals((r.data.items || []).length)).catch(() => {});
   useEffect(() => { loadPending(); }, []);
-  const manageStore = (id) => { setWorkspaceStoreId(id); setTab('workspace'); };
+  const manageStore = (id) => { setWorkspaceStoreId(id); setTab('stores'); };
 
   const loadStores = () => {
     api.get('/express/admin/stores').then(r => setStores(r.data.stores || [])).catch(() => {});
@@ -96,7 +96,7 @@ export default function ExpressAdmin() {
         <FiZap className="text-amber-500" /> Eptomart Express — Same-Day Delivery
       </h1>
       <p className="text-sm text-gray-500 mb-4">
-        Company-wide view. Products, stock and staff are managed per store — open Manage a Store, pick a store, then work inside it (store owners handle day-to-day).
+        Company-wide view. Products, stock and staff are managed per store — open Stores, tap Manage on a store, then work inside it (store owners handle day-to-day).
       </p>
 
       <div className="flex flex-wrap gap-1 rounded-xl p-1 mb-5 w-fit bg-indigo-50">
@@ -109,13 +109,14 @@ export default function ExpressAdmin() {
         ))}
       </div>
 
-      {tab === 'dashboard'  && <DashboardTab stores={stores} />}
+      {tab === 'dashboard'  && <><DashboardTab stores={stores} /><ActivityPanel stores={stores} /></>}
       {tab === 'orders'     && <OrdersTab stores={stores} />}
       {tab === 'approvals'  && <ApprovalsTab onChanged={loadPending} />}
       {tab === 'accounts'   && <StoreAccountsTab />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
-      {tab === 'stores'     && <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />}
-      {tab === 'workspace'  && <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} canBulk={canBulk} />}
+      {tab === 'stores'     && (workspaceStoreId
+        ? <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} canBulk={canBulk} onBack={() => setWorkspaceStoreId('')} />
+        : <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />)}
       {tab === 'messages'   && <MessagesTab />}
       {tab === 'switches'   && <AvailabilityPanel mode="admin" />}
       {tab === 'banners'    && <BannersTab stores={stores} />}
@@ -1616,13 +1617,14 @@ function StorePricesPanel({ store }) {
   return <OwnerPricesTab />;
 }
 
-function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = false }) {
+function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = false, onBack }) {
   const [sub, setSub] = useState('people');
   const store = stores.find(s => s._id === storeId);
 
   return (
     <div>
       <div className="bg-white border rounded-xl p-3 mb-4 flex flex-wrap items-center gap-3">
+        {onBack && <button onClick={onBack} className="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">← All stores</button>}
         <p className="text-sm font-bold text-indigo-900">Store</p>
         <select value={storeId} onChange={e => { setStoreId(e.target.value); setSub('people'); }}
           className="border rounded-lg px-3 py-2 text-sm min-w-[220px]">
