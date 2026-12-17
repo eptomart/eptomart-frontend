@@ -931,3 +931,13 @@
 .xm-ask p { font-size: 13px; font-weight: 700; color: #444; margin: 2px 0 10px; }
 .xm-yes { display: block; width: 100%; padding: 10px; border-radius: 12px; background: #c62828; color: #fff; font-weight: 800; font-size: 14px; }
 .xm-no { display: block; width: 100%; margin-top: 6px; padding: 8px; font-size: 12px; font-weight: 700; color: #777; }
+
+/* Screens that must never be wider than the phone: flex/grid children may shrink below their content width
+   (the usual cause of "something hidden on the right"), media/inputs never exceed their box, and any stray
+   overflow is clipped instead of widening the page. :where() keeps specificity at zero, so explicit min-w-* classes still win;
+   wide tables keep their own overflow-x-auto scroll box. */
+:where(.fit-screen) { max-width: 100%; overflow-x: clip; }
+:where(.fit-screen) * { min-width: 0; }
+:where(.fit-screen) :is(img, video, canvas, svg) { max-width: 100%; }
+:where(.fit-screen) :is(select, textarea, input:not([type=checkbox]):not([type=radio])) { max-width: 100%; }
+:where(.fit-screen) .overflow-x-auto { overflow-x: auto; }

@@ -625,7 +625,7 @@ export default function ExpressCheckout() {
   }
 
   return (
-    <div className="max-w-lg mx-auto p-4 pb-6">
+    <div className="max-w-lg mx-auto p-4 pb-6 fit-screen">
       <div className="flex items-center gap-2 mb-4">
         <FiZap className="text-amber-500" size={20} />
         <h1 className="text-xl font-black text-indigo-900">Checkout</h1>

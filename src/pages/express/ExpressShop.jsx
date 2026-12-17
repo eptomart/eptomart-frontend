@@ -524,7 +524,7 @@ export default function ExpressShop() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 pb-28">
+    <div className="max-w-4xl mx-auto p-4 pb-28 fit-screen">
       <Helmet>
         <title>Eptomart Express — Same-Day Vegetables, Fruits & Grocery Delivery in Chennai</title>
         <meta name="description" content="Order fresh vegetables, fruits and groceries from a store near you in Chennai and get them delivered the same day. Eptomart Express." />

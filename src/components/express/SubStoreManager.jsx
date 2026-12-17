@@ -217,7 +217,7 @@ function AdminStoreConfig({ store, library }) {
           <div><p className="font-extrabold text-gray-800 text-sm">Sub-stores for {store.name}</p><p className="text-[11px] text-gray-500">OFF = the store looks and works exactly as before.</p></div>
           <button disabled={busy} onClick={() => save({ enabled: !cfg.enabled }, cfg.enabled ? 'Sub-stores turned off' : 'Sub-stores turned on')} className={`px-4 py-2 rounded-full text-sm font-extrabold ${cfg.enabled ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600'}`}>{cfg.enabled ? 'ON' : 'OFF'}</button>
         </div>
-        <div className="grid sm:grid-cols-3 gap-3 mt-3 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 items-end">
           <label className="text-[11px] font-semibold text-gray-500">Customer layout
             <select className={inp} value={cfg.layout} onChange={e => save({ layout: e.target.value })}><option value="cards">Cards (2 per row)</option><option value="banners">Full-width banners</option><option value="grid">Compact icon grid</option></select></label>
           <label className="flex items-center gap-2 text-xs font-semibold text-gray-700"><input type="checkbox" checked={cfg.ownerCanEditBanner} onChange={e => save({ ownerCanEditBanner: e.target.checked })} />Owner can change banners</label>
@@ -231,14 +231,14 @@ function AdminStoreConfig({ store, library }) {
         <div className="grid gap-2">
           {cfg.assignments.map((a, i) => (
             <div key={a.subStore} className="border rounded-xl p-2.5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-[10px] leading-none text-gray-400">▲</button><button onClick={() => move(i, 1)} className="text-[10px] leading-none text-gray-400">▼</button></div>
                 <p className="flex-1 min-w-0 font-bold text-sm text-gray-800 truncate">{a.emoji} {a.name} <span className="text-[10px] font-normal text-gray-400">· {a.productCount} products{!a.defActive ? ' · inactive' : ''}</span></p>
                 <label className="text-[11px] font-semibold text-gray-600 flex items-center gap-1"><input type="checkbox" checked={a.isVisible} onChange={e => patchA(a.subStore, { isVisible: e.target.checked })} />Visible</label>
                 <label className="text-[11px] font-semibold text-gray-600 flex items-center gap-1"><input type="checkbox" checked={a.featured} onChange={e => patchA(a.subStore, { featured: e.target.checked })} />Featured</label>
                 <button onClick={async () => { if (await confirmDialog(`Remove "${a.name}" from ${store.name}? Its products here go back to the main shop.`, { okText: 'Remove' })) save({ assignments: asPayload(cfg.assignments.filter(x => x.subStore !== a.subStore)) }, 'Removed'); }} className="text-xs font-bold text-red-600">Remove</button>
               </div>
-              <div className="grid grid-cols-2 gap-3 mt-2">
+              <div className="mt-2">
                 <ImageField label="Image for this store (optional — otherwise the default image)" value={a.thumbnail || a.banner || ''} onChange={v => patchA(a.subStore, { thumbnail: v, banner: '' })} uploader={up} />
               </div>
             </div>))}

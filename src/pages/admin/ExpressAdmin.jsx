@@ -92,7 +92,7 @@ export default function ExpressAdmin() {
   useEffect(() => { loadStores(); }, []);
 
   return (
-    <div className="p-4 md:p-6 max-w-6xl mx-auto overflow-x-hidden">
+    <div className="p-4 md:p-6 max-w-6xl mx-auto fit-screen">
       <h1 className="text-xl font-black flex items-center gap-2 mb-1 text-indigo-900">
         <FiZap className="text-amber-500" /> Eptomart Express — Same-Day Delivery
       </h1>

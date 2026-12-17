@@ -61,7 +61,7 @@ export default function ExpressMyOrders() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
+    <div className="max-w-2xl mx-auto p-4 fit-screen">
       <div className="flex items-center gap-2 mb-4">
         <FiZap className="text-amber-500" size={20} />
         <h1 className="text-xl font-black text-indigo-900">Eptomart Express — My Orders</h1>

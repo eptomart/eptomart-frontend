@@ -138,7 +138,7 @@ export default function ExpressProductDetail() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto pb-4">
+    <div className="max-w-2xl mx-auto pb-4 fit-screen">
       {/* Sticky header */}
       <div className="sticky top-0 z-30 bg-white border-b px-4 py-3 flex items-center gap-3">
         <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center shrink-0 active:scale-90 transition">
