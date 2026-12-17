@@ -47,7 +47,7 @@ export const ExpressCartProvider = ({ children }) => {
   const [adding, setAdding] = useState({});
   const addingRef = useRef({});
   const isAdding = useCallback((productId) => !!adding[productId], [adding]);
-  const addToCart = useCallback(async (productId, quantity = 1) => {
+  const addToCart = useCallback(async (productId, quantity = 1, meta = null) => {
     if (addingRef.current[productId]) return false;   // already adding — ignore the double tap
     if (!isLoggedIn()) {
       toast.error('Please log in to add items to your cart');
@@ -59,20 +59,33 @@ export const ExpressCartProvider = ({ children }) => {
     }
     addingRef.current[productId] = true; setAdding(a => ({ ...a, [productId]: true }));
     try { navigator.vibrate?.(12); } catch { /* no haptics */ }
+    // Instant feedback: show the item in the cart straight away when we know its name/price (the server then confirms)
+    if (meta?.name && meta?.price != null) {
+      setCart(c => {
+        const items = [...(c.items || [])];
+        const i = items.findIndex(x => String(x.product?._id || x.product) === String(productId));
+        if (i >= 0) items[i] = { ...items[i], quantity: Number(items[i].quantity) + Number(quantity) };
+        else items.push({ product: productId, name: meta.name, unit: meta.unit, price: meta.price, quantity: Number(quantity), addedAt: new Date().toISOString() });
+        const subtotal = Math.round(items.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.quantity) || 0), 0));
+        return { ...c, items, subtotal, itemCount: items.length };
+      });
+      toast.success('Added to cart 🛒', { duration: 1200 });
+    }
     setLoading(true);
     try {
       const { data } = await api.post('/express/cart', { storeId: selectedStore._id, productId, quantity });
       setCart(data.cart);
-      toast.success('Added to cart 🛒', { duration: 1500 });
+      if (!(meta?.name && meta?.price != null)) toast.success('Added to cart 🛒', { duration: 1500 });
       return true;
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to add item');
+      if (meta?.name) fetchCart();   // undo the instant update — the server said no
       return false;
     } finally {
       delete addingRef.current[productId]; setAdding(a => { const n = { ...a }; delete n[productId]; return n; });
       setLoading(false);
     }
-  }, [selectedStore]);
+  }, [selectedStore, fetchCart]);
 
   // Quantity +/- taps used to fire a network round-trip (and a loading
   // state flip) on every single tap, which made rapid tapping feel sluggish

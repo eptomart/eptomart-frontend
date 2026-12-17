@@ -376,7 +376,8 @@ export default function ExpressShop() {
   const qtyInCart = (productId) => cart.items?.find(i => String(i.product) === String(productId))?.quantity || 0;
   const stepFor = (productId, minOrderQty = 0.25) => weightStep[productId] ?? minOrderQty;
 
-  const handleAdd = (productId, unit, minOrderQty) => addToCart(productId, unit === 'kg' ? stepFor(productId, minOrderQty) : Math.max(1, Number(minOrderQty) || 1));   // non-kg items start at their minimum order (e.g. 2 strings)
+  const entryMeta = (pid, unit) => { const e = catalogue.find(x => String(x.product._id) === String(pid)); return e ? { name: e.product.name, unit, price: e.pricePerUnit } : null; };
+  const handleAdd = (productId, unit, minOrderQty, meta) => addToCart(productId, unit === 'kg' ? stepFor(productId, minOrderQty) : Math.max(1, Number(minOrderQty) || 1), meta);   // non-kg items start at their minimum order (e.g. 2 strings)
   // Effective ceiling is whichever is tighter: physical stock, or the
   // merchant-set per-order cap (maxOrderQty, null = no cap).
   const effectiveMax = (stockQty, maxOrderQty) => maxOrderQty != null ? Math.min(stockQty, maxOrderQty) : stockQty;
@@ -393,7 +394,7 @@ export default function ExpressShop() {
     // pack-size picker is only for the first add. Use the exact-quantity
     // dropdown to jump (e.g. 250 g -> 1 kg).
     const step = unit === 'kg' ? (current > 0 ? minOrderQty : stepFor(productId, minOrderQty)) : (unit === 'gram' ? minOrderQty : 1);
-    if (current === 0 && direction > 0) return handleAdd(productId, unit, minOrderQty);
+    if (current === 0 && direction > 0) return handleAdd(productId, unit, minOrderQty, entryMeta(productId, unit));
     const max = effectiveMax(stockQty, maxOrderQty);
     let uncapped = Math.max(0, Math.round((current + direction * step) * 100) / 100);
     // Below the admin minimum means "remove", never a quantity under the minimum.
@@ -503,7 +504,7 @@ export default function ExpressShop() {
                 {qty === 0 && stockQty === 0 ? (
                   <NotifyMe storeId={selectedStore?._id} productId={product._id} user={user} onAdd={(pid) => addToCart(pid, 1)} />
                 ) : qty === 0 ? (
-                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty)} disabled={stockQty === 0 || isAdding(product._id)}
+                  <button onClick={() => handleAdd(product._id, product.unit, minOrderQty, { name: product.name, unit: product.unit, price: pricePerUnit })} disabled={stockQty === 0 || isAdding(product._id)}
                     className="mt-auto w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold disabled:opacity-60 active:scale-95 transition flex items-center justify-center gap-1.5">
                     {isAdding(product._id) ? <><span className="inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Adding…</> : (stockQty === 0 ? 'Out of stock' : 'Add')}
                   </button>
