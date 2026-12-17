@@ -243,6 +243,9 @@ export function OrdersTab({ readOnly = false }) {
           <OrderPhaseStepper order={o} />
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
           <p className="text-xs text-gray-500 mb-1">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
+          {(o.notes && /^Gift message:/i.test(o.notes)) && (
+            <p className="text-[12px] bg-pink-50 border border-pink-200 rounded-lg px-2 py-1.5 mb-1.5 text-pink-900">🎁 {o.notes}</p>
+          )}
           {(o.deliveryAddress?.landmark || o.deliveryInstructions?.length > 0 || o.deliveryNote || o.substitutionPref) && (
             <div className="text-[11px] bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-1.5 text-amber-900 space-y-0.5">
               {o.deliveryAddress?.landmark && <p>📍 {o.deliveryAddress.landmark}</p>}

@@ -274,6 +274,7 @@ export default function ExpressCheckout() {
   const [couponApplied, setCouponApplied] = useState(null); // { code, discount }
   const [couponLoading, setCouponLoading] = useState(false);
   const [extras, setExtras] = useState({ substitutionPref: 'call', deliveryInstructions: [], deliveryNote: '', landmark: '' });
+  const [giftMessage, setGiftMessage] = useState('');
 
   // Express wallet (refunds from declined items land here) + where future
   // refunds should go: back to the wallet (instant) or the original payment.
@@ -461,6 +462,7 @@ export default function ExpressCheckout() {
     try {
       const { data } = await api.post('/express/orders/create-razorpay', {
         deliveryAddress: { ...address, landmark: extras.landmark, lat: effectiveLat, lng: effectiveLng },
+        notes: giftMessage.trim() ? `Gift message: ${giftMessage.trim()}` : undefined,
         substitutionPref: extras.substitutionPref, deliveryInstructions: extras.deliveryInstructions, deliveryNote: extras.deliveryNote,
         deliverySlot: { date: slot.date, label: slot.label, isNextDay: slot.isNextDay },
         couponCode: couponApplied?.code || undefined,
@@ -881,6 +883,14 @@ export default function ExpressCheckout() {
               </div>
             )}
           </div>
+
+          {groupInfo?.gift && (
+            <div className="bg-pink-50 border border-pink-200 rounded-xl p-3 mb-4">
+              <p className="text-xs font-black text-pink-900 mb-1.5">🎁 Gift message (optional)</p>
+              <textarea value={giftMessage} onChange={e => setGiftMessage(e.target.value.slice(0, 250))} rows={3} placeholder="Happy Birthday! … (we'll add this as a card note)" className="w-full border rounded-lg px-3 py-2 text-sm bg-white" />
+              <p className="text-[10px] text-pink-700 mt-1">{giftMessage.length}/250</p>
+            </div>
+          )}
 
           <CheckoutExtras value={extras} onChange={setExtras} quote={quote} couponApplied={couponApplied} onApplyCoupon={(c) => handleApplyCoupon(c)} />
 

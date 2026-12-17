@@ -79,6 +79,7 @@ function Library({ onChanged }) {
             <label className="text-[11px] font-semibold text-gray-500">Accent colour<input type="color" className="h-9 w-full rounded border" value={edit.accent || '#16a34a'} onChange={e => setEdit({ ...edit, accent: e.target.value })} /></label>
             <label className="text-[11px] font-semibold text-gray-500">Display order<input type="number" className={inp} value={edit.sortOrder} onChange={e => setEdit({ ...edit, sortOrder: e.target.value })} /></label>
             <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={edit.isActive !== false} onChange={e => setEdit({ ...edit, isActive: e.target.checked })} />Active</label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={!!edit.askGiftMessage} onChange={e => setEdit({ ...edit, askGiftMessage: e.target.checked })} />Ask for a gift message at checkout</label>
           </div>
           <div className="flex gap-2"><button onClick={() => setEdit(null)} className="px-4 py-2 rounded-lg border text-sm font-bold text-gray-500">Cancel</button>
             <button disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{busy ? 'Saving…' : 'Save sub-store'}</button></div>
@@ -148,6 +149,50 @@ function Report({ url, client }) {
   );
 }
 
+// ── Admin: move the old Fruit Baskets & Hampers catalogue into this store as sub-stores ──
+function BasketImport({ store, onDone }) {
+  const base = `/express/admin/stores/${store._id}/import-baskets`;
+  const [open, setOpen] = useState(false); const [data, setData] = useState(null); const [pick, setPick] = useState({}); const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('prebook');
+  const load = () => api.get(base).then(r => { setData(r.data); const p = {}; r.data.products.forEach(x => { p[x._id] = x.imported ? 'skip' : x.suggested; }); setPick(p); }).catch(() => toast.error('Could not load the baskets'));
+  useEffect(() => { if (open && !data) load(); }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const run = async () => {
+    const picks = Object.entries(pick).filter(([, v]) => v !== 'skip').map(([id, target]) => ({ id, target }));
+    if (!picks.length) return toast.error('Nothing selected');
+    setBusy(true);
+    try { const r = await api.post(base, { picks, deliveryMode: mode, prebookMinDays: 1, prebookMaxDays: 7 }); toast.success(`Imported ${r.data.created}${r.data.skipped ? `, skipped ${r.data.skipped}` : ''}`); setData(null); load(); onDone && onDone(); }
+    catch (e) { toast.error(e?.response?.data?.message || 'Import failed'); } finally { setBusy(false); }
+  };
+  return (
+    <div className="bg-white rounded-2xl border p-4">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between text-left">
+        <span><span className="block font-extrabold text-gray-800 text-sm">🧺🎁 Fruit Baskets &amp; Gift Hampers</span><span className="block text-[11px] text-gray-500">Move the old Baskets &amp; Hampers products into {store.name} as sub-stores</span></span>
+        <span className="text-xs font-bold text-indigo-600">{open ? 'Hide' : 'Open'}</span>
+      </button>
+      {open && (!data ? <p className="text-sm text-gray-400 mt-3">Loading…</p> : (
+        <div className="mt-3 space-y-2">
+          {!data.products.length && <p className="text-sm text-gray-500">No Fruit Basket / Hamper products found.</p>}
+          {data.products.map(p => (
+            <div key={p._id} className="flex items-center gap-2 border rounded-xl p-2">
+              {p.image ? <img src={p.image} alt="" className="w-10 h-10 rounded-lg object-cover" /> : <span className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">🧺</span>}
+              <span className="flex-1 min-w-0"><span className="block text-sm font-bold text-gray-800 truncate">{p.name}</span><span className="block text-[11px] text-gray-500">₹{p.price}{p.imported ? ' · already imported' : ''}{p.active ? '' : ' · inactive'}</span></span>
+              <select value={pick[p._id] || 'skip'} disabled={p.imported} onChange={e => setPick(s => ({ ...s, [p._id]: e.target.value }))} className="border rounded-lg px-2 py-1.5 text-xs font-bold">
+                <option value="fruit-baskets">Fruit Baskets</option><option value="gift-hampers">Gift Hampers</option><option value="skip">Skip</option>
+              </select>
+            </div>
+          ))}
+          <div className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">Delivery:
+            {[['prebook', '📅 Pre-book (1–7 days)'], ['same_day', '⚡ Same day']].map(([k, l]) => <button key={k} onClick={() => setMode(k)} className={`px-3 py-1.5 rounded-full font-bold border ${mode === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600'}`}>{l}</button>)}
+            <span className="text-[11px] text-gray-400">The store owner can change this later.</span>
+          </div>
+          <button disabled={busy} onClick={run} className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-black disabled:opacity-50">{busy ? 'Importing…' : 'Import selected'}</button>
+          <p className="text-[11px] text-gray-400">Products keep their price, photos and contents. The old Baskets &amp; Hampers section and its past orders are not changed — switch it off from its own admin page when you are ready.</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ── Admin: one store's sub-store settings ─────────────────────────────────
 function AdminStoreConfig({ store, library }) {
   const [cfg, setCfg] = useState(null); const [busy, setBusy] = useState(false);
@@ -167,6 +212,7 @@ function AdminStoreConfig({ store, library }) {
   const available = library.filter(d => !cfg.assignments.some(a => a.subStore === d._id));
   return (
     <div className="grid gap-4">
+      <BasketImport store={store} onDone={load} />
       <div className="bg-white rounded-2xl border p-4">
         <div className="flex items-center justify-between gap-3">
           <div><p className="font-extrabold text-gray-800 text-sm">Sub-stores for {store.name}</p><p className="text-[11px] text-gray-500">OFF = the store looks and works exactly as before.</p></div>
