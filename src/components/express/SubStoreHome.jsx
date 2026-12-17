@@ -3,16 +3,17 @@
 // without sub-stores, so existing stores look exactly as before.
 // Compact rail (one row, swipe sideways) — takes ~90px of height instead of a feed of big banners.
 const Tile = ({ s, layout, onOpen }) => {
-  const img = s.thumbnail || s.banner;
+  const img = s.banner || s.thumbnail;
   const wide = layout === 'banners';
   return (
-    <button onClick={() => onOpen(s)} className={`shrink-0 snap-start text-center active:scale-95 transition rounded-2xl bg-white border p-2 shadow-sm ${wide ? 'w-[72%] sm:w-64' : 'w-[132px]'}`} style={{ borderColor: s.accent + '66' }}>
-      <span className={`block overflow-hidden flex items-center justify-center text-4xl ${wide ? 'w-full h-28 rounded-xl' : 'w-full h-[104px] rounded-xl'}`}
-        style={{ background: `linear-gradient(135deg, ${s.accent}22, ${s.accent}55)` }}>
+    <button onClick={() => onOpen(s)} className={`text-center active:scale-[0.97] transition rounded-3xl bg-white border-2 p-2.5 shadow-md ${wide ? 'shrink-0 snap-start w-[82%] sm:w-72' : 'w-full'}`} style={{ borderColor: s.accent + '88' }}>
+      <span className={`block overflow-hidden flex items-center justify-center text-6xl rounded-2xl ${wide ? 'h-36' : 'h-32 sm:h-40'}`}
+        style={{ background: `linear-gradient(135deg, ${s.accent}22, ${s.accent}66)` }}>
         {img ? <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" /> : (s.emoji || '🛍️')}
       </span>
-      <span className="block mt-2 text-sm font-extrabold text-gray-900 leading-tight line-clamp-1">{s.emoji ? s.emoji + ' ' : ''}{s.name}</span>
-      <span className="block mt-1.5 text-xs font-black text-white rounded-full px-3 py-1.5 shadow" style={{ background: s.accent }}>Shop now →</span>
+      <span className="block mt-2.5 text-base font-black text-gray-900 leading-tight line-clamp-1">{s.emoji ? s.emoji + ' ' : ''}{s.name}</span>
+      {s.description && <span className="block text-[11px] text-gray-500 line-clamp-1 mt-0.5">{s.description}</span>}
+      <span className="block mt-2 text-sm font-black text-white rounded-xl py-2.5 shadow" style={{ background: s.accent }}>Shop now →</span>
     </button>
   );
 };
@@ -20,10 +21,11 @@ const Tile = ({ s, layout, onOpen }) => {
 export function SubStoreCards({ subStores, onOpen }) {
   if (!subStores?.enabled || !subStores.items?.length) return null;
   const layout = subStores.layout || 'cards';
+  const wide = layout === 'banners';
   return (
     <section className="mb-4" aria-label="Shop by section">
       <h2 className="font-extrabold text-gray-900 text-base mb-2">Shop by section</h2>
-      <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x scrollbar-hide">
+      <div className={wide ? 'flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 snap-x scrollbar-hide' : 'grid grid-cols-2 gap-3'}>
         {subStores.items.map(s => <Tile key={s._id} s={s} layout={layout} onOpen={onOpen} />)}
       </div>
     </section>
