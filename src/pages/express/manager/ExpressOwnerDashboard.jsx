@@ -18,6 +18,7 @@ import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccou
 import { OrdersTab } from './ExpressManagerDashboard';
 import SubStoreManager from '../../../components/express/SubStoreManager';
 import AvailabilityPanel from '../../../components/express/AvailabilityPanel';
+import TabMenu from '../../../components/express/TabMenu';
 
 const TABS = [
   { key: 'home',      label: 'Home',          Icon: FiHome },
@@ -123,16 +124,8 @@ export default function ExpressOwnerDashboard() {
       </header>
 
       <div className="p-4 max-w-3xl mx-auto">
-        <div className="flex gap-1 overflow-x-auto rounded-xl p-1 mb-4 bg-indigo-50 no-scrollbar">
-          {[...TABS.slice(0, 3), ...(subStoresOn ? [{ key: 'substores', label: 'Sub-stores', Icon: FiGrid }] : []), ...TABS.slice(3)].map(t => (
-            <button key={t.key} onClick={() => go(t.key)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition-colors whitespace-nowrap shrink-0"
-              style={tab === t.key ? { background: '#fff', color: '#3730a3' } : { color: '#6b7280' }}>
-              <t.Icon size={14} /> {t.label}
-              {t.key === 'prices' && priceReview > 0 && <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center animate-pulse">{priceReview}</span>}
-            </button>
-          ))}
-        </div>
+        <TabMenu className="mb-4" value={tab} onChange={go}
+          tabs={[...TABS.slice(0, 3), ...(subStoresOn ? [{ key: 'substores', label: 'Sub-stores', Icon: FiGrid }] : []), ...TABS.slice(3)].map(t => (t.key === 'prices' ? { ...t, badge: priceReview } : t))} />
 
         {tab === 'home' && (
           <div>

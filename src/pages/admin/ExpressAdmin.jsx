@@ -11,6 +11,7 @@ import { EXPRESS_UNITS } from '../../utils/expressUnits';
 import SubStoreManager from '../../components/express/SubStoreManager';
 import AvailabilityPanel from '../../components/express/AvailabilityPanel';
 import ActivityPanel from '../../components/express/ActivityPanel';
+import TabMenu from '../../components/express/TabMenu';
 import { confirmDialog } from '../../utils/confirmDialog';
 import React, { useEffect, useState } from 'react';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../components/express/OrderSearch';
@@ -99,15 +100,7 @@ export default function ExpressAdmin() {
         Company-wide view. Products, stock and staff are managed per store — open Stores, tap Manage on a store, then work inside it (store owners handle day-to-day).
       </p>
 
-      <div className="flex flex-wrap gap-1 rounded-xl p-1 mb-5 w-fit bg-indigo-50">
-        {TABS.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
-            style={tab === t.key ? { background: '#fff', color: '#3730a3', boxShadow: '0 1px 4px rgba(55,48,163,0.15)' } : { color: '#6b7280' }}>
-            <t.Icon size={14} /> {t.label}{t.key === 'approvals' && pendingApprovals > 0 && <span className="ml-1 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black">{pendingApprovals}</span>}
-          </button>
-        ))}
-      </div>
+      <TabMenu className="mb-5" value={tab} onChange={setTab} tabs={TABS.map(t => (t.key === 'approvals' ? { ...t, badge: pendingApprovals } : t))} />
 
       {tab === 'dashboard'  && <><DashboardTab stores={stores} /><ActivityPanel stores={stores} /></>}
       {tab === 'orders'     && <OrdersTab stores={stores} />}
@@ -1647,12 +1640,7 @@ function StoreWorkspaceTab({ stores, reload, storeId, setStoreId, canBulk = fals
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-1 mb-4">
-            {WS_TABS.map(t => (
-              <button key={t.key} onClick={() => setSub(t.key)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold ${sub === t.key ? 'bg-indigo-600 text-white' : 'bg-white border text-gray-600'}`}>{t.label}</button>
-            ))}
-          </div>
+          <TabMenu className="mb-4" variant="pills" value={sub} onChange={setSub} tabs={WS_TABS} />
 
           {/* key={store._id} remounts each tab cleanly when the store changes */}
           {sub === 'people' && (
