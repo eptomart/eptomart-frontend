@@ -231,9 +231,11 @@ function AdminStoreConfig({ store, library }) {
         <div className="grid gap-2">
           {cfg.assignments.map((a, i) => (
             <div key={a.subStore} className="border rounded-xl p-2.5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <div className="flex items-start gap-2">
                 <div className="flex flex-col"><button onClick={() => move(i, -1)} className="text-[10px] leading-none text-gray-400">▲</button><button onClick={() => move(i, 1)} className="text-[10px] leading-none text-gray-400">▼</button></div>
-                <p className="flex-1 min-w-0 font-bold text-sm text-gray-800 truncate">{a.emoji} {a.name} <span className="text-[10px] font-normal text-gray-400">· {a.productCount} products{!a.defActive ? ' · inactive' : ''}</span></p>
+                <p className="flex-1 min-w-0 font-bold text-sm text-gray-800 break-words">{a.emoji} {a.name} <span className="text-[10px] font-normal text-gray-400">· {a.productCount} products{!a.defActive ? ' · inactive' : ''}</span></p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-1.5 pl-5">
                 <label className="text-[11px] font-semibold text-gray-600 flex items-center gap-1"><input type="checkbox" checked={a.isVisible} onChange={e => patchA(a.subStore, { isVisible: e.target.checked })} />Visible</label>
                 <label className="text-[11px] font-semibold text-gray-600 flex items-center gap-1"><input type="checkbox" checked={a.featured} onChange={e => patchA(a.subStore, { featured: e.target.checked })} />Featured</label>
                 <button onClick={async () => { if (await confirmDialog(`Remove "${a.name}" from ${store.name}? Its products here go back to the main shop.`, { okText: 'Remove' })) save({ assignments: asPayload(cfg.assignments.filter(x => x.subStore !== a.subStore)) }, 'Removed'); }} className="text-xs font-bold text-red-600">Remove</button>
