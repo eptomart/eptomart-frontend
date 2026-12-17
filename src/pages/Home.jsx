@@ -28,6 +28,9 @@ import HomeRepeatStrip from '../components/home/HomeRepeatStrip';
 import BusinessBanner from '../components/koyambedu/BusinessBanner';
 import { useExpressCart } from '../context/ExpressCartContext';
 
+// Minimum characters before searching: 1 for Tamil/Hindi script (words like "பூ" are short), 2 for English
+const searchMin = (q) => (/[^\x00-\x7F]/.test(q) ? 1 : 2);
+
 // ── Recently viewed (localStorage) ────────────────────────────
 const RV_KEY = 'eptomart_rv';
 const MAX_RV  = 12;
@@ -1338,7 +1341,7 @@ function MobileSearchBar() {
 
   useEffect(() => {
     clearTimeout(debounce.current);
-    if (!query.trim() || query.length < 2) { setKbdResults([]); setEptResults([]); setOpen(false); return; }
+    if (!query.trim() || query.trim().length < searchMin(query.trim())) { setKbdResults([]); setEptResults([]); setOpen(false); return; }
     debounce.current = setTimeout(async () => {
       setLoading(true);
       try {
@@ -1351,10 +1354,10 @@ function MobileSearchBar() {
         if (!kbd.length && !ept.length) ept = (data.suggestions || []).slice(0, 5);   // nothing exact → similar items
         setKbdResults(kbd);
         setEptResults(ept);
-        setOpen(kbd.length > 0 || ept.length > 0 || query.length >= 3);
+        setOpen(kbd.length > 0 || ept.length > 0 || query.trim().length >= searchMin(query.trim()));
       } catch { setKbdResults([]); setEptResults([]); }
       finally { setLoading(false); }
-    }, 280);
+    }, 160);
   }, [query]);
 
   useEffect(() => {
@@ -1370,7 +1373,7 @@ function MobileSearchBar() {
     // Navigate to whichever store has results; default to Koyambedu (primary vertical)
     // One results page for everything: Express stores, Koyambedu Daily and the marketplace (+ similar items)
     navigate(`/search?q=${encodeURIComponent(v)}`);
-    if (v.length < 3) return;
+    if (v.length < 3 && !/[^\x00-\x7F]/.test(v)) return;
 
     // Re-check with a fresh, authoritative search for the exact submitted query
     // before notifying the team. Do NOT rely on kbdResults/eptResults state —
@@ -1471,7 +1474,7 @@ function MobileSearchBar() {
                     </>
                   )}
                 </>
-              : query.length >= 3
+              : query.trim().length >= searchMin(query.trim())
                 ? <div className="px-4 py-4 text-center">
                     <p className="text-sm font-semibold text-gray-700 mb-0.5">No results for "{query}"</p>
                     <p className="text-xs text-gray-600 mb-3">We don't have it yet — but we can source it!</p>

@@ -129,7 +129,7 @@ export default function ExpressShop() {
   // actually present in this store's catalogue (both native Express
   // categories and whatever a linked Koyambedu product carries) — never a
   // hardcoded list, so a store with no combos simply shows no Combos chip.
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveCategory] = useState(() => urlParams.get('category') || 'All');   // ?category=Name deep link (Categories tab)
   const productGridRef = useRef(null);
   // Hero banner carousel — auto-advances every 4.5s, pauses while the
   // customer is actively swiping/touching it, resumes after they let go.
@@ -292,15 +292,35 @@ export default function ExpressShop() {
     return ['All', ...all];
   }, [visibleCatalogue, layout]);
 
-  // Search is confined to THIS store's Express catalogue (no Koyambedu / other apps). While searching it
-  // looks across all categories.
+  // Search is confined to THIS store's Express catalogue (no Koyambedu / other apps). While searching it looks across
+  // all categories. Instant text match first; the server then adds Tamil / Hindi / Tanglish / typo matches, and similar
+  // items when the exact one isn't sold here.
+  const [smart, setSmart] = useState({ q: '', ids: new Set(), similar: new Set() });
+  useEffect(() => {
+    const q = search.trim();
+    if (!q || !selectedStore?._id) return undefined;
+    let live = true;
+    const tm = setTimeout(() => {
+      api.get('/search', { params: { q, limit: 50, storeId: selectedStore._id } }).then(({ data }) => {
+        if (!live) return;
+        const mine = (r) => r.vertical === 'express' && (r.stores || []).some(s => String(s.storeId) === String(selectedStore._id));
+        setSmart({ q, ids: new Set((data.results || []).filter(mine).map(r => String(r._id))), similar: new Set((data.suggestions || []).filter(mine).map(r => String(r._id))) });
+      }).catch(() => {});
+    }, 160);
+    return () => { live = false; clearTimeout(tm); };
+  }, [search, selectedStore?._id]);
+  const smartFresh = smart.q === search.trim();
   const filteredCatalogue = useMemo(() => {
     const t = search.trim().toLowerCase();
-    if (t) return visibleCatalogue.filter(({ product }) => `${product.name || ''} ${product.nameTamil || ''} ${product.nameTanglish || ''} ${product.category || ''}`.toLowerCase().includes(t));
+    if (t) {
+      const hit = visibleCatalogue.filter(({ product }) => `${product.name || ''} ${product.nameTamil || ''} ${product.nameTanglish || ''} ${product.category || ''}`.toLowerCase().includes(t) || (smartFresh && smart.ids.has(String(product._id))));
+      if (hit.length || !smartFresh) return hit;
+      return visibleCatalogue.filter(({ product }) => smart.similar.has(String(product._id)));   // nothing exact → similar items
+    }
     if (activeCategory === 'All') return visibleCatalogue;
     if (activeCategory === 'Combos') return visibleCatalogue.filter(({ product }) => product.isCombo);
     return visibleCatalogue.filter(({ product }) => product.category === activeCategory);
-  }, [visibleCatalogue, activeCategory, search]);
+  }, [visibleCatalogue, activeCategory, search, smart, smartFresh]);
 
   const sectionGroups = useMemo(() => {
     if (layout.categoryStyle !== 'sections' || search.trim()) return null;

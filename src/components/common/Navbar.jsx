@@ -19,6 +19,9 @@ import { useExpressCart } from '../../context/ExpressCartContext';
 import api from '../../utils/api';
 import { imgThumb } from '../../utils/cloudinary';
 
+// Minimum characters before searching: 1 for Tamil/Hindi script (words like "பூ" are short), 2 for English
+const searchMin = (q) => (/[^\x00-\x7F]/.test(q) ? 1 : 2);
+
 const PAGE_TITLES = {
   '/shop':      'Shop',
   '/cart':      'Cart',
@@ -63,7 +66,7 @@ function MobileSearchOverlay({ onClose }) {
   // component (rendering, submit routing, "notify team" logic) is unchanged.
   useEffect(() => {
     clearTimeout(debounce.current);
-    if (query.trim().length < 3) { setEptResults([]); setKbdResults([]); setLoading(false); return; }
+    if (query.trim().length < searchMin(query.trim())) { setEptResults([]); setKbdResults([]); setLoading(false); return; }
     setLoading(true);
     debounce.current = setTimeout(async () => {
       try {
@@ -74,7 +77,7 @@ function MobileSearchOverlay({ onClose }) {
         if (!ept.length && !kbd.length) ept = (data.suggestions || []).slice(0, 5);   // nothing exact → similar items
         setEptResults(ept); setKbdResults(kbd);
       } catch { setEptResults([]); setKbdResults([]); } finally { setLoading(false); }
-    }, 300);
+    }, 160);
   }, [query]);
 
   const submit = async (q, dest) => {
@@ -82,7 +85,7 @@ function MobileSearchOverlay({ onClose }) {
     if (!v) return;
     onClose();
     navigate(`/search?q=${encodeURIComponent(v)}`);   // one results page: Express stores + Koyambedu + marketplace
-    if (v.length < 3) return;
+    if (v.length < 3 && !/[^\x00-\x7F]/.test(v)) return;
 
     // Re-check with a fresh, authoritative search for the exact submitted query
     // before notifying the team. Do NOT rely on eptResults/kbdResults state —
@@ -219,7 +222,7 @@ function MobileSearchOverlay({ onClose }) {
         )}
 
         {/* No results */}
-        {!loading && query.length >= 3 && totalResults === 0 && (
+        {!loading && query.trim().length >= searchMin(query.trim()) && totalResults === 0 && (
           <div className="text-center px-6 py-12">
             <p className="text-3xl mb-2">🔍</p>
             <p className="text-gray-700 font-semibold text-sm">No results for "{query}"</p>
@@ -231,8 +234,8 @@ function MobileSearchOverlay({ onClose }) {
         )}
 
         {/* Hint: type more */}
-        {!loading && query.length > 0 && query.length < 3 && (
-          <p className="text-center text-gray-400 text-sm pt-10">Type {3 - query.length} more character{3 - query.length > 1 ? 's' : ''} to search</p>
+        {!loading && query.length > 0 && query.trim().length < searchMin(query.trim()) && (
+          <p className="text-center text-gray-400 text-sm pt-10">Type a little more to search</p>
         )}
 
         {/* Quick picks when empty */}
@@ -299,7 +302,7 @@ export default function Navbar() {
   // Desktop live search — unified, ecosystem-wide, near-match search (see
   // GET /api/search) split by vertical, same as the mobile overlay above.
   useEffect(() => {
-    if (query.trim().length < 3) { setResults([]); setKbdResults([]); return; }
+    if (query.trim().length < searchMin(query.trim())) { setResults([]); setKbdResults([]); return; }
     clearTimeout(searchTimeout.current);
     searchTimeout.current = setTimeout(async () => {
       try {
@@ -312,7 +315,7 @@ export default function Navbar() {
         setKbdResults(kbd);
         if (ept.length > 0 || kbd.length > 0) setDropOpen(true);
       } catch (_) {}
-    }, 300);
+    }, 160);
   }, [query]);
 
   const submit = (q = query, dest) => {
