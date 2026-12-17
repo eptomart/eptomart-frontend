@@ -72,8 +72,7 @@ function Library({ onChanged }) {
           </div>
           <label className="text-[11px] font-semibold text-gray-500">Description<input className={inp} value={edit.description} maxLength={200} onChange={e => setEdit({ ...edit, description: e.target.value })} placeholder="Shown on the card" /></label>
           <div className="grid grid-cols-2 gap-3">
-            <ImageField label="Banner (wide)" value={edit.banner} onChange={v => setEdit({ ...edit, banner: v })} uploader={up} />
-            <ImageField label="Thumbnail (square)" value={edit.thumbnail} onChange={v => setEdit({ ...edit, thumbnail: v })} uploader={up} />
+            <ImageField label="Image (shown on the shop tile)" value={edit.thumbnail || edit.banner} onChange={v => setEdit({ ...edit, thumbnail: v, banner: '' })} uploader={up} />
           </div>
           <div className="grid grid-cols-3 gap-2 items-end">
             <label className="text-[11px] font-semibold text-gray-500">Accent colour<input type="color" className="h-9 w-full rounded border" value={edit.accent || '#16a34a'} onChange={e => setEdit({ ...edit, accent: e.target.value })} /></label>
@@ -240,8 +239,7 @@ function AdminStoreConfig({ store, library }) {
                 <button onClick={async () => { if (await confirmDialog(`Remove "${a.name}" from ${store.name}? Its products here go back to the main shop.`, { okText: 'Remove' })) save({ assignments: asPayload(cfg.assignments.filter(x => x.subStore !== a.subStore)) }, 'Removed'); }} className="text-xs font-bold text-red-600">Remove</button>
               </div>
               <div className="grid grid-cols-2 gap-3 mt-2">
-                <ImageField label="Banner for this store (optional)" value={a.banner || ''} onChange={v => patchA(a.subStore, { banner: v })} uploader={up} />
-                <ImageField label="Thumbnail for this store (optional)" value={a.thumbnail || ''} onChange={v => patchA(a.subStore, { thumbnail: v })} uploader={up} />
+                <ImageField label="Image for this store (optional — otherwise the default image)" value={a.thumbnail || a.banner || ''} onChange={v => patchA(a.subStore, { thumbnail: v, banner: '' })} uploader={up} />
               </div>
             </div>))}
         </div>
@@ -283,8 +281,7 @@ export default function SubStoreManager({ mode = 'owner', store = null }) {
               <div className="flex items-center gap-2"><p className="flex-1 font-bold text-sm text-gray-800">{a.emoji} {a.name} <span className="text-[10px] font-normal text-gray-400">· {a.productCount} products{!a.isVisible ? ' · hidden by admin' : ''}</span></p></div>
               {cfg.ownerCanEditBanner && (
                 <div className="grid grid-cols-2 gap-3 mt-2">
-                  <ImageField label="Banner" value={a.banner || a.defBanner} onChange={v => setBanner(a.subStore, { banner: v })} uploader={up} />
-                  <ImageField label="Thumbnail" value={a.thumbnail || a.defThumbnail} onChange={v => setBanner(a.subStore, { thumbnail: v })} uploader={up} />
+                  <ImageField label="Image" value={a.thumbnail || a.banner || a.defThumbnail || a.defBanner} onChange={v => setBanner(a.subStore, { thumbnail: v, banner: '' })} uploader={up} />
                 </div>)}
             </div>))}</div>)}
       </div>

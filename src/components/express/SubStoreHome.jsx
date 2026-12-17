@@ -3,7 +3,7 @@
 // without sub-stores, so existing stores look exactly as before.
 // Compact rail (one row, swipe sideways) — takes ~90px of height instead of a feed of big banners.
 const Tile = ({ s, layout, onOpen }) => {
-  const img = s.banner || s.thumbnail;
+  const img = s.thumbnail || s.banner;
   const wide = layout === 'banners';
   return (
     <button onClick={() => onOpen(s)} className={`text-center active:scale-[0.97] transition rounded-3xl bg-white border-2 p-2.5 shadow-md ${wide ? 'shrink-0 snap-start w-[82%] sm:w-72' : 'w-full'}`} style={{ borderColor: s.accent + '88' }}>
