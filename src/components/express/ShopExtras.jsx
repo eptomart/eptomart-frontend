@@ -33,11 +33,11 @@ export function QuickRow({ storeId, user, cartItems, onAdd, onChanged }) {
   if (!items.length && !lists.length && !cartItems?.length) return null;
   return (
     <div className="mb-2">
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide -mx-4 px-4">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button onClick={() => setOpen(o => !o)} className={`shrink-0 text-[11px] font-black px-2.5 py-1 rounded-full border ${open ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'}`}>🧺 Lists{lists.length ? ` ${lists.length}` : ''}</button>
         {items.length > 0 && <span className="shrink-0 text-[10px] font-bold text-gray-400 pl-1">Buy again</span>}
-        {items.map(i => (
-          <button key={i.productId} onClick={() => onAdd(i.productId, i.quantity)} className="shrink-0 text-[11px] font-bold text-gray-800 bg-white border border-gray-200 rounded-full px-2.5 py-1 active:scale-95 transition whitespace-nowrap">+ {i.name}</button>
+        {items.slice(0, 6).map(i => (
+          <button key={i.productId} onClick={() => onAdd(i.productId, i.quantity)} className="text-[11px] font-bold text-gray-800 bg-white border border-gray-200 rounded-full px-2.5 py-1 active:scale-95 transition whitespace-nowrap">+ {i.name}</button>
         ))}
       </div>
       {open && (

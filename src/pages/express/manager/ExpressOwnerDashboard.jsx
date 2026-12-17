@@ -97,7 +97,7 @@ export default function ExpressOwnerDashboard() {
   const tone = { indigo: 'bg-indigo-50 border-indigo-200 text-indigo-900', amber: 'bg-amber-50 border-amber-200 text-amber-900', red: 'bg-red-50 border-red-200 text-red-800' };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
       {actAs && (
         <div className="bg-amber-100 border-b border-amber-300 px-4 py-2 text-xs text-amber-900 flex items-center justify-between gap-2">
           <span>👁 Admin view — you are seeing and managing <b>{actAs.name}</b> exactly as its owner does.</span>

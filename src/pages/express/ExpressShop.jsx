@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SubStoreCards, SubStoreBar } from '../../components/express/SubStoreHome';
 import { QuickRow, NotifyMe } from '../../components/express/ShopExtras';
 import { trackExpress } from '../../utils/expressTrack';
+import TabMenu from '../../components/express/TabMenu';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiX, FiZap, FiMapPin, FiShoppingCart, FiPlus, FiMinus, FiAlertTriangle, FiPauseCircle } from 'react-icons/fi';
@@ -590,7 +591,7 @@ export default function ExpressShop() {
               </button>
             </div>
             {openOthers.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto mt-2 -mx-1 px-1 pb-0.5 scrollbar-hide">
+              <div className="flex flex-wrap gap-2 mt-2">
                 {openOthers.map(st => (
                   <button key={st._id} onClick={() => pick(st)} title={`${st.name} is open`}
                     className="shrink-0 flex flex-col items-start rounded-lg bg-white border border-emerald-200 px-2.5 py-1 active:scale-95 transition">
@@ -681,11 +682,11 @@ export default function ExpressShop() {
           {categories.length > 1 && (
             <div className="mb-4">
               <p className="text-sm font-black text-gray-800 mb-2">Shop by category</p>
-              <div className="xh-rail">
+              <div className="grid grid-cols-4 gap-x-2 gap-y-3">
                 {categories.filter(c => c !== 'All').map((cat, i) => {
                   const sample = layout.categoryImages?.[cat] || visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image;
                   return (
-                    <button key={cat} onClick={() => selectCategory(cat)} className="xh-pop shrink-0 w-[74px] text-center" style={{ animationDelay: `${i * 60}ms` }}>
+                    <button key={cat} onClick={() => selectCategory(cat)} className="xh-pop w-full text-center" style={{ animationDelay: `${i * 60}ms` }}>
                       <span className={`xh-ring block w-[68px] h-[68px] mx-auto rounded-full overflow-hidden border-2 border-white shadow-md bg-indigo-50 flex items-center justify-center`} style={{ animationDelay: `${i * 180}ms` }}>
                         {sample ? <img src={imgCard(sample)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <FiZap className="text-indigo-300" size={22} />}
                       </span>
@@ -701,26 +702,16 @@ export default function ExpressShop() {
 
 
       {!loading && !search.trim() && categories.length > 1 && !appHome && layout.categoryStyle === 'chips' && (
-        <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4 scrollbar-hide">
-          {categories.map(cat => (
-            <button key={cat} onClick={() => selectCategory(cat)}
-              className="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition"
-              style={activeCategory === cat
-                ? { background: '#4338ca', color: '#fff', borderColor: '#4338ca' }
-                : { background: '#fff', color: '#4b5563', borderColor: '#e5e7eb' }}>
-              {cat}
-            </button>
-          ))}
-        </div>
+        <TabMenu className="mb-4" variant="pills" value={activeCategory} onChange={selectCategory} tabs={categories.map(c => ({ key: c, label: c === 'All' ? 'All categories' : c }))} />
       )}
       {!loading && !search.trim() && categories.length > 1 && !appHome && layout.categoryStyle === 'tiles' && (
-        <div className="flex gap-3 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-hide">
+        <div className="grid grid-cols-4 gap-x-2 gap-y-3 mb-4">
           {categories.map(cat => {
             const sample = layout.categoryImages?.[cat] || (cat === 'All' ? null : visibleCatalogue.find(({ product }) => (cat === 'Combos' ? product.isCombo : product.category === cat) && product.image)?.product.image);
             const on = activeCategory === cat;
             return (
-              <button key={cat} onClick={() => selectCategory(cat)} className="shrink-0 w-[72px] text-center">
-                <span className={`block w-[72px] h-[72px] rounded-2xl overflow-hidden border-2 flex items-center justify-center bg-indigo-50 ${on ? 'border-indigo-600' : 'border-transparent'}`}>
+              <button key={cat} onClick={() => selectCategory(cat)} className="w-full text-center">
+                <span className={`block w-full aspect-square rounded-2xl overflow-hidden border-2 flex items-center justify-center bg-indigo-50 ${on ? 'border-indigo-600' : 'border-transparent'}`}>
                   {sample ? <img src={imgCard(sample)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <FiZap className="text-indigo-300" size={24} />}
                 </span>
                 <span className={`block text-[11px] mt-1 leading-tight ${on ? 'font-bold text-indigo-700' : 'text-gray-600'}`}>{cat}</span>
@@ -766,9 +757,9 @@ export default function ExpressShop() {
                 </div>
                 {r.cat && <button onClick={() => selectCategory(r.cat)} className="text-xs font-bold text-indigo-600">See all ›</button>}
               </div>
-              <div className="xh-rail">
-                {r.items.map((e, i) => (
-                  <div key={e.product._id} className="xh-pop shrink-0 w-[150px] relative" style={{ animationDelay: `${Math.min(i, 8) * 70 + ri * 40}ms` }}>
+              <div className="grid grid-cols-2 gap-3">
+                {r.items.slice(0, 4).map((e, i) => (
+                  <div key={e.product._id} className="xh-pop w-full relative" style={{ animationDelay: `${Math.min(i, 8) * 70 + ri * 40}ms` }}>
                     {e.discountPercent >= 15 && <span className="xh-blink absolute top-4 left-4 z-10 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">{e.discountPercent}% OFF</span>}
                     {renderCard(e)}
                   </div>
