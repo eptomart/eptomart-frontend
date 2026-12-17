@@ -11,8 +11,7 @@ const Tile = ({ s, layout, onOpen }) => {
         style={{ background: `linear-gradient(135deg, ${s.accent}22, ${s.accent}66)` }}>
         {img ? <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" /> : (s.emoji || '🛍️')}
       </span>
-      <span className="block mt-2.5 text-base font-black text-gray-900 leading-tight line-clamp-1">{s.emoji ? s.emoji + ' ' : ''}{s.name}</span>
-      {s.description && <span className="block text-[11px] text-gray-500 line-clamp-1 mt-0.5">{s.description}</span>}
+      <span className="block mt-2.5 text-base font-black text-gray-900 leading-tight line-clamp-1">{s.name}</span>
       <span className="block mt-2 text-sm font-black text-white rounded-xl py-2.5 shadow" style={{ background: s.accent }}>Shop now →</span>
     </button>
   );
