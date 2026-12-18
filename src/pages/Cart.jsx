@@ -616,7 +616,7 @@ function KoyambeduTab({
                                   { gradeKey: item.gradeKey, gradeName: item.gradeName, silent: true }
                                 );
                               }}
-                              disabled={kbdLoading}
+                              
                               className="w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-50 transition active:scale-90"
                               style={{
                                 background: atMoq ? '#fee2e2' : '#dcfce7',
@@ -656,7 +656,7 @@ function KoyambeduTab({
                             item.deliveryType || 'tomorrow',
                             { gradeKey: item.gradeKey, gradeName: item.gradeName, silent: true }
                           )}
-                          disabled={kbdLoading}
+                          
                           className="w-7 h-7 rounded-full bg-green-600 text-white flex items-center
                                      justify-center disabled:opacity-50 transition active:scale-90"
                         >

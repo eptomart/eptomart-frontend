@@ -227,23 +227,28 @@ export const KoyambeduCartProvider = ({ children }) => {
     }
 
     if (pendingRef.current[key]?.timer) clearTimeout(pendingRef.current[key].timer);
+    const seq = (pendingRef.current[key]?.seq || 0) + 1;   // newest tap wins; older replies must not undo it
+    const isLatest = () => pendingRef.current[key]?.seq === seq;
     pendingRef.current[key] = {
+      seq,
       timer: setTimeout(async () => {
         try {
-          setLoading(true);
           const { data } = await api.post('/koyambedu/cart', {
             productId, quantity: qty, deliveryType,
             ...(gradeKey ? { gradeKey } : {}),
           });
-          setCart(data.cart || { items: [] });
-          setOptimisticQtys(prev => { const n = { ...prev }; delete n[key]; return n; });
+          if (isLatest()) {
+            setCart(data.cart || { items: [] });
+            setOptimisticQtys(prev => { const n = { ...prev }; delete n[key]; return n; });
+          }
         } catch (err) {
-          toast.error(err?.response?.data?.message || 'Failed to update cart');
-          setOptimisticQtys(prev => { const n = { ...prev }; delete n[key]; return n; });
-          fetchCart();
+          if (isLatest()) {
+            toast.error(err?.response?.data?.message || 'Failed to update cart');
+            setOptimisticQtys(prev => { const n = { ...prev }; delete n[key]; return n; });
+            fetchCart();
+          }
         } finally {
-          setLoading(false);
-          delete pendingRef.current[key];
+          if (isLatest()) delete pendingRef.current[key];
         }
       }, isFirstAdd ? 0 : DEBOUNCE_MS),
     };
