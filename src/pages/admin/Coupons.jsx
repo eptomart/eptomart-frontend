@@ -8,6 +8,7 @@ import {
 } from 'react-icons/fi';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../utils/confirmDialog';
 
 const PLATFORMS = [
   { value: 'all',       label: '🌐 All Platforms' },
@@ -15,6 +16,8 @@ const PLATFORMS = [
   { value: 'koyambedu', label: '🥬 Koyambedu Daily' },
   { value: 'uzhavar',   label: '🌾 Farmer Fresh' },
   { value: 'eptofresh', label: '🥩 EptoFresh Proteins' },
+  { value: 'express',   label: '⚡ Eptomart Express' },
+  { value: 'fruitbasket', label: '🧺 Fruit Baskets' },
 ];
 
 const STATUS_FILTERS = [
@@ -38,7 +41,79 @@ const PLATFORM_LABEL = {
   koyambedu: '🥬 Koyambedu',
   uzhavar:   '🌾 Uzhavar',
   eptofresh: '🥩 EptoFresh',
+  express:   '⚡ Express',
+  fruitbasket: '🧺 Fruit Basket',
 };
+
+const STATE_FILTERS = [['', 'Any state'], ['live', 'Live now'], ['expired', 'Expired'], ['inactive', 'Switched off'], ['used_up', 'Fully used'], ['used', 'Used at least once'], ['unused', 'Never used']];
+const SOURCE_FILTERS = [['', 'Any source'], ['manual', 'Created by admin'], ['santa', 'Santa gifts'], ['welcome', 'Welcome offer'], ['personal', 'Personal (one customer)'], ['seller', 'Seller requests']];
+
+// Who used a code — one row per order, across Express / Koyambedu / Fruit Baskets / EptoFresh
+function Redemptions({ initialCode = '', onClose }) {
+  const [f, setF] = useState({ code: initialCode, platform: '', q: '', from: '', to: '', includeCancelled: false });
+  const [d, setD] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const run = useCallback(async (x = f) => {
+    setBusy(true);
+    try {
+      const p = new URLSearchParams();
+      if (x.code) p.set('code', x.code); if (x.platform) p.set('platform', x.platform); if (x.q) p.set('q', x.q);
+      if (x.from) p.set('from', x.from); if (x.to) p.set('to', x.to); if (x.includeCancelled) p.set('includeCancelled', '1');
+      const { data } = await api.get(`/coupon/admin/redemptions?${p}`);
+      setD(data);
+    } catch { toast.error('Could not load usage'); } finally { setBusy(false); }
+  }, [f]);
+  useEffect(() => { run(); /* eslint-disable-next-line */ }, []);
+  const set = (k, v) => setF(o => ({ ...o, [k]: v }));
+  const csv = () => {
+    const rows = [['Date', 'Code', 'Platform', 'Order', 'Customer', 'Phone', 'Status', 'Discount', 'Order total'], ...(d?.redemptions || []).map(r => [new Date(r.at).toLocaleString('en-IN'), r.code, r.platformLabel, r.orderId, r.customer, r.phone, r.status, r.discount, r.total])];
+    const blob = new Blob([rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `coupon-usage${f.code ? '-' + f.code : ''}.csv`; a.click();
+  };
+  return (
+    <div className="bg-white rounded-2xl border border-indigo-200 p-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <h2 className="font-bold text-gray-800">Who used the codes</h2>
+        <button onClick={onClose} className="ml-auto text-xs font-bold text-gray-500 border rounded-lg px-3 py-1.5 cursor-pointer">Back to coupons</button>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
+        <input value={f.code} onChange={e => set('code', e.target.value)} placeholder="Code (blank = all)" className="border rounded-lg px-2 py-2 text-sm min-w-0" />
+        <input value={f.q} onChange={e => set('q', e.target.value)} placeholder="Name / phone / order" className="border rounded-lg px-2 py-2 text-sm min-w-0" />
+        <select value={f.platform} onChange={e => set('platform', e.target.value)} className="border rounded-lg px-2 py-2 text-sm min-w-0"><option value="">All platforms</option><option value="express">Express</option><option value="koyambedu">Koyambedu</option><option value="fruitbasket">Fruit Baskets</option><option value="eptofresh">EptoFresh</option></select>
+        <input type="date" value={f.from} onChange={e => set('from', e.target.value)} className="border rounded-lg px-2 py-2 text-sm min-w-0" />
+        <input type="date" value={f.to} onChange={e => set('to', e.target.value)} className="border rounded-lg px-2 py-2 text-sm min-w-0" />
+        <button onClick={() => run()} disabled={busy} className="rounded-lg bg-indigo-600 text-white text-sm font-bold py-2 cursor-pointer disabled:opacity-60">{busy ? '…' : 'Search'}</button>
+      </div>
+      <label className="flex items-center gap-2 text-xs text-gray-600"><input type="checkbox" checked={f.includeCancelled} onChange={e => { const v = e.target.checked; setF(o => ({ ...o, includeCancelled: v })); run({ ...f, includeCancelled: v }); }} /> Include cancelled / unpaid orders</label>
+      {d && (
+        <div className="flex items-center gap-3 text-sm flex-wrap">
+          <span className="font-bold text-gray-800">{d.count} use{d.count !== 1 ? 's' : ''}</span>
+          <span className="text-emerald-700 font-bold">₹{d.totalDiscount} given as discount</span>
+          {d.count > 0 && <button onClick={csv} className="ml-auto text-xs font-bold border rounded-lg px-3 py-1.5 cursor-pointer">⬇ CSV</button>}
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[640px]">
+          <thead><tr className="text-left text-[11px] uppercase text-gray-400 border-b"><th className="py-1.5">Date</th><th>Code</th><th>Customer</th><th>Platform · Order</th><th>Status</th><th className="text-right">Discount</th></tr></thead>
+          <tbody>
+            {(d?.redemptions || []).map((r, i) => (
+              <tr key={i} className="border-b last:border-b-0">
+                <td className="py-1.5 whitespace-nowrap text-gray-500">{new Date(r.at).toLocaleDateString('en-IN')}</td>
+                <td className="font-mono text-xs">{r.code}</td>
+                <td><span className="font-semibold text-gray-800">{r.customer}</span>{r.phone && <span className="block text-[11px] text-gray-400">{r.phone}</span>}</td>
+                <td className="text-gray-600">{r.platformLabel} · {r.orderId}</td>
+                <td className="text-xs text-gray-500">{String(r.status).replace(/_/g, ' ')}</td>
+                <td className="text-right font-bold">₹{r.discount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {d && !d.redemptions.length && <p className="text-center text-gray-400 py-6 text-sm">No orders found.</p>}
+      </div>
+      <p className="text-[11px] text-gray-400">Counts orders placed through Express, Koyambedu, Fruit Baskets and EptoFresh. Shows the latest 500.</p>
+    </div>
+  );
+}
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inDays = (n) => {
@@ -67,21 +142,27 @@ export default function AdminCoupons() {
   const [rejectId,      setRejectId]      = useState(null);
   const [rejectReason,  setRejectReason]  = useState('');
   const [busy,          setBusy]          = useState({});
+  const [f,             setF]             = useState({ q: '', platform: '', state: '', source: '' });
+  const [sel,           setSel]           = useState(() => new Set());
+  const [usageFor,      setUsageFor]      = useState(null);   // null = coupon list; '' = all usage; 'CODE' = that code
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params = statusFilter ? `?status=${statusFilter}` : '';
-      const { data } = await api.get(`/coupon/admin/all${params}`);
+      const p = new URLSearchParams();
+      if (statusFilter) p.set('status', statusFilter);
+      for (const k of ['q', 'platform', 'state', 'source']) if (f[k]) p.set(k, f[k]);
+      const { data } = await api.get(`/coupon/admin/all?${p}`);
       setCoupons(data.coupons || []);
+      setSel(new Set());
     } catch {
       toast.error('Failed to load coupons');
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, f]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const t = setTimeout(load, f.q ? 300 : 0); return () => clearTimeout(t); }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setBusyId = (id, val) => setBusy(b => ({ ...b, [id]: val }));
 
@@ -126,6 +207,28 @@ export default function AdminCoupons() {
     }
   };
 
+  const filterActive = !!(f.q || f.platform || f.state || f.source || statusFilter);
+  const toggleSel = (id) => setSel(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const allSelected = coupons.length > 0 && sel.size === coupons.length;
+  const bulkDelete = async (mode) => {
+    const matching = mode === 'filter';
+    const n = matching ? coupons.length : sel.size;
+    if (!n) return;
+    const what = matching ? (filterActive ? `all ${n} coupons matching the current filters` : `ALL ${n} coupons`) : `${n} selected coupon${n > 1 ? 's' : ''}`;
+    if (!(await confirmDialog(`Delete ${what} permanently? This cannot be undone. (Past orders keep their discount record.)`, { okText: 'Delete', danger: true }))) return;
+    try {
+      const body = matching ? { filter: { ...f, status: statusFilter }, all: !filterActive } : { ids: [...sel] };
+      const { data } = await api.post('/coupon/admin/bulk-delete', body);
+      toast.success(`${data.deleted} coupon${data.deleted !== 1 ? 's' : ''} deleted`);
+      load();
+    } catch (e) { toast.error(e?.response?.data?.message || 'Bulk delete failed'); }
+  };
+  const bulkActive = async (isActive) => {
+    if (!sel.size) return;
+    try { const { data } = await api.post('/coupon/admin/bulk-active', { ids: [...sel], isActive }); toast.success(`${data.updated} updated`); load(); }
+    catch { toast.error('Update failed'); }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this coupon permanently?')) return;
     setBusyId(id, 'delete');
@@ -162,6 +265,8 @@ export default function AdminCoupons() {
 
   const pending = coupons.filter(c => c.requestStatus === 'pending');
 
+  if (usageFor !== null) return <div className="p-4 md:p-6 max-w-6xl mx-auto"><Redemptions initialCode={usageFor} onClose={() => setUsageFor(null)} /></div>;
+
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
 
@@ -174,6 +279,12 @@ export default function AdminCoupons() {
           <p className="text-sm text-gray-500 mt-0.5">Manage coupons across all platforms</p>
         </div>
         <div className="flex gap-2">
+          <button
+            onClick={() => setUsageFor('')}
+            className="flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-indigo-200 text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+          >
+            👥 Who used codes
+          </button>
           <button
             onClick={load}
             className="flex items-center gap-1 px-3 py-2 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
@@ -395,6 +506,29 @@ export default function AdminCoupons() {
         <span className="ml-auto text-xs text-gray-400">{coupons.length} coupon{coupons.length !== 1 ? 's' : ''}</span>
       </div>
 
+      {/* More filters + bulk actions */}
+      <div className="bg-white border border-gray-200 rounded-2xl p-3 space-y-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <input value={f.q} onChange={e => setF(o => ({ ...o, q: e.target.value }))} placeholder="Search code / description" className="border rounded-lg px-2 py-2 text-sm min-w-0 col-span-2 md:col-span-1" />
+          <select value={f.platform} onChange={e => setF(o => ({ ...o, platform: e.target.value }))} className="border rounded-lg px-2 py-2 text-sm min-w-0"><option value="">All platforms</option>{PLATFORMS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}</select>
+          <select value={f.state} onChange={e => setF(o => ({ ...o, state: e.target.value }))} className="border rounded-lg px-2 py-2 text-sm min-w-0">{STATE_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <select value={f.source} onChange={e => setF(o => ({ ...o, source: e.target.value }))} className="border rounded-lg px-2 py-2 text-sm min-w-0">{SOURCE_FILTERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap text-xs">
+          <label className="flex items-center gap-1.5 font-semibold text-gray-700"><input type="checkbox" checked={allSelected} onChange={() => setSel(allSelected ? new Set() : new Set(coupons.map(c => c._id)))} /> Select all shown ({coupons.length})</label>
+          {filterActive && <button onClick={() => { setF({ q: '', platform: '', state: '', source: '' }); setStatusFilter(''); }} className="text-indigo-600 font-bold underline cursor-pointer">Clear filters</button>}
+          <span className="ml-auto flex items-center gap-2 flex-wrap">
+            {sel.size > 0 && <>
+              <span className="font-bold text-gray-700">{sel.size} selected</span>
+              <button onClick={() => bulkActive(false)} className="px-3 py-1.5 rounded-lg border font-bold text-gray-600 cursor-pointer">Switch off</button>
+              <button onClick={() => bulkActive(true)} className="px-3 py-1.5 rounded-lg border font-bold text-green-700 cursor-pointer">Switch on</button>
+              <button onClick={() => bulkDelete('selected')} className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold cursor-pointer">Delete selected</button>
+            </>}
+            {coupons.length > 0 && <button onClick={() => bulkDelete('filter')} className="px-3 py-1.5 rounded-lg border border-red-300 text-red-600 font-bold cursor-pointer">{filterActive ? `Delete all ${coupons.length} matching` : `Delete ALL (${coupons.length})`}</button>}
+          </span>
+        </div>
+      </div>
+
       {/* Table */}
       {loading ? (
         <div className="text-center py-16 text-gray-400">Loading…</div>
@@ -416,6 +550,7 @@ export default function AdminCoupons() {
                 } ${c.requestStatus === 'pending' ? 'border-yellow-300 bg-yellow-50/30' : 'border-gray-200'}`}
               >
                 <div className="flex items-start gap-3 flex-wrap">
+                  <input type="checkbox" checked={sel.has(c._id)} onChange={() => toggleSel(c._id)} className="mt-1.5 w-4 h-4 cursor-pointer" />
                   {/* Code + badges */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -508,6 +643,10 @@ export default function AdminCoupons() {
                         )}
                       </>
                     )}
+
+                    <button onClick={() => setUsageFor(c.code)} className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg border border-indigo-200 text-indigo-700 hover:bg-indigo-50 cursor-pointer">
+                      👥 Who used{c.usedCount ? ` (${c.usedCount})` : ''}
+                    </button>
 
                     {/* Toggle active */}
                     <button
