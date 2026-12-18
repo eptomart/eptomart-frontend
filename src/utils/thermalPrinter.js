@@ -146,6 +146,7 @@ function buildEscPosSlip(order, opts = {}) {
   // display precision the way a real order's placedAt is) — real orders
   // never set it, so their printed slips are completely unchanged.
   chunks.push(bytesText(`Date: ${new Date(order.placedAt).toLocaleDateString('en-IN')}${order.timeLabel ? ' ' + order.timeLabel : ''}\n`));
+  if (order.showDelivery && order.deliveryDay) chunks.push(bytesText(`Deliver on: ${new Date(order.deliveryDay).toLocaleDateString('en-IN')}\n`));
   if (order.deliverySlot) chunks.push(bytesText(`Slot: ${order.deliverySlot}\n`));
   chunks.push(bytesBoldOn());
   chunks.push(bytesText(`Customer: ${order.customerName}\n`));
@@ -324,6 +325,7 @@ function buildPrintHtml(order, opts = {}) {
   <hr>
   <div>Order: ${order.orderId}</div>
   <div>Date: ${new Date(order.placedAt).toLocaleDateString('en-IN')}${order.timeLabel ? ' ' + order.timeLabel : ''}</div>
+  ${order.showDelivery && order.deliveryDay ? `<div>Deliver on: ${new Date(order.deliveryDay).toLocaleDateString('en-IN')}</div>` : ''}
   ${order.deliverySlot ? `<div>Slot: ${order.deliverySlot}</div>` : ''}
   <div><strong>Customer: ${order.customerName}</strong></div>
   ${!isLabel && order.customerAddress ? `<div>Address: ${order.customerAddress}</div>` : ''}

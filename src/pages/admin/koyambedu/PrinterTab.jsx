@@ -72,6 +72,13 @@ function OrderRow({ order, onPrintFull, onPrintSelected, onReset }) {
             {order.orderId} — {order.customerName}
             {order.customerArea && <span style={{ fontWeight: 500, color: '#6b7280' }}> ({order.customerArea})</span>}
           </div>
+          {order.deliverySlot && (
+            <div style={{ marginTop: 4 }}>
+              <span style={{ display: 'inline-block', background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0', borderRadius: 999, padding: '2px 9px', fontSize: 11.5, fontWeight: 800 }}>
+                🕘 {order.deliveryDay ? `${new Date(order.deliveryDay).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ` : ''}{order.deliverySlot}
+              </span>
+            </div>
+          )}
           <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
             {new Date(order.placedAt).toLocaleString('en-IN')} · {order.items.length} item{order.items.length !== 1 ? 's' : ''} · {order.orderStatus}
             {allPacked && <span style={{ color: '#065f46', fontWeight: 700 }}> · All packed ✓</span>}
@@ -200,7 +207,11 @@ export default function PrinterTab({ client = api, base = '/koyambedu/admin', by
       const params = byDeliveryDate ? new URLSearchParams({ deliveryDate: delDate, limit: 200 }) : new URLSearchParams({ dateFrom, dateTo, limit: 100 });
       if (status) params.set('status', status);
       const { data } = await client.get(`${base}/orders/print-list?${params}`);
-      setOrders(data.orders || []);
+      let list = data.orders || [];
+      if (byDeliveryDate) {   // procurement portal: slips show the delivery day, and orders come grouped by slot (earliest first)
+        list = list.map(o => ({ ...o, showDelivery: true })).sort((a, b) => String(a.deliverySlotKey || 'z').localeCompare(String(b.deliverySlotKey || 'z')) || String(a.orderId).localeCompare(String(b.orderId)));
+      }
+      setOrders(list);
       setLoaded(true);
     } catch {
       toast.error('Failed to load orders');
@@ -327,6 +338,14 @@ export default function PrinterTab({ client = api, base = '/koyambedu/admin', by
               </button>
             )}
           </div>
+          {byDeliveryDate && orders.length > 0 && (() => {
+            const by = {}; orders.forEach(o => { const k = o.deliverySlot || 'No slot'; by[k] = (by[k] || 0) + 1; });
+            return (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+                {Object.entries(by).map(([k, n]) => <span key={k} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 700, color: '#374151' }}>🕘 {k}: {n} order{n > 1 ? 's' : ''}</span>)}
+              </div>
+            );
+          })()}
           {orders.length === 0 && (
             <div style={{ textAlign: 'center', padding: '30px 0', color: '#9ca3af', fontSize: 13 }}>No orders match this filter.</div>
           )}
