@@ -9,7 +9,7 @@ import ThemeEffects from './ThemeEffects';
 import FestiveMascot from './FestiveMascot';
 
 // Staff / admin work screens stay plain (no banner or falling confetti over work tools)
-const plainScreen = (p) => p.startsWith('/admin') || p.startsWith('/seller') || p.startsWith('/express/manager') || p.startsWith('/express/owner') || p.startsWith('/express/pos')
+const plainScreen = (p) => p.startsWith('/admin') || p.startsWith('/seller') || p.startsWith('/express/manager') || p.startsWith('/express/owner') || p.startsWith('/express/pos') || p.startsWith('/procurement')
   || p.startsWith('/koyambedu/seller') || p.startsWith('/eptofresh/seller');
 
 export default function FestivalTheme() {

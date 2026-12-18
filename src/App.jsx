@@ -93,6 +93,8 @@ const ExpressInvoice          = lazy(() => import('./pages/express/ExpressInvoic
 const ExpressManagerLogin     = lazy(() => import('./pages/express/manager/ExpressManagerLogin'));
 const ExpressManagerDashboard = lazy(() => import('./pages/express/manager/ExpressManagerDashboard'));
 const ExpressOwnerDashboard   = lazy(() => import('./pages/express/manager/ExpressOwnerDashboard'));
+const ProcurementLogin  = lazy(() => import('./pages/koyambedu/ProcurementLogin'));
+const ProcurementPortal = lazy(() => import('./pages/koyambedu/ProcurementPortal'));
 const ExpressPOSLogin         = lazy(() => import('./pages/express/pos/ExpressPOSLogin'));
 const ExpressPOSTerminal      = lazy(() => import('./pages/express/pos/ExpressPOSTerminal'));
 
@@ -215,7 +217,7 @@ function AIAssistantGate() {
 // prompt, compare bar) should be reachable from them, so staff on a shared
 // counter device can't wander off into the storefront.
 const isExpressStaffScreen = (pathname) =>
-  pathname.startsWith('/express/manager') || pathname.startsWith('/express/owner') || pathname.startsWith('/express/pos');
+  pathname.startsWith('/express/manager') || pathname.startsWith('/express/owner') || pathname.startsWith('/express/pos') || pathname.startsWith('/procurement');
 
 function GlobalBottomNav() {
   const { pathname } = useLocation();
@@ -367,6 +369,8 @@ function AppRoutes() {
           <Route path="/express/manager/login" element={<ExpressManagerLogin />} />
           <Route path="/express/manager"       element={<ExpressManagerDashboard />} />
           <Route path="/express/owner"         element={<ExpressOwnerDashboard />} />
+          <Route path="/procurement/login" element={<ProcurementLogin />} />
+          <Route path="/procurement"       element={<ProcurementPortal />} />
           <Route path="/express/pos/login" element={<ExpressPOSLogin />} />
           <Route path="/express/pos"       element={<ExpressPOSTerminal />} />
 

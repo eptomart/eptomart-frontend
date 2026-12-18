@@ -154,13 +154,19 @@ function OrderRow({ order, onPrintFull, onPrintSelected, onReset }) {
   );
 }
 
-export default function PrinterTab() {
+// Props (all optional — the Super Admin tab uses the defaults):
+//   client / base : which axios instance + URL prefix to use (the procurement portal has its own login)
+//   byDeliveryDate: pick ONE delivery date instead of a placed-date range
+//   hideCustom    : hide the custom-bill panel (admin-only)
+export default function PrinterTab({ client = api, base = '/koyambedu/admin', byDeliveryDate = false, hideCustom = false }) {
   const [connected,  setConnected]  = useState(false);
   const [printerName, setPrinterName] = useState('');
   const [connecting, setConnecting] = useState(false);
 
   const [dateFrom, setDateFrom] = useState(todayStr());
   const [dateTo,   setDateTo]   = useState(todayStr());
+  // delivery day defaults to tomorrow in IST (orders are procured the day before delivery)
+  const [delDate,  setDelDate]  = useState(() => new Date(Date.now() + 5.5 * 3600e3 + 86400e3).toISOString().slice(0, 10));
   const [status,   setStatus]   = useState('');
   const [orders,   setOrders]   = useState([]);
   const [loading,  setLoading]  = useState(false);
@@ -191,9 +197,9 @@ export default function PrinterTab() {
   const loadOrders = async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ dateFrom, dateTo, limit: 100 });
+      const params = byDeliveryDate ? new URLSearchParams({ deliveryDate: delDate, limit: 200 }) : new URLSearchParams({ dateFrom, dateTo, limit: 100 });
       if (status) params.set('status', status);
-      const { data } = await api.get(`/koyambedu/admin/orders/print-list?${params}`);
+      const { data } = await client.get(`${base}/orders/print-list?${params}`);
       setOrders(data.orders || []);
       setLoaded(true);
     } catch {
@@ -226,7 +232,7 @@ export default function PrinterTab() {
   const printSelected = async (order, itemNames) => {
     try {
       await doPrint(order, itemNames);
-      const { data } = await api.post(`/koyambedu/admin/orders/${order._id}/packing/mark-printed`, { itemNames });
+      const { data } = await client.post(`${base}/orders/${order._id}/packing/mark-printed`, { itemNames });
       setOrders(prev => prev.map(o => o._id === order._id ? { ...o, printedItemNames: data.printedItemNames } : o));
       toast.success('Printed and marked as packed');
     } catch (err) {
@@ -236,7 +242,7 @@ export default function PrinterTab() {
 
   const resetPackaging = async (order, reason) => {
     try {
-      const { data } = await api.post(`/koyambedu/admin/orders/${order._id}/packing/reset`, { reason });
+      const { data } = await client.post(`${base}/orders/${order._id}/packing/reset`, { reason });
       setOrders(prev => prev.map(o => o._id === order._id ? { ...o, printedItemNames: data.printedItemNames } : o));
       toast.success('Packaging reset — items are selectable again');
     } catch (err) {
@@ -278,11 +284,17 @@ export default function PrinterTab() {
         )}
       </div>
 
-      <CustomPrintPanel connected={connected} />
+      {!hideCustom && <CustomPrintPanel connected={connected} />}
 
       {/* Filters */}
       <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 14, marginBottom: 16 }}>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+          {byDeliveryDate ? (
+            <div>
+              <label style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', display: 'block', marginBottom: 4 }}>Delivery date</label>
+              <input type="date" value={delDate} onChange={e => setDelDate(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} />
+            </div>
+          ) : (<>
           <div>
             <label style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', display: 'block', marginBottom: 4 }}>From</label>
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} />
@@ -291,6 +303,7 @@ export default function PrinterTab() {
             <label style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', display: 'block', marginBottom: 4 }}>To</label>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }} />
           </div>
+          </>)}
           <div>
             <label style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', display: 'block', marginBottom: 4 }}>Status</label>
             <select value={status} onChange={e => setStatus(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 13 }}>

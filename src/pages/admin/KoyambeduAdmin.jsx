@@ -11,6 +11,7 @@ import KoyambeduVariantProductForm, { makeEmptyVariantProduct, getVariantOverlap
 import KoyambeduScheduleAdmin from './KoyambeduScheduleAdmin';
 import PrinterTab from './koyambedu/PrinterTab';
 import FulfillmentTab from './koyambedu/FulfillmentTab';
+import ProcurementManagersPanel from './koyambedu/ProcurementManagersPanel';
 import PNLTab from './koyambedu/PNLTab';
 import BulkHarvestTab from './koyambedu/BulkHarvestTab';
 import NewsTab from './koyambedu/NewsTab';
@@ -4516,6 +4517,7 @@ export default function KoyambeduAdmin() {
       ══════════════════════════════════════════════ */}
       {tab === 'procurement' && (
         <div className="space-y-4 pb-6">
+          {isSuperAdmin && <ProcurementManagersPanel />}
           {isSuperAdmin && (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-3">
               <div>
