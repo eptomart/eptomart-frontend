@@ -11,6 +11,10 @@ const B = '/koyambedu/procurement-portal';
 const tomorrow = () => new Date(Date.now() + 5.5 * 3600e3 + 86400e3).toISOString().slice(0, 10);
 const LABELS = [['anon', 'a, b, c'], ['name', 'Customer name'], ['name_area', 'Name + area'], ['orderId', 'Order #']];
 
+// One stable colour per customer — the same customer has the same colour under every item
+const PALETTE = [['#dbeafe', '#1e40af'], ['#dcfce7', '#166534'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'], ['#ede9fe', '#5b21b6'], ['#ffedd5', '#9a3412'], ['#cffafe', '#155e75'], ['#fee2e2', '#991b1b'], ['#e0e7ff', '#3730a3'], ['#ecfccb', '#3f6212'], ['#f3e8ff', '#6b21a8'], ['#ccfbf1', '#115e59']];
+const custKey = (o) => String(o.customerName || o.orderId || '').trim().toLowerCase();
+
 const letters = (ids) => { const m = {}; [...ids].sort().forEach((id, i) => { let n = i, l = ''; do { l = 'abcdefghijklmnopqrstuvwxyz'[n % 26] + l; n = Math.floor(n / 26) - 1; } while (n >= 0); m[id] = l; }); return m; };
 
 function ProcurementList() {
@@ -37,6 +41,13 @@ function ProcurementList() {
     return Object.values(g).sort((a, b) => a.category === 'Other' ? 1 : b.category === 'Other' ? -1 : a.category.localeCompare(b.category));
   }, [data]);
   const letterMap = useMemo(() => letters(new Set((data?.products || []).flatMap(p => (p.orders || []).map(o => o.orderId)))), [data]);
+  const colorMap = useMemo(() => {
+    const keys = new Set();
+    for (const p of data?.products || []) for (const o of p.orders || []) keys.add(custKey(o));
+    const m = {}; [...keys].sort().forEach((k, i) => { m[k] = PALETTE[i % PALETTE.length]; });
+    return m;
+  }, [data]);
+  const chip = (o) => { const [bg, fg] = colorMap[custKey(o)] || ['#f3f4f6', '#4b5563']; return { backgroundColor: bg, color: fg }; };
   const label = (o) => {
     const name = (o.customerName || '').trim(), area = (o.area || '').trim();
     if (mode === 'orderId') return `#${o.orderId}`;
@@ -116,7 +127,13 @@ function ProcurementList() {
                 <div className="flex-1 min-w-0">
                   <p className={`font-bold text-sm break-words ${p.purchased ? 'line-through text-gray-400' : 'text-gray-900'}`}>{p.productName}{p.gradeName ? ` (${p.gradeName})` : ''}</p>
                   <p className="text-emerald-700 font-black text-lg leading-tight">{Number(p.totalQty).toFixed(2)} <span className="text-sm">{p.unit}</span></p>
-                  {(p.orders || []).length > 0 && <p className="text-[11px] text-gray-500 mt-0.5 break-words">{p.orders.map(o => `${label(o)} ${Number(o.quantity).toFixed(2)}`).join(' · ')}</p>}
+                  {(p.orders || []).length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {p.orders.map((o, i) => (
+                        <span key={i} className="text-[11px] font-bold px-2 py-1 rounded-lg leading-tight" style={chip(o)}>{label(o)} · {Number(o.quantity).toFixed(2)} {p.unit}</span>
+                      ))}
+                    </div>
+                  )}
                   <input value={drafts[p.productKey + 'c'] ?? p.comment ?? ''} onChange={e => setDrafts(d => ({ ...d, [p.productKey + 'c']: e.target.value }))} onBlur={() => (drafts[p.productKey + 'c'] ?? p.comment ?? '') !== (p.comment || '') && patch(p, { comment: drafts[p.productKey + 'c'] })} placeholder="Comment" className="w-full mt-1.5 text-xs border rounded-lg px-2 py-1.5" />
                   <input value={drafts[p.productKey + 'p'] ?? p.packingNote ?? ''} onChange={e => setDrafts(d => ({ ...d, [p.productKey + 'p']: e.target.value }))} onBlur={() => (drafts[p.productKey + 'p'] ?? p.packingNote ?? '') !== (p.packingNote || '') && patch(p, { packingNote: drafts[p.productKey + 'p'] })} placeholder='Packing note for supplier (e.g. "2 packs of 25kg")' className="w-full mt-1.5 text-xs border rounded-lg px-2 py-1.5" />
                 </div>
@@ -157,7 +174,7 @@ export default function ProcurementPortal() {
   const name = localStorage.getItem('kbd_procurement_name') || 'Procurement';
   return (
     <div className="min-h-screen bg-gray-50 fit-screen">
-      <div className="sticky top-0 z-30 bg-emerald-800 text-white px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-30 text-white px-4 py-3 flex items-center gap-3" style={{ background: 'linear-gradient(135deg,#064e3b 0%,#065f46 50%,#059669 100%)' }}>
         <img src="/logo-v3.png?v=3" alt="Eptomart" className="bg-white rounded-lg px-1.5 py-1 shrink-0" style={{ height: 28, width: 'auto' }} />
         <div className="flex-1 min-w-0"><p className="font-black leading-tight truncate">Hi, {name} 👋</p><p className="text-[11px] text-emerald-200 truncate">Procurement · Koyambedu Daily</p></div>
         <button onClick={() => { clearProcToken(); nav('/procurement/login', { replace: true }); }} className="text-xs font-bold bg-white/15 px-3 py-1.5 rounded-lg">Logout</button>

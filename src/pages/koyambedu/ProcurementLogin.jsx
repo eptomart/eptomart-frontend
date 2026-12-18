@@ -28,7 +28,7 @@ export default function ProcurementLogin() {
   };
 
   return (
-    <div className="min-h-screen fit-screen flex flex-col" style={{ background: 'linear-gradient(160deg,#14532d 0%,#166534 45%,#f4941c 140%)' }}>
+    <div className="min-h-screen fit-screen flex flex-col" style={{ background: 'linear-gradient(135deg,#064e3b 0%,#065f46 50%,#059669 100%)' }}>
       <div className="flex-1 flex flex-col items-center justify-center p-5">
         <div className="bg-white rounded-2xl px-5 py-3 shadow-lg mb-5">
           <img src="/logo-v3.png?v=3" alt="Eptomart" style={{ height: 44, width: 'auto', display: 'block' }} />
@@ -64,7 +64,7 @@ export default function ProcurementLogin() {
             </div>
           </label>
 
-          <button disabled={busy || !username.trim() || !password} className="w-full py-3.5 rounded-xl text-white font-black text-base disabled:opacity-50 active:scale-[.99] transition" style={{ background: 'linear-gradient(135deg,#166534,#15803d)' }}>
+          <button disabled={busy || !username.trim() || !password} className="w-full py-3.5 rounded-xl text-white font-black text-base disabled:opacity-50 active:scale-[.99] transition" style={{ background: 'linear-gradient(135deg,#064e3b,var(--brand-2,#16a34a))' }}>
             {busy ? 'Signing you in…' : 'Sign in'}
           </button>
           <p className="text-[11px] text-center text-gray-400">Trouble signing in? Please ask the Eptomart admin team — we’re happy to help.</p>
