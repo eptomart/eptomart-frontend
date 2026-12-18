@@ -31,6 +31,7 @@ import { useFruitBasketCart } from '../context/FruitBasketCartContext';
 import { useExpressCart } from '../context/ExpressCartContext';
 import { formatINR } from '../utils/currency';
 import { imgCart } from '../utils/cloudinary';
+import { minQtyOfVariants } from '../utils/pickVariant';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -497,6 +498,14 @@ export default function Cart() {
 // KOYAMBEDU DAILY TAB
 // Delivery charges are distance-based → shown at checkout.
 // ════════════════════════════════════════════════════════
+// Minimum order for a cart line = the line's own GRADE first tier (Premium may start at 5 kg while Economy starts at 1 kg);
+// falls back to the product-wide minimum when the product has no tiers.
+function lineMoq(item) {
+  const p = item?.product || {};
+  const variants = item?.gradeKey ? (p.grades?.find(g => g.gradeKey === item.gradeKey)?.variants || []) : (p.variants || []);
+  return minQtyOfVariants(variants) || p.minQty || 1;
+}
+
 function KoyambeduTab({
   kbdCart, kbdItemCount, kbdLoading, kbdSubtotal, kbdUpdateItem, kbdMinOrder, kbdComboActive, navigate, vertical,
 }) {
@@ -505,7 +514,7 @@ function KoyambeduTab({
 
   const commitQty = (pid, itemKey, rawVal, item) => {
     const val = parseInt(rawVal, 10);
-    const moq = item.product?.minQty || 1;
+    const moq = lineMoq(item);
     if (!isNaN(val)) {
       if (val === 0) {
         // Allow full removal
@@ -590,7 +599,7 @@ function KoyambeduTab({
                       {/* Qty stepper */}
                       <div className="flex items-center gap-2">
                         {(() => {
-                          const moq  = prod?.minQty || 1;
+                          const moq  = lineMoq(item);
                           const step = prod?.qtyStep || 1;
                           const atMoq = item.quantity <= moq;
                           return (

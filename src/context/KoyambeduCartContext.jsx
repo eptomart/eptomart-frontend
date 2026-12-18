@@ -10,12 +10,12 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
-import { pickVariant } from '../utils/pickVariant';
+import { pickVariant, minQtyOfVariants } from '../utils/pickVariant';
 
 const KBD_COORDS_KEY  = 'kbd_coords';
 const KBD_AREA_KEY    = 'kbd_area';
 const GUEST_CART_KEY  = 'kbd_guest_cart';
-const DEBOUNCE_MS     = 700;
+const DEBOUNCE_MS     = 250;
 
 const isLoggedIn = () => !!localStorage.getItem('eptomart_token');
 
@@ -210,6 +210,15 @@ export const KoyambeduCartProvider = ({ children }) => {
     const isFirstAdd = prevQty === 0 && qty > 0;
     const isRemove   = qty === 0;
 
+    // Never let a reduction drop an existing line below its grade's minimum (Premium 5 kg etc.)
+    if (qty > 0 && prevQty > 0 && qty < prevQty) {
+      const line = cart.items?.find(i => String(i.product?._id || i.product) === pid && (i.gradeKey || null) === (gradeKey || null));
+      const lp = line?.product || {};
+      const vs = gradeKey ? (lp.grades?.find(g => g.gradeKey === gradeKey)?.variants || []) : (lp.variants || []);
+      const min = minQtyOfVariants(vs) || 0;
+      if (min && qty < min) { toast.error(`Minimum order is ${min} ${line?.unit || lp.unit || 'kg'}`, { duration: 2000 }); return; }
+    }
+
     setOptimisticQtys(prev => ({ ...prev, [key]: qty }));
 
     if (!silent) {
@@ -236,7 +245,7 @@ export const KoyambeduCartProvider = ({ children }) => {
           setLoading(false);
           delete pendingRef.current[key];
         }
-      }, DEBOUNCE_MS),
+      }, isFirstAdd ? 0 : DEBOUNCE_MS),
     };
   }, [cart, optimisticQtys, fetchCart]);
 
