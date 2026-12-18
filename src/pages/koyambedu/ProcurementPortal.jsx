@@ -158,8 +158,8 @@ export default function ProcurementPortal() {
   return (
     <div className="min-h-screen bg-gray-50 fit-screen">
       <div className="sticky top-0 z-30 bg-emerald-800 text-white px-4 py-3 flex items-center gap-3">
-        <span className="text-xl">📦</span>
-        <div className="flex-1 min-w-0"><p className="font-black leading-tight truncate">Procurement</p><p className="text-[11px] text-emerald-200 truncate">{name}</p></div>
+        <img src="/logo-v3.png?v=3" alt="Eptomart" className="bg-white rounded-lg px-1.5 py-1 shrink-0" style={{ height: 28, width: 'auto' }} />
+        <div className="flex-1 min-w-0"><p className="font-black leading-tight truncate">Hi, {name} 👋</p><p className="text-[11px] text-emerald-200 truncate">Procurement · Koyambedu Daily</p></div>
         <button onClick={() => { clearProcToken(); nav('/procurement/login', { replace: true }); }} className="text-xs font-bold bg-white/15 px-3 py-1.5 rounded-lg">Logout</button>
       </div>
       <div className="max-w-3xl mx-auto p-3">
