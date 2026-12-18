@@ -20,7 +20,7 @@ import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import toast from 'react-hot-toast';
 import { imgHero, imgThumb } from '../../utils/cloudinary';
 import { shareOnWhatsApp } from '../../utils/share';
-import { pickVariant } from '../../utils/pickVariant';
+import { pickVariant, minQtyOfVariants } from '../../utils/pickVariant';
 
 const IMG_PLACEHOLDER = 'https://placehold.co/400x300/dcfce7/166534?text=Fresh';
 
@@ -104,6 +104,19 @@ export default function KoyambeduProductDetail() {
   useEffect(() => { setQtyInput(String(qty)); setQtyInvalid(false); }, [qty]);
 
   // ── Loading ──────────────────────────────────────────────────
+  // Picking a grade (Premium may start at 5 kg, Economy at 1 kg): the stepper must never sit below that grade's
+  // minimum — lift it, or show what is already in the cart for that grade.
+  useEffect(() => {
+    if (!product || !(product.gradesEnabled && product.grades?.length > 0)) return;
+    const g = product.grades.find(x => x.gradeKey === activeGradeKey && x.isActive);
+    const min = minQtyOfVariants(g?.variants);
+    if (!min) return;
+    const inCart = getQty(productId, activeGradeKey);
+    const next = inCart > 0 ? inCart : Math.max(qty, min);
+    if (next !== qty) { setQty(next); setQtyInput(String(next)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product, activeGradeKey]);
+
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: '#F5F4F2' }}>
       <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
@@ -149,7 +162,7 @@ export default function KoyambeduProductDetail() {
   const activeFinalPrice = activeVariant ? activeVariant.finalPrice : product.currentPrice;
   // For variant products, always step by 1 — fromQty is the *minimum*, not the increment
   const step   = hasVariants ? 1 : Math.max(1, product.qtyStep || 1);
-  const minQty = hasVariants ? (activeVariants[0]?.fromQty || 1) : Math.max(1, product.minQty || 1);
+  const minQty = hasVariants ? (minQtyOfVariants(activeVariants) || 1) : Math.max(1, product.minQty || 1);
   // Open-ended last tier: no upper cap (toQty is null)
   const lastVariant = hasVariants ? activeVariants[activeVariants.length - 1] : null;
   const isLastVariantOpen = hasVariants && !lastVariant?.toQty;
@@ -194,7 +207,7 @@ export default function KoyambeduProductDetail() {
 
   // ── Handlers ─────────────────────────────────────────────────
   const handleAddToCart = () => {
-    const effectiveQty = resolveQty();
+    const effectiveQty = Math.max(resolveQty(), hasVariants ? minQty : 0);
     updateItem(productId, effectiveQty, 'tomorrow', {
       productData: product,
       gradeKey:  activeGrade?.gradeKey  || null,
@@ -203,7 +216,7 @@ export default function KoyambeduProductDetail() {
   };
 
   const handleBuyNow = () => {
-    const effectiveQty = resolveQty();
+    const effectiveQty = Math.max(resolveQty(), hasVariants ? minQty : 0);
     updateItem(productId, effectiveQty, 'tomorrow', {
       productData: product,
       gradeKey:  activeGrade?.gradeKey  || null,

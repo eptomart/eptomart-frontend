@@ -8,3 +8,9 @@ export function pickVariant(variants, qty) {
   for (const v of list) if (Number(v.fromQty) <= q) pick = v;
   return pick;
 }
+
+// Smallest orderable quantity of a tier list (lowest fromQty); null when there are no tiers.
+export function minQtyOfVariants(variants) {
+  const f = (variants || []).map(v => Number(v?.fromQty)).filter(n => Number.isFinite(n) && n > 0);
+  return f.length ? Math.min(...f) : null;
+}
