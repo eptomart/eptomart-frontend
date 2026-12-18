@@ -377,7 +377,7 @@ export default function ExpressShop() {
   const qtyInCart = (productId) => cart.items?.find(i => String(i.product) === String(productId))?.quantity || 0;
   const stepFor = (productId, minOrderQty = 0.25) => weightStep[productId] ?? minOrderQty;
 
-  const entryMeta = (pid, unit) => { const e = catalogue.find(x => String(x.product._id) === String(pid)); return e ? { name: e.product.name, unit, price: e.pricePerUnit } : null; };
+  const entryMeta = (pid, unit) => { const e = catalogue.find(x => String(x.product._id) === String(pid)); return e ? { name: e.product.name, unit, price: e.pricePerUnit, image: e.product.image } : null; };
   const handleAdd = (productId, unit, minOrderQty, meta) => addToCart(productId, unit === 'kg' ? stepFor(productId, minOrderQty) : Math.max(1, Number(minOrderQty) || 1), meta);   // non-kg items start at their minimum order (e.g. 2 strings)
   // Effective ceiling is whichever is tighter: physical stock, or the
   // merchant-set per-order cap (maxOrderQty, null = no cap).

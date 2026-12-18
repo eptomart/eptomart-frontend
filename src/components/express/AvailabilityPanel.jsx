@@ -20,6 +20,12 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
   const url = admin ? '/express/admin/availability' : '/owner/availability';
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [reasons, setReasons] = useState([]);
+  const [ask, setAsk] = useState(null);      // { body, title } waiting for a reason before switching OFF
+  const [newReason, setNewReason] = useState('');
+  const rUrl = admin ? '/express/admin/closure-reasons' : '/owner/closure-reasons';
+  useEffect(() => { client.get(rUrl).then(r => setReasons(r.data.reasons || [])).catch(() => {}); }, [client, rUrl]);
+  const saveReason = (req) => req.then(r => setReasons(r.data.reasons || [])).catch(e => toast.error(e?.response?.data?.message || 'Could not save'));
   const load = useCallback(() => client.get(url).then(r => setD(r.data)).catch(() => toast.error('Could not load switches')), [client, url]);
   useEffect(() => { load(); }, [load]);
 
@@ -29,6 +35,9 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
     catch (e) { toast.error(e?.response?.data?.message || 'Could not save'); }
     finally { setBusy(false); }
   };
+  // Switching OFF needs one of the Super Admin's predefined reasons; switching ON goes straight through
+  const toggle = (turnOn, body, title) => { if (turnOn) return send(body); setAsk({ body, title }); };
+  const pick = async (id) => { const b = ask.body; setAsk(null); await send({ ...b, reason: id }); };
   if (!d) return <p className="text-sm text-gray-400 p-4">Loading…</p>;
   const subs = admin ? d.subStores : (d.subStores?.items || []);
 
@@ -48,7 +57,7 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
             <div key={c.name} className="flex items-center gap-3 py-2 border-t first:border-t-0">
               <span className="flex-1 min-w-0 text-sm font-bold text-gray-800 truncate">{c.name}{locked && <span className="ml-2 text-[10px] font-bold text-amber-600">Off for all stores</span>}</span>
               <Switch on={on} disabled={busy || locked} label={c.name}
-                onChange={(v) => send(admin ? { category: { name: c.name, isActive: v } } : { category: { name: c.name, visible: v } })} />
+                onChange={(v) => toggle(v, admin ? { category: { name: c.name, isActive: v } } : { category: { name: c.name, visible: v } }, c.name)} />
             </div>
           );
         })}
@@ -67,7 +76,7 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
                 <div className="flex items-center gap-3">
                   <span className="flex-1 min-w-0 text-sm font-bold text-gray-800 truncate">{s.emoji} {s.name}{locked && <span className="ml-2 text-[10px] font-bold text-amber-600">Off for all stores</span>}</span>
                   <Switch on={on} disabled={busy || locked} label={s.name}
-                    onChange={(v) => send(admin ? { subStore: { id: s._id, isActive: v } } : { subStore: { id: s._id, visible: v } })} />
+                    onChange={(v) => toggle(v, admin ? { subStore: { id: s._id, isActive: v } } : { subStore: { id: s._id, visible: v } }, s.name)} />
                 </div>
                 {!admin && (
                   <div className="mt-2 rounded-xl bg-gray-50 border border-gray-100 p-2">
@@ -106,6 +115,40 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
           })}
           <p className="text-[11px] text-gray-400 mt-2">Separate checkout: the customer pays and receives these items as their own order; the rest of the cart stays for another checkout.</p>
         </section>
+      )}
+
+      {admin && (
+        <section className="bg-white border rounded-2xl p-3">
+          <h3 className="font-black text-sm text-gray-900 mb-1">Reasons for switching off</h3>
+          <p className="text-[11px] text-gray-500 mb-2">Store owners must pick one of these when they switch a category or sub-store off. Customers see it in their cart.</p>
+          {reasons.map(r => (
+            <div key={r._id} className="flex items-center gap-2 py-1.5 border-t first:border-t-0">
+              <span className={`flex-1 min-w-0 text-sm break-words ${r.isActive ? 'text-gray-800' : 'text-gray-400 line-through'}`}>{r.text}</span>
+              <button type="button" onClick={() => saveReason(client.patch(`${rUrl}/${r._id}`, { isActive: !r.isActive }))} className="text-[11px] font-bold text-indigo-600">{r.isActive ? 'Disable' : 'Enable'}</button>
+              <button type="button" onClick={() => saveReason(client.delete(`${rUrl}/${r._id}`))} className="text-[11px] font-bold text-red-500">Delete</button>
+            </div>
+          ))}
+          <div className="flex gap-2 mt-2">
+            <input value={newReason} onChange={e => setNewReason(e.target.value)} maxLength={120} placeholder="Add a reason, e.g. Closed for festival" className="flex-1 min-w-0 border rounded-lg px-2 py-1.5 text-sm" />
+            <button type="button" disabled={!newReason.trim()} onClick={() => { saveReason(client.post(rUrl, { text: newReason })); setNewReason(''); }} className="px-3 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-40">Add</button>
+          </div>
+        </section>
+      )}
+
+      {ask && (
+        <div className="fixed inset-0 z-[9990] bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={() => setAsk(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-sm p-4" onClick={e => e.stopPropagation()}>
+            <p className="font-black text-gray-900 mb-1">Why is “{ask.title}” being switched off?</p>
+            <p className="text-[12px] text-gray-500 mb-3">Customers who have it in their cart will see this reason.</p>
+            {!reasons.filter(r => r.isActive).length && <p className="text-sm text-amber-600 mb-2">No reasons are set up yet. Ask Eptomart admin to add some.</p>}
+            <div className="space-y-2 max-h-[50vh] overflow-y-auto">
+              {reasons.filter(r => r.isActive).map(r => (
+                <button key={r._id} type="button" onClick={() => pick(r._id)} className="w-full text-left px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 active:bg-indigo-50">{r.text}</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setAsk(null)} className="w-full mt-3 py-2 text-sm font-bold text-gray-500">Cancel</button>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -10,6 +10,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
+import { pickVariant } from '../utils/pickVariant';
 
 const KBD_COORDS_KEY  = 'kbd_coords';
 const KBD_AREA_KEY    = 'kbd_area';
@@ -275,9 +276,7 @@ export const KoyambeduCartProvider = ({ children }) => {
           ? (item.product?.grades?.find(g => g.gradeKey === item.gradeKey)?.variants || [])
           : (item.product?.variants || []);
         if (optKey in optimisticQtys && variants.length > 0) {
-          const match = variants.find(v =>
-            !v.toQty ? newQty >= v.fromQty : (newQty >= v.fromQty && newQty <= v.toQty)
-          );
+          const match = pickVariant(variants, newQty);
           if (match?.finalPrice != null) unitPrice = match.finalPrice;
         }
 

@@ -20,6 +20,7 @@ import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import toast from 'react-hot-toast';
 import { imgHero, imgThumb } from '../../utils/cloudinary';
 import { shareOnWhatsApp } from '../../utils/share';
+import { pickVariant } from '../../utils/pickVariant';
 
 const IMG_PLACEHOLDER = 'https://placehold.co/400x300/dcfce7/166534?text=Fresh';
 
@@ -143,16 +144,7 @@ export default function KoyambeduProductDetail() {
 
   // Find which variant the current qty falls into
   // Open-ended last tier: toQty is empty/0 → matches any qty >= fromQty
-  const activeVariant = hasVariants
-    ? activeVariants.find(v => {
-        if (!v.toQty) return qty >= v.fromQty; // open-ended last tier
-        return qty >= v.fromQty && qty <= v.toQty;
-      }) ||
-      activeVariants.reduce((best, v) => {
-        if (!best || v.finalPrice < best.finalPrice) return v;
-        return best;
-      }, null)
-    : null;
+  const activeVariant = hasVariants ? pickVariant(activeVariants, qty) : null;
 
   const activeFinalPrice = activeVariant ? activeVariant.finalPrice : product.currentPrice;
   // For variant products, always step by 1 — fromQty is the *minimum*, not the increment

@@ -929,6 +929,7 @@ function FruitBasketTab({ fbCart, fbItemCount, fbSubtotal, fbUpdateItem, navigat
 // ════════════════════════════════════════════════════════
 function ExpressTab({ exCart, exItemCount, exUpdateItem, navigate, vertical }) {
   const exSubtotal = exCart.subtotal || 0;
+  const exBlocked = !!exCart.storeClosedMessage || (exCart.items || []).some(i => i.issue);
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -946,6 +947,9 @@ function ExpressTab({ exCart, exItemCount, exUpdateItem, navigate, vertical }) {
             </p>
           </div>
 
+          {exCart.storeClosedMessage && (
+            <div className="px-4 py-2.5 bg-red-50 border-b border-red-100 text-xs font-semibold text-red-700">🔒 {exCart.storeClosedMessage}</div>
+          )}
           <div className="divide-y divide-gray-100">
             {exCart.items?.map((item, i) => {
               const pid = String(item.product?._id || item.product);
@@ -957,13 +961,19 @@ function ExpressTab({ exCart, exItemCount, exUpdateItem, navigate, vertical }) {
               // server refresh used to remount the row — visible as flicker.
               return (
                 <div key={pid || i} className="p-4 flex gap-4">
-                  <div className="w-20 h-20 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
-                    <FiZap size={22} className="text-indigo-400" />
+                  <div className="w-20 h-20 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {item.image
+                      ? <img src={imgCart(item.image)} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
+                      : <FiZap size={22} className="text-indigo-400" />}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-medium text-gray-800 line-clamp-2 mb-1">{item.name}</h3>
                     <p className="text-xs text-gray-500 mb-2">₹{item.price} / {item.unit}</p>
+                    {item.issue && (
+                      <p className="text-[11px] font-semibold text-red-600 bg-red-50 rounded-lg px-2 py-1 mb-2">⚠️ {item.issue}
+                        <button type="button" onClick={() => exUpdateItem(pid, 0)} className="ml-2 underline font-black">Remove</button></p>
+                    )}
 
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
@@ -1032,12 +1042,14 @@ function ExpressTab({ exCart, exItemCount, exUpdateItem, navigate, vertical }) {
           </div>
 
           <button
-            onClick={() => navigate(vertical.checkoutPath)}
-            className="w-full py-3 rounded-xl text-sm font-bold text-white transition mb-3"
+            onClick={() => !exBlocked && navigate(vertical.checkoutPath)}
+            disabled={exBlocked}
+            className="w-full py-3 rounded-xl text-sm font-bold text-white transition mb-3 disabled:opacity-50"
             style={{ background: vertical.btnGradient, boxShadow: vertical.btnShadow }}
           >
             {vertical.checkoutLabel}
           </button>
+          {exBlocked && <p className="text-[11px] text-red-600 font-semibold text-center -mt-1 mb-3">{exCart.storeClosedMessage || 'Remove the unavailable items above to continue.'}</p>}
 
           <Link
             to={vertical.continuePath}

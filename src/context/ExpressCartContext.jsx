@@ -65,7 +65,7 @@ export const ExpressCartProvider = ({ children }) => {
         const items = [...(c.items || [])];
         const i = items.findIndex(x => String(x.product?._id || x.product) === String(productId));
         if (i >= 0) items[i] = { ...items[i], quantity: Number(items[i].quantity) + Number(quantity) };
-        else items.push({ product: productId, name: meta.name, unit: meta.unit, price: meta.price, quantity: Number(quantity), addedAt: new Date().toISOString() });
+        else items.push({ product: productId, name: meta.name, unit: meta.unit, price: meta.price, image: meta.image || null, quantity: Number(quantity), addedAt: new Date().toISOString() });
         const subtotal = Math.round(items.reduce((s, x) => s + (Number(x.price) || 0) * (Number(x.quantity) || 0), 0));
         return { ...c, items, subtotal, itemCount: items.length };
       });
