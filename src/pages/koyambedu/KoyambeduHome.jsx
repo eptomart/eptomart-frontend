@@ -17,6 +17,9 @@ import api from '../../utils/api';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import { useAuth } from '../../context/AuthContext';
 import { imgCard } from '../../utils/cloudinary';
+import toast from 'react-hot-toast';
+import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
+import { getDeliveryLocation, setDeliveryLocation, reverseShort, SOURCE_TEXT } from '../../utils/expressLocation';
 
 /** Format a Date as "04 July 2026 · 6:45 PM" in IST */
 const fmtIST = (d) => {
@@ -53,9 +56,25 @@ const getISTHour = () => {
 };
 
 export default function KoyambeduHome() {
-  const { fetchCart, itemCount, userLocation, locationLabel } = useKoyambeduCart();
+  const { fetchCart, itemCount, userLocation, locationLabel, setUserLocation, setLocationLabel } = useKoyambeduCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [locMenu, setLocMenu] = useState(false);
+  const [locBusy, setLocBusy] = useState(false);
+  const locSource = SOURCE_TEXT[getDeliveryLocation()?.source] || '';
+  const useCurrentLocation = async () => {
+    setLocBusy(true);
+    try {
+      const { lat, lng } = await getDeviceLocation({ timeout: 8000 });
+      const label = (await reverseShort(lat, lng)) || 'Current location';
+      setUserLocation({ lat, lng });
+      setLocationLabel(label);
+      setDeliveryLocation({ source: 'current', label, lat, lng });   // shared with Express — one location across the app
+      toast.success(`Delivering to ${label}`);
+      setLocMenu(false);
+    } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
+    finally { setLocBusy(false); }
+  };
   const isMarketClosed = getISTHour() >= 9;
 
   const distToMarket = userLocation
@@ -138,22 +157,42 @@ export default function KoyambeduHome() {
             </div>
           </div>
 
-          {/* Location pill */}
-          <button
-            onClick={() => navigate('/koyambedu/location')}
-            className="flex items-center gap-2 rounded-2xl px-3 py-2.5 w-full transition-all active:scale-[0.98]"
-            style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.25)' }}>
-            <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-              style={{ background: 'rgba(255,255,255,0.25)' }}>
-              <FiMapPin size={11} className="text-white" />
-            </div>
-            <span className="text-white text-xs font-semibold flex-1 text-left truncate opacity-95">
-              {locationLabel
-                ? `${locationLabel}${distToMarket ? ` · ${distToMarket} km from market` : ''}`
-                : 'Set your delivery area'}
-            </span>
-            <FiChevronDown size={13} className="text-white opacity-70 shrink-0" />
-          </button>
+          {/* Location pill — "Delivering to", with one-tap current location */}
+          <div className="relative">
+            <button
+              onClick={() => setLocMenu(m => !m)}
+              className="flex items-center gap-2 rounded-2xl px-3 py-2.5 w-full transition-all active:scale-[0.98]"
+              style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.25)' }}>
+              <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                style={{ background: 'rgba(255,255,255,0.25)' }}>
+                <FiMapPin size={11} className="text-white" />
+              </div>
+              <span className="flex-1 min-w-0 text-left leading-tight">
+                <span className="block text-[9px] font-bold uppercase tracking-wide text-white opacity-70">Delivering to{locSource ? ` · ${locSource}` : ''}</span>
+                <span className="block text-white text-xs font-semibold truncate opacity-95">
+                  {locationLabel
+                    ? `${locationLabel}${distToMarket ? ` · ${distToMarket} km from market` : ''}`
+                    : 'Set your delivery area'}
+                </span>
+              </span>
+              <FiChevronDown size={13} className="text-white opacity-70 shrink-0" />
+            </button>
+            {locMenu && (
+              <>
+                <div className="fixed inset-0 z-30" onClick={() => setLocMenu(false)} />
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                  <button onClick={useCurrentLocation} disabled={locBusy} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left active:bg-green-50 disabled:opacity-60">
+                    <span className="text-lg">{locBusy ? '⏳' : '🎯'}</span>
+                    <span className="min-w-0"><span className="block text-sm font-black text-gray-900">{locBusy ? 'Finding you…' : 'Use my current location'}</span><span className="block text-[11px] text-gray-500">Delivery charge &amp; distance from where you are</span></span>
+                  </button>
+                  <button onClick={() => { setLocMenu(false); navigate('/koyambedu/location'); }} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left border-t active:bg-green-50">
+                    <span className="text-lg">🗺️</span>
+                    <span className="min-w-0"><span className="block text-sm font-black text-gray-900">Choose on map / saved address</span><span className="block text-[11px] text-gray-500">Pin a different delivery spot</span></span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
 
         </div>
 
