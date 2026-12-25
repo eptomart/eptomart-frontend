@@ -18,6 +18,8 @@
 // or when the customer explicitly taps "Change location" from the shop.
 // ============================================
 import { useState, useEffect, useRef, useCallback } from 'react';
+import UseMyLocationButton from '../../components/common/UseMyLocationButton';
+import { locationPermission, getDeviceLocation } from '../../utils/deviceLocation';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiMapPin, FiArrowLeft, FiX, FiCheck, FiZap, FiPlus, FiEdit2, FiTrash2, FiHome } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -244,6 +246,23 @@ export default function ExpressLocationPicker() {
     }
   };
 
+  // 📍 Current location → straight to the nearest shops (nearest first), no map pinning needed
+  const nearMe = async ({ lat, lng }) => { await checkAndProceed(lat, lng); };
+
+  // Pin map: jump to where the customer is standing
+  const centerOnMe = ({ lat, lng }) => {
+    if (!mapRef.current) return;
+    mapRef.current.panTo({ lat, lng }); mapRef.current.setZoom(17); setOutOfRange(null);
+  };
+  // If location is already allowed, start the pin map on the customer instead of the default Chennai spot
+  useEffect(() => {
+    if (mode !== 'pin' || !mapReady) return;
+    let alive = true;
+    locationPermission().then(st => { if (st === 'granted') getDeviceLocation({ timeout: 6000 }).then(p => { if (alive) centerOnMe(p); }).catch(() => {}); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, mapReady]);
+
   // Direct "Change store" entry (see directStoreEntry above) — fetch the
   // store list immediately on mount, no address step in between.
   useEffect(() => {
@@ -393,6 +412,7 @@ export default function ExpressLocationPicker() {
               ))}
             </div>
 
+            <div className="mb-2"><UseMyLocationButton onLocated={nearMe} label="Find shops near my current location" /></div>
             <button onClick={() => setMode('pin')}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-indigo-200 text-indigo-600 font-bold text-sm hover:bg-indigo-50">
               <FiPlus size={15} /> Add New Address
@@ -420,6 +440,7 @@ export default function ExpressLocationPicker() {
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 pb-4">
+            <div className="mb-3"><UseMyLocationButton onLocated={nearMe} label="Sort by my current location" /></div>
             {storesMessage && (
               <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
                 <p className="text-sm text-amber-800 font-semibold">{storesMessage}</p>
@@ -566,6 +587,10 @@ export default function ExpressLocationPicker() {
                 style={{ width: mapMoving ? 5 : 12, height: mapMoving ? 2 : 4, background: 'rgba(0,0,0,0.2)', filter: 'blur(1.5px)', marginTop: -1 }} />
             </div>
           </div>
+        </div>
+
+        <div className="absolute z-20" style={{ right: 12, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 168px)' }}>
+          <UseMyLocationButton compact onLocated={centerOnMe} />
         </div>
 
         <div className="shrink-0 bg-white px-4 pt-3 z-20"

@@ -1,7 +1,7 @@
 // ============================================
 // KOYAMBEDU LOCATION PICKER — Google Maps
 // Center-pin drag approach (same as EptoFresh)
-// No GPS — user drags map then taps Confirm
+// Drag the map (or tap "Use my current location") then Confirm
 // Key fetched securely from /eptofresh/maps/config
 // ============================================
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -10,6 +10,7 @@ import { FiSearch, FiMapPin, FiArrowLeft, FiX, FiCheck } from 'react-icons/fi';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
+import UseMyLocationButton from '../../components/common/UseMyLocationButton';
 
 const DEFAULT         = { lat: 13.0389, lng: 80.1730 }; // Valasaravakkam, Chennai
 const DEFAULT_LABEL   = 'Valasaravakkam, Chennai';
@@ -298,6 +299,11 @@ export default function KoyambeduLocationPicker() {
         }}>
         {/* Handle */}
         <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ background: '#e5e7eb' }} />
+
+        <div className="mb-3">
+          <UseMyLocationButton label="Use my current location" className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-green-200 text-green-700 font-bold text-sm bg-green-50 active:scale-[.99] disabled:opacity-60"
+            onLocated={({ lat, lng }) => { if (mapRef.current) { mapRef.current.panTo({ lat, lng }); mapRef.current.setZoom(16); } }} />
+        </div>
 
         {/* Address label */}
         <div className="flex items-start gap-3 mb-4">
