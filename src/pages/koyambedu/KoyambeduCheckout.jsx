@@ -8,7 +8,7 @@
 // ============================================
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiMapPin, FiCheck, FiArrowLeft, FiSearch, FiX, FiHome, FiShoppingBag } from 'react-icons/fi';
+import { FiMapPin, FiCheck, FiArrowLeft, FiSearch, FiX, FiHome, FiShoppingBag, FiCrosshair } from 'react-icons/fi';
 import api from '../../utils/api';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -190,6 +190,19 @@ const EmbeddedMapPicker = forwardRef(function EmbeddedMapPicker({ initialCenter,
       },
     );
   }, []);
+
+  // 📍 Jump the map to where the customer is right now
+  const [locating, setLocating] = useState(false);
+  const locateMe = async () => {
+    if (!mapRef.current) return;
+    setLocating(true);
+    try {
+      const { lat, lng } = await getDeviceLocation({ timeout: 8000 });
+      mapRef.current.panTo({ lat, lng });
+      mapRef.current.setZoom(17);
+    } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
+    finally { setLocating(false); }
+  };
 
   const distKm = center
     ? Math.round(haversineKm(center.lat, center.lng, KOYAMBEDU_LAT, KOYAMBEDU_LNG) * 10) / 10
@@ -377,6 +390,14 @@ const EmbeddedMapPicker = forwardRef(function EmbeddedMapPicker({ initialCenter,
             </span>
             <span className="text-gray-400 text-[10px]">from market</span>
           </div>
+        )}
+
+        {/* Use my current location */}
+        {mapReady && (
+          <button type="button" onClick={locateMe} disabled={locating}
+            className="absolute bottom-10 right-2 z-10 flex items-center gap-1.5 bg-white rounded-full pl-2.5 pr-3 py-2 shadow-lg border border-green-200 text-xs font-black text-green-700 active:scale-95 disabled:opacity-60">
+            <FiCrosshair size={15} className={locating ? 'animate-spin' : ''} /> {locating ? 'Finding you…' : 'My location'}
+          </button>
         )}
 
         {/* Hint */}
