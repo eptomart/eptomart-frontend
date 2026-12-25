@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { getDeliveryLocation, setDeliveryLocation, reverseShort } from './utils/expressLocation';
+import { getDeviceLocation } from './utils/deviceLocation';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // Redirect legacy per-vertical order detail URLs → unified module
@@ -244,11 +246,35 @@ function GlobalBottomNav() {
   return <BottomNav />;
 }
 
+// Everyone (signed in or not) gets their CURRENT location as the app-wide delivery location on first visit, and it is
+// refreshed quietly while it is still "current". A saved address / map pin the customer chose is never overwritten.
+function AutoLocate() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (/^\/(admin|owner|procurement|seller|login|register)/.test(pathname)) return;
+    const cur = getDeliveryLocation();
+    if (cur && cur.source !== 'current') return;                         // customer's own choice stays
+    if (cur && Date.now() - (cur.at || 0) < 10 * 60 * 1000) return;       // fresh enough
+    let cancelled = false;
+    getDeviceLocation({ timeout: 8000, maximumAge: 5 * 60 * 1000, highAccuracy: false }).then(async ({ lat, lng }) => {
+      if (cancelled) return;
+      const label = await reverseShort(lat, lng);
+      const again = getDeliveryLocation();
+      if (cancelled || (again && again.source !== 'current')) return;    // they picked something while we were locating
+      setDeliveryLocation({ source: 'current', label: label || again?.label || 'Current location', lat, lng, auto: true });
+    }).catch(() => { /* denied / unavailable: they can set it from the Location menu */ });
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname === '/' || pathname.startsWith('/express') || pathname.startsWith('/koyambedu')]);
+  return null;
+}
+
 function AppRoutes() {
   // Keying by pathname re-runs the entrance animation on every navigation
   const { pathname } = useLocation();
   return (
     <>
+      <AutoLocate />
       <ViewAsBanner />
       <FestivalTheme />
       <Suspense fallback={<Loader />}>

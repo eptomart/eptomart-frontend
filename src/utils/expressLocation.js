@@ -7,7 +7,18 @@ const KEY = 'express_delivery_loc';
 export const SOURCE_TEXT = { current: 'Current location', saved: 'Saved address', pin: 'Pinned on map' };
 
 export const getDeliveryLocation = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
-export const setDeliveryLocation = (loc) => { try { localStorage.setItem(KEY, JSON.stringify({ ...loc, at: Date.now() })); window.dispatchEvent(new Event('express-loc')); } catch { /* ignore */ } };
+// ONE delivery location for the whole app: Express and Koyambedu Daily share it (kbd_coords / kbd_area mirror it),
+// so the customer sets it once and it stays until they change it.
+export const setDeliveryLocation = (loc) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...loc, at: Date.now() }));
+    if (loc?.lat != null && loc?.lng != null) {
+      localStorage.setItem('kbd_coords', JSON.stringify({ lat: loc.lat, lng: loc.lng }));
+      if (loc.label) localStorage.setItem('kbd_area', loc.label);
+    }
+    window.dispatchEvent(new Event('express-loc'));
+  } catch { /* ignore */ }
+};
 
 let mapsPromise = null;
 function loadMaps() {

@@ -11,6 +11,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 import { pickVariant, minQtyOfVariants } from '../utils/pickVariant';
+import { getDeliveryLocation, setDeliveryLocation } from '../utils/expressLocation';
 
 const KBD_COORDS_KEY  = 'kbd_coords';
 const KBD_AREA_KEY    = 'kbd_area';
@@ -81,11 +82,17 @@ export const KoyambeduCartProvider = ({ children }) => {
     () => localStorage.getItem(KBD_AREA_KEY) || ''
   );
 
+  // Shared with Express: one delivery location across the app (see utils/expressLocation).
   const setUserLocation = useCallback((loc) => {
     setUserLocationRaw(loc);
     try {
       loc ? localStorage.setItem(KBD_COORDS_KEY, JSON.stringify(loc))
           : localStorage.removeItem(KBD_COORDS_KEY);
+      if (loc?.lat != null && loc?.lng != null) {
+        const cur = getDeliveryLocation();
+        const same = cur && Math.abs(cur.lat - loc.lat) < 1e-6 && Math.abs(cur.lng - loc.lng) < 1e-6;
+        if (!same) setDeliveryLocation({ source: 'pin', label: localStorage.getItem(KBD_AREA_KEY) || cur?.label || 'Pinned location', lat: loc.lat, lng: loc.lng, auto: false });
+      }
     } catch {}
   }, []);
 
@@ -93,7 +100,22 @@ export const KoyambeduCartProvider = ({ children }) => {
     setLocationLabelRaw(label);
     try {
       label ? localStorage.setItem(KBD_AREA_KEY, label) : localStorage.removeItem(KBD_AREA_KEY);
+      const cur = getDeliveryLocation();
+      if (label && cur && cur.label !== label) setDeliveryLocation({ ...cur, label });
     } catch {}
+  }, []);
+
+  // Pick up changes made on the Express side (and adopt it on first load)
+  useEffect(() => {
+    const sync = () => {
+      const l = getDeliveryLocation();
+      if (!l || l.lat == null || l.lng == null) return;
+      setUserLocationRaw({ lat: l.lat, lng: l.lng });
+      if (l.label) setLocationLabelRaw(l.label);
+    };
+    sync();
+    window.addEventListener('express-loc', sync);
+    return () => window.removeEventListener('express-loc', sync);
   }, []);
 
   // ── fetchCart ──────────────────────────────────
