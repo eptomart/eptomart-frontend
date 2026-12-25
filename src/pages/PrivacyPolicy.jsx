@@ -40,6 +40,7 @@ export default function PrivacyPolicy() {
               <li><strong>Delivery Information:</strong> Shipping addresses including name, address, city, state, and pincode.</li>
               <li><strong>Order Information:</strong> Products purchased, payment method, order history, and invoice data.</li>
               <li><strong>Payment Information:</strong> We do not store card details. Payments are processed securely by Razorpay.</li>
+              <li><strong>Location:</strong> With your permission, the approximate or precise location of your device (GPS), used only to find the shops nearest to you, show delivery availability and estimates, and pre-fill your delivery area. You can turn this off at any time in your phone settings and enter or pin your address manually instead. We do not track your location in the background.</li>
               <li><strong>Usage Data:</strong> Pages visited, search queries, device type, IP address, and browser information (for analytics and fraud prevention).</li>
             </ul>
           </section>
