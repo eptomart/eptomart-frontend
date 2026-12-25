@@ -25,6 +25,7 @@ import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { useAuth } from '../../context/AuthContext';
 import SavedAddressPicker from '../../components/common/SavedAddressPicker';
+import { getDeliveryLocation, SOURCE_TEXT } from '../../utils/expressLocation';
 
 // Geocoding (address text -> lat/lng) via Google Maps — same pattern as
 // ExpressLocationPicker.jsx's own geocodeAddressText, duplicated locally
@@ -338,8 +339,26 @@ export default function ExpressCheckout() {
 
   // Default to the customer's saved default address, if any, so most
   // customers never have to type an address at all.
+  // "Delivering to" from the shop screen. When it is the customer's CURRENT location (or a map pin), that is the
+  // default delivery point here too — they only add flat/house details; saved addresses stay one tap away.
+  const deliveryLoc = getDeliveryLocation();
+  const useLocDefault = !!deliveryLoc && (deliveryLoc.source === 'current' || deliveryLoc.source === 'pin') && deliveryLoc.lat != null && deliveryLoc.lng != null;
+  const handleSelectCurrent = () => {
+    const addrs = user?.addresses || [];
+    const def = addrs.find(a => a.isDefault) || addrs[0] || {};
+    const parts = String(deliveryLoc?.label || '').split(',').map(s => s.trim()).filter(Boolean);
+    setSelectedAddrId('current');
+    setShowManualForm(true);
+    setAddress({
+      name: def.fullName || user?.name || '', phone: def.phone || user?.phone || '',
+      addressLine: deliveryLoc?.label || '', city: parts.length > 1 ? parts[parts.length - 1] : (def.city || ''), pincode: '',
+      lat: deliveryLoc.lat, lng: deliveryLoc.lng,
+    });
+    setQuote(null);
+  };
   useEffect(() => {
     const addrs = user?.addresses || [];
+    if (useLocDefault) { handleSelectCurrent(); return; }
     if (!addrs.length) { setShowManualForm(true); return; }
     const def = addrs.find(a => a.isDefault) || addrs[0];
     setShowManualForm(false);
@@ -724,6 +743,21 @@ export default function ExpressCheckout() {
 
           <div className="bg-white border rounded-xl p-4 mb-4">
             <h2 className="font-bold text-gray-700 text-sm mb-2">Delivery Address</h2>
+            {deliveryLoc && (
+              <div className="flex items-center justify-between gap-2 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">Delivering to · {SOURCE_TEXT[deliveryLoc.source] || 'Your location'}</p>
+                  <p className="text-sm font-bold text-gray-800 truncate">{deliveryLoc.label}</p>
+                </div>
+                <Link to="/express/shop" className="text-xs font-bold text-indigo-600 shrink-0">Change</Link>
+              </div>
+            )}
+            {useLocDefault && (
+              <button type="button" onClick={handleSelectCurrent}
+                className={`w-full text-left border rounded-lg px-3 py-2 mb-2 text-sm font-semibold ${selectedAddrId === 'current' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-700'}`}>
+                📍 Deliver to my current location{selectedAddrId === 'current' ? ' — add your flat / house no. & pincode below' : ''}
+              </button>
+            )}
             <SavedAddressPicker
               addresses={user?.addresses || []}
               selectedId={selectedAddrId}
