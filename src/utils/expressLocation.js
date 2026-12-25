@@ -54,7 +54,7 @@ export async function locateNearest(opts) {
   const { lat, lng } = await getDeviceLocation({ timeout: 8000, ...opts });
   const [{ data }, label] = await Promise.all([api.get('/express/active-stores', { params: { lat, lng } }), reverseShort(lat, lng)]);
   const list = data.stores || [];
-  const store = list.find(s => !s.isPaused) || list[0] || null;
+  const store = list[0] || null; // nearest store, open or closed — never silently swapped for another (shop page suggests open ones)
   const loc = { source: 'current', label: label || 'Current location', lat, lng };
   setDeliveryLocation(loc);
   return { loc, store };
@@ -66,7 +66,7 @@ export async function locateFromSavedAddress(addresses = [], { auto = true } = {
   if (!addr) return null;
   const { data } = await api.get('/express/active-stores', { params: { lat: addr.lat, lng: addr.lng } });
   const list = data.stores || [];
-  const store = list.find(s => !s.isPaused) || list[0] || null;
+  const store = list[0] || null;
   const loc = { source: 'saved', label: [addr.label, addr.areaName].filter(Boolean).join(' · ') || addr.addressLine1 || 'Saved address', lat: addr.lat, lng: addr.lng, auto };
   setDeliveryLocation(loc);
   return { loc, store };

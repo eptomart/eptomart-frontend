@@ -99,6 +99,7 @@ export default function ExpressShop() {
   const [locBusy, setLocBusy] = useState(false);
   const [deliveryLoc, setDeliveryLocState] = useState(() => getDeliveryLocation());
   useEffect(() => { const f = () => setDeliveryLocState(getDeliveryLocation()); window.addEventListener('express-loc', f); return () => window.removeEventListener('express-loc', f); }, []);
+  const [suggestStore, setSuggestStore] = useState(null);
   const announceStore = (near) => `Nearest store: ${near.name}${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`;
   const useMyLocation = async () => {
     setLocBusy(true);
@@ -234,7 +235,8 @@ export default function ExpressShop() {
         const { loc, store } = await locateNearest({ timeout: 6000, maximumAge: 120000 });
         if (gone) return;
         const moved = !stored || stored.source !== 'current' || metresBetween(stored, loc) > 300;
-        if (store && moved && String(store._id) !== String(selectedStore._id) && !(cart.items?.length)) { setSelectedStore(store); toast.success(announceStore(store)); }
+        // never switch the store behind the customer's back — just suggest the nearer one (they tap to switch)
+        if (store && moved && String(store._id) !== String(selectedStore._id)) setSuggestStore(store);
       } catch {
         if (gone || stored) return;
         try { await locateFromSavedAddress(user?.addresses || []); } catch { /* no saved address either */ }
@@ -645,6 +647,16 @@ export default function ExpressShop() {
           )}
         </div>
       </div>
+
+      {suggestStore && String(suggestStore._id) !== String(selectedStore?._id) && !suggestStore.isPaused && (
+        <div className="-mt-2 mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+          <p className="min-w-0 flex-1 text-[12px] font-bold text-emerald-900 truncate">
+            {suggestStore.name} is nearer{suggestStore.distanceKm != null ? ` · ${suggestStore.distanceKm} km` : ''}
+          </p>
+          <button onClick={() => { setSelectedStore(suggestStore); setSuggestStore(null); toast.success(`Now shopping from ${suggestStore.name}`); }} className="shrink-0 text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-600 text-white active:scale-95">Switch</button>
+          <button onClick={() => setSuggestStore(null)} aria-label="Dismiss" className="shrink-0 text-emerald-700 px-1"><FiX size={14} /></button>
+        </div>
+      )}
 
       {storeStatus.isPaused && (() => {
         const openOthers = allStores.filter(st => !st.isPaused && String(st._id) !== String(selectedStore?._id));
