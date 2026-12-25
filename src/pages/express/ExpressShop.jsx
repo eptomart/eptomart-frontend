@@ -592,7 +592,7 @@ export default function ExpressShop() {
       <div className="flex items-center gap-2 mb-1">
         <img src="/images/express-logo.png" alt="Eptomart Express" className="w-7 h-7 rounded-full object-cover shrink-0" />
         <h1 className="text-xl font-black text-indigo-900">Eptomart Express</h1>
-        {selectedStore?.estimatedDeliveryMinutes != null && (
+        {selectedStore?.estimatedDeliveryMinutes != null && !storeStatus.isPaused && (
           <span className="ml-auto flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full bg-emerald-50 text-emerald-600 shrink-0">
             Delivery in ~{selectedStore.estimatedDeliveryMinutes} min
           </span>
@@ -605,16 +605,7 @@ export default function ExpressShop() {
         <FiMapPin size={14} className="text-indigo-500 shrink-0" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">Delivering to · {SOURCE_TEXT[deliveryLoc?.source] || 'Set your location'}</p>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <p className="text-sm font-black text-indigo-900 truncate">{deliveryLoc?.label || selectedStore?.name || 'your area'}</p>
-            {storeStatus.isPaused && (
-              <button type="button" onClick={() => setShowReason(r => !r)}
-                title={`Closed: ${storeStatus.pauseMessage || 'Not taking orders right now'}`}
-                className="shrink-0 inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-500 text-white">
-                <FiPauseCircle size={10} /> Store closed
-              </button>
-            )}
-          </div>
+          <p className="text-sm font-black text-indigo-900 truncate">{deliveryLoc?.label || selectedStore?.name || 'your area'}</p>
           <p className="text-[11px] text-indigo-500 truncate">from {selectedStore?.name}{selectedStore?.distanceKm != null ? ` · ${selectedStore.distanceKm} km` : ''}</p>
         </div>
         {/* No "Change store": the store is chosen once on entry (nearest to the pinned location), so Express
@@ -666,14 +657,14 @@ export default function ExpressShop() {
             <div className="flex gap-2 mt-2">
               <button onClick={() => navigate('/koyambedu')}
                 className="flex-1 text-[11px] font-black py-1.5 rounded-lg bg-green-600 text-white active:scale-95 transition">
-                🛒 Order wholesale · next-day
+                🛒 Wholesale (next-day)
               </button>
               <button onClick={() => navigate('/express/location?mode=stores')}
                 className="flex-1 text-[11px] font-black py-1.5 rounded-lg bg-amber-500 text-white active:scale-95 transition">
-                {openOthers.length > 0 ? `${openOthers.length} store${openOthers.length > 1 ? 's' : ''} open — change` : 'Change store'}
+                {openOthers.length > 0 ? `${openOthers.length} open store${openOthers.length > 1 ? 's' : ''} →` : 'Change store'}
               </button>
             </div>
-            {openOthers.length > 0 && (
+            {showReason && openOthers.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {openOthers.map(st => (
                   <button key={st._id} onClick={() => pick(st)} title={`${st.name} is open`}
