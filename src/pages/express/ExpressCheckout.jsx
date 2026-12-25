@@ -25,7 +25,7 @@ import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { useAuth } from '../../context/AuthContext';
 import SavedAddressPicker from '../../components/common/SavedAddressPicker';
-import { getDeliveryLocation, SOURCE_TEXT } from '../../utils/expressLocation';
+import { getDeliveryLocation, SOURCE_TEXT, reverseFull } from '../../utils/expressLocation';
 
 // Geocoding (address text -> lat/lng) via Google Maps — same pattern as
 // ExpressLocationPicker.jsx's own geocodeAddressText, duplicated locally
@@ -355,6 +355,13 @@ export default function ExpressCheckout() {
       lat: deliveryLoc.lat, lng: deliveryLoc.lng,
     });
     setQuote(null);
+    // then fill the full street address + PINCODE from the coordinates, so nothing needs typing
+    reverseFull(deliveryLoc.lat, deliveryLoc.lng).then(full => {
+      if (!full) return;
+      setAddress(a => (a.lat === deliveryLoc.lat && a.lng === deliveryLoc.lng && !a.pincode)
+        ? { ...a, addressLine: [full.line1, full.line2].filter(Boolean).join(', ') || a.addressLine, city: full.city || a.city, pincode: full.pincode || a.pincode }
+        : a);
+    });
   };
   useEffect(() => {
     const addrs = user?.addresses || [];

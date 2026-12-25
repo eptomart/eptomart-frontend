@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import SavedAddressPicker from '../../components/common/SavedAddressPicker';
 import toast from 'react-hot-toast';
 import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
-import { reverseShort, setDeliveryLocation } from '../../utils/expressLocation';
+import { reverseShort, reverseFull, setDeliveryLocation } from '../../utils/expressLocation';
 
 // ── Test payment mode is now controlled by Super Admin via DB, not env vars.
 // The checkout fetches /koyambedu/dev-settings/payment-test-mode on mount.
@@ -540,18 +540,31 @@ export default function KoyambeduCheckout() {
     && String(addr.pincode || '').trim() === String(a.pincode || '').trim();
   // 📍 One-tap "Use my current location": pins delivery here and pre-fills the area; the customer adds house / flat details.
   const [curBusy, setCurBusy] = useState(false);
+  const [curConfirm, setCurConfirm] = useState(null); // { text, pincode } — shown for a one-tap "Yes, deliver here"
   const useCurrentForAddress = async () => {
     setCurBusy(true);
     try {
       const { lat, lng } = await getDeviceLocation({ timeout: 8000 });
-      const label = (await reverseShort(lat, lng)) || 'Current location';
+      const full = await reverseFull(lat, lng);
+      const label = full?.label || (await reverseShort(lat, lng)) || 'Current location';
       manualAddrRef.current = true;
       setSelectedSavedAddrId(null);
-      setAddr(a => ({ fullName: a.fullName || user?.name || '', phone: a.phone || user?.phone || '', addressLine1: a.addressLine1 && !selectedSavedAddrId ? a.addressLine1 : '', addressLine2: label, city: label.split(',').pop().trim() || 'Chennai', pincode: '', landmark: '' }));
+      // Fill everything the phone can work out — street, area, city AND pincode. The customer only confirms (and may add flat no.)
+      setAddr(a => ({
+        fullName: a.fullName || user?.name || '', phone: a.phone || user?.phone || '',
+        addressLine1: full?.line1 || '', addressLine2: full?.line2 || '',
+        city: full?.city || 'Chennai', pincode: full?.pincode || '', landmark: '',
+      }));
       setDeliveryLocation({ source: 'current', label, lat, lng });
       const ok = await applyPin(lat, lng, label);
-      if (ok) toast.success(`Delivering to ${label} — add your house / flat no. and pincode`);
-      else toast.error('Sorry, we do not deliver to your current location yet.');
+      if (!ok) { toast.error('Sorry, we do not deliver to your current location yet.'); return; }
+      const nm = (addr.fullName || user?.name || '').trim(), ph = String(addr.phone || user?.phone || '').trim();
+      if (full?.pincode && full?.line1 && nm && ph) {
+        // everything is known — just ask the customer to confirm
+        setCurConfirm({ text: [full.line1, full.line2, full.city].filter(Boolean).join(', '), pincode: full.pincode });
+      } else {
+        toast.success(`Delivering to ${label} — please complete the missing details`);
+      }
     } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
     finally { setCurBusy(false); }
   };
@@ -1252,6 +1265,19 @@ export default function KoyambeduCheckout() {
         {/* ═════ STEP 0 — ADDRESS FORM ═════ */}
         {step === 0 && (
           <div className="space-y-4 pb-24">
+            {curConfirm && (
+              <div className="rounded-2xl border-2 border-green-300 bg-green-50 p-4" style={{ boxShadow: '0 2px 16px rgba(22,163,74,0.15)' }}>
+                <p className="text-[10px] font-black uppercase tracking-wide text-green-700">Is this your delivery address?</p>
+                <p className="text-sm font-bold text-gray-900 mt-1">{curConfirm.text}</p>
+                <p className="text-xs text-gray-500">Pincode {curConfirm.pincode}</p>
+                <div className="flex gap-2 mt-3">
+                  <button onClick={() => { setCurConfirm(null); setStep(2); }}
+                    className="flex-1 py-2.5 rounded-xl bg-green-600 text-white text-sm font-black active:scale-[0.98]">Yes, deliver here</button>
+                  <button onClick={() => setCurConfirm(null)}
+                    className="px-4 py-2.5 rounded-xl border border-green-300 bg-white text-green-700 text-sm font-bold active:scale-[0.98]">Edit</button>
+                </div>
+              </div>
+            )}
             <SavedAddressPicker
               addresses={user?.addresses || []}
               selectedId={selectedSavedAddrId}

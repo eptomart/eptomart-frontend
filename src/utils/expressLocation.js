@@ -49,6 +49,33 @@ export function reverseShort(lat, lng) {
   })).catch(() => null);
 }
 
+// Full postal address from coordinates (street, area, city, state, PINCODE) — used to pre-fill new addresses so the
+// customer never has to type what the phone already knows. Returns null if it can't be worked out.
+export function reverseFull(lat, lng) {
+  return loadMaps().then(() => new Promise((resolve) => {
+    new window.google.maps.Geocoder().geocode({ location: { lat, lng } }, (results, status) => {
+      if (status !== 'OK' || !results?.length) return resolve(null);
+      // the first result with a postal code is the most complete one
+      const best = results.find(r => (r.address_components || []).some(c => c.types.includes('postal_code'))) || results[0];
+      const comps = best.address_components || [];
+      const pick = (...types) => comps.find(c => types.some(t => c.types.includes(t)))?.long_name || '';
+      const street = [pick('street_number'), pick('route')].filter(Boolean).join(' ');
+      const premise = pick('premise', 'subpremise');
+      const area = pick('sublocality_level_1', 'sublocality', 'neighborhood');
+      const city = pick('locality') || pick('administrative_area_level_2');
+      const state = pick('administrative_area_level_1');
+      const pincode = pick('postal_code');
+      resolve({
+        line1: [premise, street].filter(Boolean).join(', ') || area || (best.formatted_address || '').split(',')[0],
+        line2: street || premise ? area : '',
+        area, city, state, pincode,
+        label: [area, city && city !== area ? city : null].filter(Boolean).join(', ') || city || null,
+        formatted: best.formatted_address || '',
+      });
+    });
+  })).catch(() => null);
+}
+
 // GPS → nearest OPEN store (nearest first from the server). Saves the location as "Current location".
 export async function locateNearest(opts) {
   const { lat, lng } = await getDeviceLocation({ timeout: 8000, ...opts });
