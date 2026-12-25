@@ -106,7 +106,8 @@ const ExpressPOSTerminal      = lazy(() => import('./pages/express/pos/ExpressPO
 function ExpressEntry() {
   let hasStore = false;
   try { hasStore = !!JSON.parse(localStorage.getItem('express_selected_store') || 'null')?._id; } catch { /* ignore */ }
-  return <Navigate to={hasStore ? '/express/shop' : '/express/location'} replace />;
+  // The shop itself finds the customer's current location (and falls back to the picker if it can't)
+  return <Navigate to="/express/shop" replace />;
 }
 const AdminCoupons         = lazy(() => import('./pages/admin/Coupons'));
 const AdminWhatsAppInbox   = lazy(() => import('./pages/admin/WhatsAppInbox'));

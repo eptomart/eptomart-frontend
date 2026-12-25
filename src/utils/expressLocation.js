@@ -1,0 +1,70 @@
+// Express delivery location — "Delivering to …" like every quick-commerce app.
+// Default is the customer's CURRENT location; saved address / map pin are the alternatives.
+import api from './api';
+import { getDeviceLocation } from './deviceLocation';
+
+const KEY = 'express_delivery_loc';
+export const SOURCE_TEXT = { current: 'Current location', saved: 'Saved address', pin: 'Pinned on map' };
+
+export const getDeliveryLocation = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+export const setDeliveryLocation = (loc) => { try { localStorage.setItem(KEY, JSON.stringify({ ...loc, at: Date.now() })); window.dispatchEvent(new Event('express-loc')); } catch { /* ignore */ } };
+
+let mapsPromise = null;
+function loadMaps() {
+  if (window.google?.maps) return Promise.resolve();
+  if (mapsPromise) return mapsPromise;
+  mapsPromise = api.get('/eptofresh/maps/config').then(({ data }) => new Promise((resolve, reject) => {
+    if (!data.key) return reject(new Error('No key'));
+    const cb = '__gmExpressLoc_' + Date.now();
+    window[cb] = () => { resolve(); delete window[cb]; };
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${data.key}&libraries=places&callback=${cb}`;
+    s.async = true; s.onerror = reject; document.head.appendChild(s);
+  })).catch((e) => { mapsPromise = null; throw e; });
+  return mapsPromise;
+}
+
+// "Valasaravakkam, Chennai" from coordinates (null when it can't be worked out)
+export function reverseShort(lat, lng) {
+  return loadMaps().then(() => new Promise((resolve) => {
+    new window.google.maps.Geocoder().geocode({ location: { lat, lng } }, (results, status) => {
+      if (status !== 'OK' || !results?.length) return resolve(null);
+      const comps = results[0].address_components || [];
+      const pick = (...types) => comps.find(c => types.some(t => c.types.includes(t)))?.long_name;
+      const area = pick('sublocality_level_1', 'sublocality', 'neighborhood') || pick('locality');
+      const city = pick('locality');
+      resolve([area, city && city !== area ? city : null].filter(Boolean).join(', ') || null);
+    });
+  })).catch(() => null);
+}
+
+// GPS → nearest OPEN store (nearest first from the server). Saves the location as "Current location".
+export async function locateNearest(opts) {
+  const { lat, lng } = await getDeviceLocation({ timeout: 8000, ...opts });
+  const [{ data }, label] = await Promise.all([api.get('/express/active-stores', { params: { lat, lng } }), reverseShort(lat, lng)]);
+  const list = data.stores || [];
+  const store = list.find(s => !s.isPaused) || list[0] || null;
+  const loc = { source: 'current', label: label || 'Current location', lat, lng };
+  setDeliveryLocation(loc);
+  return { loc, store };
+}
+
+// Fallback when GPS is off/denied: the customer's saved (default) address
+export async function locateFromSavedAddress(addresses = [], { auto = true } = {}) {
+  const addr = addresses.find(a => a.isDefault && a.lat != null && a.lng != null) || addresses.find(a => a.lat != null && a.lng != null);
+  if (!addr) return null;
+  const { data } = await api.get('/express/active-stores', { params: { lat: addr.lat, lng: addr.lng } });
+  const list = data.stores || [];
+  const store = list.find(s => !s.isPaused) || list[0] || null;
+  const loc = { source: 'saved', label: [addr.label, addr.areaName].filter(Boolean).join(' · ') || addr.addressLine1 || 'Saved address', lat: addr.lat, lng: addr.lng, auto };
+  setDeliveryLocation(loc);
+  return { loc, store };
+}
+
+// ~metres between two points (for "has the customer moved?")
+export function metresBetween(a, b) {
+  const R = 6371000, rad = (x) => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}

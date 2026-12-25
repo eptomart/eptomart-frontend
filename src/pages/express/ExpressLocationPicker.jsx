@@ -20,6 +20,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import UseMyLocationButton from '../../components/common/UseMyLocationButton';
 import { locationPermission, getDeviceLocation } from '../../utils/deviceLocation';
+import { setDeliveryLocation, reverseShort } from '../../utils/expressLocation';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { FiSearch, FiMapPin, FiArrowLeft, FiX, FiCheck, FiZap, FiPlus, FiEdit2, FiTrash2, FiHome } from 'react-icons/fi';
 import toast from 'react-hot-toast';
@@ -247,7 +248,11 @@ export default function ExpressLocationPicker() {
   };
 
   // 📍 Current location → straight to the nearest shops (nearest first), no map pinning needed
-  const nearMe = async ({ lat, lng }) => { await checkAndProceed(lat, lng); };
+  const nearMe = async ({ lat, lng }) => {
+    setDeliveryLocation({ source: 'current', label: 'Current location', lat, lng });
+    reverseShort(lat, lng).then(l => { if (l) setDeliveryLocation({ source: 'current', label: l, lat, lng }); });
+    await checkAndProceed(lat, lng);
+  };
 
   // Pin map: jump to where the customer is standing
   const centerOnMe = ({ lat, lng }) => {
@@ -292,6 +297,7 @@ export default function ExpressLocationPicker() {
         lat = geo.lat; lng = geo.lng;
       }
       const result = await checkAndProceed(lat, lng, `Delivering to ${addr.label || 'your address'}`);
+      if (result.ok) setDeliveryLocation({ source: 'saved', label: [addr.label, addr.areaName].filter(Boolean).join(' · ') || addr.addressLine1 || 'Saved address', lat, lng, auto: false });
       if (!result.ok && result.message) setOutOfRange({ message: result.message });
     } finally {
       setCheckingId(null);
@@ -338,6 +344,7 @@ export default function ExpressLocationPicker() {
       } catch (e) { console.warn('[express] address not saved, continuing with the pin:', e?.response?.data?.message || e.message); }
       setShowSaveForm(false);
       const result = await checkAndProceed(lat, lng);
+      if (result.ok) setDeliveryLocation({ source: 'pin', label: shortAddr || 'Pinned location', lat, lng, auto: false });
       if (!result.ok && result.message) setOutOfRange({ message: result.message });
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to save address');

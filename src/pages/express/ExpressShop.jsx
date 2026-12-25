@@ -19,7 +19,8 @@ import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { useAuth } from '../../context/AuthContext';
 import { imgCard, cloudinaryUrl } from '../../utils/cloudinary';
-import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
+import { locationErrorMessage } from '../../utils/deviceLocation';
+import { getDeliveryLocation, setDeliveryLocation, SOURCE_TEXT, locateNearest, locateFromSavedAddress, metresBetween } from '../../utils/expressLocation';
 
 // Geocoding (address text -> lat/lng) via Google Maps — same helper
 // duplicated in ExpressCheckout.jsx (and the original in
@@ -93,23 +94,35 @@ export default function ExpressShop() {
   const [urlParams, setUrlParams] = useSearchParams();
   const [search, setSearch] = useState(() => urlParams.get('q') || '');
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, isAdding } = useExpressCart();
-  // 📍 Location dropdown: "Use my current location" finds the nearest OPEN store from the phone's GPS
+  // 📍 "Delivering to …": defaults to the customer's CURRENT location; saved address / map pin are the alternatives
   const [locMenu, setLocMenu] = useState(false);
   const [locBusy, setLocBusy] = useState(false);
+  const [deliveryLoc, setDeliveryLocState] = useState(() => getDeliveryLocation());
+  useEffect(() => { const f = () => setDeliveryLocState(getDeliveryLocation()); window.addEventListener('express-loc', f); return () => window.removeEventListener('express-loc', f); }, []);
+  const announceStore = (near) => `Nearest store: ${near.name}${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`;
   const useMyLocation = async () => {
     setLocBusy(true);
     try {
-      const { lat, lng } = await getDeviceLocation();
-      const { data } = await api.get('/express/active-stores', { params: { lat, lng } });
-      const list = data.stores || [];
-      const near = list.find(st => !st.isPaused) || list[0];
+      const { store: near } = await locateNearest();
       if (!near) { toast.error('No Express stores are active right now.'); return; }
-      if (String(near._id) === String(selectedStore?._id)) toast.success(`You are already at your nearest store${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`);
-      else { setSelectedStore(near); toast.success(`Nearest store: ${near.name}${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (String(near._id) === String(selectedStore?._id)) toast.success(`Delivering to your current location${near.distanceKm != null ? ` · ${near.distanceKm} km from ${near.name}` : ''}`);
+      else { setSelectedStore(near); toast.success(announceStore(near)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       setLocMenu(false);
     } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
     finally { setLocBusy(false); }
   };
+  const useSavedAddress = async (addr) => {
+    setLocBusy(true);
+    try {
+      const r = await locateFromSavedAddress([{ ...addr, lat: addr.lat, lng: addr.lng }], { auto: false });
+      if (!r) { setLocMenu(false); navigate('/express/location'); return; }   // saved without coordinates → let the picker locate it
+      if (r.store && String(r.store._id) !== String(selectedStore?._id)) { setSelectedStore(r.store); toast.success(announceStore(r.store)); }
+      else toast.success(`Delivering to ${r.loc.label}`);
+      setLocMenu(false);
+    } catch { toast.error('Could not use that address'); }
+    finally { setLocBusy(false); }
+  };
+
   const { user } = useAuth();
   // Last catalogue for this store is shown instantly while the fresh one loads
   const catCacheKey = selectedStore?._id ? `express_cat_${selectedStore._id}` : null;
@@ -160,8 +173,14 @@ export default function ExpressShop() {
 
   useEffect(() => {
     if (!selectedStore?._id) {
-      navigate('/express/location');
-      return;
+      // No store yet: default to the customer's CURRENT location, then their saved address, then the picker.
+      let gone = false;
+      (async () => {
+        try { const { store } = await locateNearest(); if (!gone && store) { setSelectedStore(store); return; } } catch { /* GPS off / denied → saved address */ }
+        try { const r = await locateFromSavedAddress(user?.addresses || []); if (!gone && r?.store) { setSelectedStore(r.store); return; } } catch { /* ignore */ }
+        if (!gone) navigate('/express/location');
+      })();
+      return () => { gone = true; };
     }
     let cancelled = false;
     // Quiet background refresh: only touches state when something actually changed, so the page never
@@ -201,6 +220,28 @@ export default function ExpressShop() {
     // within a shop visit instead of requiring one.
     const poll = setInterval(() => loadCatalogue(false), 30000);
     return () => { cancelled = true; clearInterval(poll); };
+  }, [selectedStore?._id]);
+
+  // Keep "Delivering to" on the customer's CURRENT location by default (quiet refresh on each visit). A saved address / map pin they
+  // chose themselves is respected; the store only switches automatically when the cart is empty.
+  useEffect(() => {
+    if (!selectedStore?._id) return;
+    let gone = false;
+    (async () => {
+      const stored = getDeliveryLocation();
+      if (stored && stored.source !== 'current' && !stored.auto) return;
+      try {
+        const { loc, store } = await locateNearest({ timeout: 6000, maximumAge: 120000 });
+        if (gone) return;
+        const moved = !stored || stored.source !== 'current' || metresBetween(stored, loc) > 300;
+        if (store && moved && String(store._id) !== String(selectedStore._id) && !(cart.items?.length)) { setSelectedStore(store); toast.success(announceStore(store)); }
+      } catch {
+        if (gone || stored) return;
+        try { await locateFromSavedAddress(user?.addresses || []); } catch { /* no saved address either */ }
+      }
+    })();
+    return () => { gone = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStore?._id]);
 
   // The "Delivery in ~X min" badge was computed once, at the moment the
@@ -563,9 +604,9 @@ export default function ExpressShop() {
       <div className="flex items-center gap-2 mb-4 rounded-xl bg-indigo-50 border border-indigo-100 px-3 py-2">
         <FiMapPin size={14} className="text-indigo-500 shrink-0" />
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">Delivering from</p>
+          <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">Delivering to · {SOURCE_TEXT[deliveryLoc?.source] || 'Set your location'}</p>
           <div className="flex items-center gap-1.5 min-w-0">
-            <p className="text-sm font-black text-indigo-900 truncate">{selectedStore?.name || 'your area'}</p>
+            <p className="text-sm font-black text-indigo-900 truncate">{deliveryLoc?.label || selectedStore?.name || 'your area'}</p>
             {storeStatus.isPaused && (
               <button type="button" onClick={() => setShowReason(r => !r)}
                 title={`Closed: ${storeStatus.pauseMessage || 'Not taking orders right now'}`}
@@ -574,6 +615,7 @@ export default function ExpressShop() {
               </button>
             )}
           </div>
+          <p className="text-[11px] text-indigo-500 truncate">from {selectedStore?.name}{selectedStore?.distanceKm != null ? ` · ${selectedStore.distanceKm} km` : ''}</p>
         </div>
         {/* No "Change store": the store is chosen once on entry (nearest to the pinned location), so Express
             feels like one app. Only the location link remains; a closed store still offers alternatives below. */}
@@ -590,6 +632,12 @@ export default function ExpressShop() {
                   <span className="text-lg">{locBusy ? '⏳' : '🎯'}</span>
                   <span className="min-w-0"><span className="block text-sm font-black text-gray-900">{locBusy ? 'Finding you…' : 'Use my current location'}</span><span className="block text-[11px] text-gray-500">Find the nearest shop to where you are</span></span>
                 </button>
+                {(user?.addresses || []).slice(0, 3).map(a => (
+                  <button key={a._id} onClick={() => useSavedAddress(a)} disabled={locBusy} className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-left border-t active:bg-indigo-50 disabled:opacity-60">
+                    <span className="text-lg">🏠</span>
+                    <span className="min-w-0"><span className="block text-sm font-black text-gray-900 truncate">{a.label || 'Saved address'}</span><span className="block text-[11px] text-gray-500 truncate">{a.areaName || a.addressLine1}</span></span>
+                  </button>
+                ))}
                 <button onClick={() => { setLocMenu(false); navigate('/express/location'); }} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left border-t active:bg-indigo-50">
                   <span className="text-lg">🗺️</span>
                   <span className="min-w-0"><span className="block text-sm font-black text-gray-900">Choose on map / saved address</span><span className="block text-[11px] text-gray-500">Pin a different delivery spot</span></span>
