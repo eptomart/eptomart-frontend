@@ -606,7 +606,10 @@ export default function ExpressShop() {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="text-[10px] font-semibold text-indigo-400 uppercase tracking-wide">Delivering to · {SOURCE_TEXT[deliveryLoc?.source] || 'Set your location'}</p>
           <p className="text-sm font-black text-indigo-900 truncate">{deliveryLoc?.label || selectedStore?.name || 'your area'}</p>
-          <p className="text-[11px] text-indigo-500 truncate">from {selectedStore?.name}{selectedStore?.distanceKm != null ? ` · ${selectedStore.distanceKm} km` : ''}</p>
+          <button type="button" onClick={() => navigate('/express/location?mode=stores')} className="max-w-full flex items-center gap-1 text-[11px] text-indigo-500 text-left">
+            <span className="truncate">from {selectedStore?.name}{selectedStore?.distanceKm != null ? ` · ${selectedStore.distanceKm} km` : ''}</span>
+            <span className="shrink-0 font-black text-indigo-700 underline">Change store</span>
+          </button>
         </div>
         {/* No "Change store": the store is chosen once on entry (nearest to the pinned location), so Express
             feels like one app. Only the location link remains; a closed store still offers alternatives below. */}
@@ -629,6 +632,10 @@ export default function ExpressShop() {
                     <span className="min-w-0"><span className="block text-sm font-black text-gray-900 truncate">{a.label || 'Saved address'}</span><span className="block text-[11px] text-gray-500 truncate">{a.areaName || a.addressLine1}</span></span>
                   </button>
                 ))}
+                <button onClick={() => { setLocMenu(false); navigate('/express/location?mode=stores'); }} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left border-t active:bg-indigo-50">
+                  <span className="text-lg">🏪</span>
+                  <span className="min-w-0"><span className="block text-sm font-black text-gray-900">Change store</span><span className="block text-[11px] text-gray-500">See all Express stores &amp; pick one</span></span>
+                </button>
                 <button onClick={() => { setLocMenu(false); navigate('/express/location'); }} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left border-t active:bg-indigo-50">
                   <span className="text-lg">🗺️</span>
                   <span className="min-w-0"><span className="block text-sm font-black text-gray-900">Choose on map / saved address</span><span className="block text-[11px] text-gray-500">Pin a different delivery spot</span></span>
