@@ -14,6 +14,8 @@ import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import { useAuth } from '../../context/AuthContext';
 import SavedAddressPicker from '../../components/common/SavedAddressPicker';
 import toast from 'react-hot-toast';
+import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
+import { reverseShort, setDeliveryLocation } from '../../utils/expressLocation';
 
 // ── Test payment mode is now controlled by Super Admin via DB, not env vars.
 // The checkout fetches /koyambedu/dev-settings/payment-test-mode on mount.
@@ -515,6 +517,23 @@ export default function KoyambeduCheckout() {
   const sameAddress = (a) => !!a
     && (addr.addressLine1 || '').trim().toLowerCase() === (a.addressLine1 || '').trim().toLowerCase()
     && String(addr.pincode || '').trim() === String(a.pincode || '').trim();
+  // 📍 One-tap "Use my current location": pins delivery here and pre-fills the area; the customer adds house / flat details.
+  const [curBusy, setCurBusy] = useState(false);
+  const useCurrentForAddress = async () => {
+    setCurBusy(true);
+    try {
+      const { lat, lng } = await getDeviceLocation({ timeout: 8000 });
+      const label = (await reverseShort(lat, lng)) || 'Current location';
+      manualAddrRef.current = true;
+      setSelectedSavedAddrId(null);
+      setAddr(a => ({ fullName: a.fullName || user?.name || '', phone: a.phone || user?.phone || '', addressLine1: a.addressLine1 && !selectedSavedAddrId ? a.addressLine1 : '', addressLine2: label, city: label.split(',').pop().trim() || 'Chennai', pincode: '', landmark: '' }));
+      setDeliveryLocation({ source: 'current', label, lat, lng });
+      const ok = await applyPin(lat, lng, label);
+      if (ok) toast.success(`Delivering to ${label} — add your house / flat no. and pincode`);
+      else toast.error('Sorry, we do not deliver to your current location yet.');
+    } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
+    finally { setCurBusy(false); }
+  };
   const applyPin = async (lat, lng, areaName) => {
     setLocationData({ lat, lng, areaName: areaName || '', deliveryCharge: 149 });
     setUserLocation({ lat, lng }); setLocationLabel(areaName || '');
@@ -1215,6 +1234,9 @@ export default function KoyambeduCheckout() {
             <SavedAddressPicker
               addresses={user?.addresses || []}
               selectedId={selectedSavedAddrId}
+              onUseCurrent={useCurrentForAddress}
+              currentBusy={curBusy}
+              onDeleted={(a) => { if (String(a._id) === selectedSavedAddrId) { manualAddrRef.current = true; setSelectedSavedAddrId(null); setAddr({ fullName: user?.name || '', phone: user?.phone || '', addressLine1: '', addressLine2: '', city: 'Chennai', pincode: '', landmark: '' }); } }}
               onSelect={a => {
                 manualAddrRef.current = true;
                 setSelectedSavedAddrId(String(a._id));
