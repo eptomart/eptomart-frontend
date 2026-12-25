@@ -19,6 +19,7 @@ import api from '../../utils/api';
 import { useExpressCart } from '../../context/ExpressCartContext';
 import { useAuth } from '../../context/AuthContext';
 import { imgCard, cloudinaryUrl } from '../../utils/cloudinary';
+import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
 
 // Geocoding (address text -> lat/lng) via Google Maps — same helper
 // duplicated in ExpressCheckout.jsx (and the original in
@@ -92,6 +93,23 @@ export default function ExpressShop() {
   const [urlParams, setUrlParams] = useSearchParams();
   const [search, setSearch] = useState(() => urlParams.get('q') || '');
   const { selectedStore, setSelectedStore, cart, fetchCart, addToCart, updateItem, isAdding } = useExpressCart();
+  // 📍 Location dropdown: "Use my current location" finds the nearest OPEN store from the phone's GPS
+  const [locMenu, setLocMenu] = useState(false);
+  const [locBusy, setLocBusy] = useState(false);
+  const useMyLocation = async () => {
+    setLocBusy(true);
+    try {
+      const { lat, lng } = await getDeviceLocation();
+      const { data } = await api.get('/express/active-stores', { params: { lat, lng } });
+      const list = data.stores || [];
+      const near = list.find(st => !st.isPaused) || list[0];
+      if (!near) { toast.error('No Express stores are active right now.'); return; }
+      if (String(near._id) === String(selectedStore?._id)) toast.success(`You are already at your nearest store${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`);
+      else { setSelectedStore(near); toast.success(`Nearest store: ${near.name}${near.distanceKm != null ? ` · ${near.distanceKm} km away` : ''}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      setLocMenu(false);
+    } catch (e) { toast.error(locationErrorMessage(e), { duration: 6000 }); }
+    finally { setLocBusy(false); }
+  };
   const { user } = useAuth();
   // Last catalogue for this store is shown instantly while the fresh one loads
   const catCacheKey = selectedStore?._id ? `express_cat_${selectedStore._id}` : null;
@@ -559,10 +577,27 @@ export default function ExpressShop() {
         </div>
         {/* No "Change store": the store is chosen once on entry (nearest to the pinned location), so Express
             feels like one app. Only the location link remains; a closed store still offers alternatives below. */}
-        <button onClick={() => navigate('/express/location')}
-          className="shrink-0 text-[11px] font-bold text-indigo-600 underline">
-          Location
-        </button>
+        <div className="relative shrink-0">
+          <button onClick={() => setLocMenu(m => !m)} aria-haspopup="menu" aria-expanded={locMenu}
+            className="text-[12px] font-black text-indigo-700 bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 active:scale-95">
+            📍 Location ▾
+          </button>
+          {locMenu && (
+            <>
+              <div className="fixed inset-0 z-30" onClick={() => setLocMenu(false)} />
+              <div className="absolute right-0 top-full mt-1.5 z-40 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                <button onClick={useMyLocation} disabled={locBusy} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left active:bg-indigo-50 disabled:opacity-60">
+                  <span className="text-lg">{locBusy ? '⏳' : '🎯'}</span>
+                  <span className="min-w-0"><span className="block text-sm font-black text-gray-900">{locBusy ? 'Finding you…' : 'Use my current location'}</span><span className="block text-[11px] text-gray-500">Find the nearest shop to where you are</span></span>
+                </button>
+                <button onClick={() => { setLocMenu(false); navigate('/express/location'); }} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left border-t active:bg-indigo-50">
+                  <span className="text-lg">🗺️</span>
+                  <span className="min-w-0"><span className="block text-sm font-black text-gray-900">Choose on map / saved address</span><span className="block text-[11px] text-gray-500">Pin a different delivery spot</span></span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {storeStatus.isPaused && (() => {

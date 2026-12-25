@@ -348,7 +348,7 @@ export default function ExpressLocationPicker() {
   };
 
   if (loadError) return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4">
+    <div className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/40 px-4">
       <div className="bg-white rounded-3xl p-8 flex flex-col items-center gap-4 text-center max-w-xs w-full">
         <FiMapPin size={40} className="text-indigo-300" />
         <p className="font-bold text-gray-800 text-lg">Map unavailable</p>
@@ -360,7 +360,7 @@ export default function ExpressLocationPicker() {
   // ══════════════════════════════ LIST MODE ══════════════════════════════
   if (mode === 'list') {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3 sm:p-6">
+      <div className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/40 p-3 sm:p-6">
         <div className="relative w-full max-w-md max-h-[85vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
           <div className="flex items-center gap-2 px-4 pt-4 pb-2 shrink-0">
             <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gray-100 active:bg-gray-200">
@@ -426,7 +426,7 @@ export default function ExpressLocationPicker() {
   // ══════════════════════════════ STORE CHOOSER ══════════════════════════
   if (mode === 'stores') {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3 sm:p-6">
+      <div className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/40 p-3 sm:p-6">
         <div className="relative w-full max-w-md max-h-[85vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
           <div className="flex items-center gap-2 px-4 pt-4 pb-2 shrink-0">
             <button onClick={() => directStoreEntry ? navigate(-1) : setMode(addresses.length > 0 ? 'list' : 'pin')}
@@ -507,8 +507,8 @@ export default function ExpressLocationPicker() {
 
   // ══════════════════════════════ PIN MODE ══════════════════════════════
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3 sm:p-6">
-      <div className="relative w-full max-w-md h-[82vh] max-h-[680px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/40 p-3 sm:p-6">
+      <div className="relative w-full max-w-md h-[82vh] max-h-[680px] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col" style={{ height: 'min(88dvh, 680px)' }}>
 
         <div className="flex items-center gap-2 px-3 pt-3 pb-2 shrink-0 bg-white z-20">
           <button onClick={() => (addresses.length > 0 ? setMode('list') : navigate(-1))}
@@ -587,10 +587,10 @@ export default function ExpressLocationPicker() {
                 style={{ width: mapMoving ? 5 : 12, height: mapMoving ? 2 : 4, background: 'rgba(0,0,0,0.2)', filter: 'blur(1.5px)', marginTop: -1 }} />
             </div>
           </div>
-        </div>
 
-        <div className="absolute z-20" style={{ right: 12, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 168px)' }}>
-          <UseMyLocationButton compact onLocated={centerOnMe} />
+          <div className="absolute z-20" style={{ right: 12, bottom: 12 }}>
+            <UseMyLocationButton compact onLocated={centerOnMe} />
+          </div>
         </div>
 
         <div className="shrink-0 bg-white px-4 pt-3 z-20"
