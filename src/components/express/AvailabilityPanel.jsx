@@ -47,6 +47,39 @@ export default function AvailabilityPanel({ mode = 'owner' }) {
         ? 'Switch a category or sub-store off here to hide it in every Express store. Stores can then switch their own on or off, but cannot turn on what is off here.'
         : 'Switch categories and sub-stores on or off for your shop. Items stay in your catalogue — they are only hidden from customers.'}</p>
 
+      {d.mainDelivery && (() => {
+        const m = d.mainDelivery;
+        const setMain = (patch) => send({ mainDelivery: { mode: m.mode, minDays: m.minDays, maxDays: m.maxDays, ...patch } });
+        return (
+          <section className="bg-white border rounded-2xl p-3">
+            <h3 className="font-black text-sm text-gray-900 mb-0.5">Main shop delivery{admin ? ' (all stores)' : ''}</h3>
+            <p className="text-[11px] text-gray-500 mb-2">
+              {admin ? 'One switch for every Express store. ' : ''}Turn same-day delivery OFF and accept pre-orders only, or let customers choose. Sub-stores can have their own rule below.
+              {admin && m.mixed ? ' Stores currently have different settings — choosing here sets them all the same.' : ''}
+            </p>
+            <div className="flex gap-1.5">
+              {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-orders only'], ['both', '⚡+📅 Both']].map(([k, l]) => (
+                <button key={k} type="button" disabled={busy} onClick={() => setMain({ mode: k })}
+                  className={`flex-1 py-2 rounded-lg text-xs font-black border ${m.mode === k && !(admin && m.mixed) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200'}`}>{l}</button>
+              ))}
+            </div>
+            {(m.mode === 'prebook' || m.mode === 'both') && (
+              <div className="flex items-center gap-2 mt-2 text-[12px] text-gray-600 flex-wrap">
+                Earliest delivery
+                <select value={m.minDays} disabled={busy} onChange={e => setMain({ minDays: +e.target.value, maxDays: Math.max(+e.target.value, m.maxDays) })} className="border rounded px-1 py-0.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 10, 14].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                </select>
+                after the order · latest
+                <select value={m.maxDays} disabled={busy} onChange={e => setMain({ maxDays: +e.target.value })} className="border rounded px-1 py-0.5">
+                  {[1, 2, 3, 5, 7, 10, 14, 21, 30].filter(n => n >= m.minDays).map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                </select>
+                <span className="w-full text-[11px] text-gray-500">{m.mode === 'prebook' ? `No same-day slots or Quick Delivery. Ordering today → earliest delivery is ${m.minDays} day${m.minDays > 1 ? 's' : ''} later.` : 'Customers can also choose same-day delivery.'}</span>
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
       <section className="bg-white border rounded-2xl p-3">
         <h3 className="font-black text-sm text-gray-900 mb-1">Categories</h3>
         {!d.categories.length && <p className="text-xs text-gray-400 py-2">No categories with online items yet.</p>}
