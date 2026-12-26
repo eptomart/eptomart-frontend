@@ -41,8 +41,10 @@ function Library({ onChanged }) {
     if (!edit.name.trim()) return toast.error('Give the sub-store a name');
     setBusy(true);
     try {
-      if (edit._id) await api.put(`/express/admin/sub-stores/${edit._id}`, edit); else await api.post('/express/admin/sub-stores', edit);
-      toast.success('Saved'); setEdit(null); load(); onChanged?.();
+      let applied = 0;
+      if (edit._id) { const r = await api.put(`/express/admin/sub-stores/${edit._id}`, { ...edit, applyToAll: edit.applyToAll !== false }); applied = r.data?.applied || 0; }
+      else await api.post('/express/admin/sub-stores', edit);
+      toast.success(applied ? `Saved · delivery rule applied to ${applied} store${applied > 1 ? 's' : ''}` : 'Saved'); setEdit(null); load(); onChanged?.();
     } catch (e) { toast.error(errMsg(e, 'Could not save')); } finally { setBusy(false); }
   };
   const del = async (d) => {
@@ -79,6 +81,37 @@ function Library({ onChanged }) {
             <label className="text-[11px] font-semibold text-gray-500">Display order<input type="number" className={inp} value={edit.sortOrder} onChange={e => setEdit({ ...edit, sortOrder: e.target.value })} /></label>
             <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={edit.isActive !== false} onChange={e => setEdit({ ...edit, isActive: e.target.checked })} />Active</label>
             <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={!!edit.askGiftMessage} onChange={e => setEdit({ ...edit, askGiftMessage: e.target.checked })} />Ask for a gift message at checkout</label>
+          </div>
+          {/* Delivery rule — default for this sub-store at EVERY store */}
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+            <p className="text-xs font-extrabold text-indigo-900">Delivery rule (all stores)</p>
+            <p className="text-[11px] text-gray-500 mb-2">Choose how customers can order from this sub-store. Pre-book turns same-day delivery OFF for it.</p>
+            <div className="flex gap-1.5">
+              {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-orders only'], ['both', '⚡+📅 Both']].map(([k, l]) => (
+                <button key={k} type="button" onClick={() => setEdit({ ...edit, deliveryMode: k })}
+                  className={`flex-1 py-2 rounded-lg text-xs font-black border ${(edit.deliveryMode || 'same_day') === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200'}`}>{l}</button>
+              ))}
+            </div>
+            {(edit.deliveryMode === 'prebook' || edit.deliveryMode === 'both') && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-gray-600">
+                Earliest delivery
+                <select className="border rounded px-1.5 py-1" value={edit.prebookMinDays || 1} onChange={e => setEdit({ ...edit, prebookMinDays: +e.target.value, prebookMaxDays: Math.max(+e.target.value, edit.prebookMaxDays || 3) })}>
+                  {[1, 2, 3, 4, 5, 6, 7, 10, 14].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                </select>
+                after the order · latest
+                <select className="border rounded px-1.5 py-1" value={edit.prebookMaxDays || 3} onChange={e => setEdit({ ...edit, prebookMaxDays: +e.target.value })}>
+                  {[1, 2, 3, 5, 7, 10, 14, 21, 30].filter(n => n >= (edit.prebookMinDays || 1)).map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''}</option>)}
+                </select>
+                <span className="w-full text-[11px] text-gray-500">e.g. minimum {edit.prebookMinDays || 1} → someone ordering today can only pick a slot from {edit.prebookMinDays || 1} day{(edit.prebookMinDays || 1) > 1 ? 's' : ''} later.</span>
+              </div>
+            )}
+            {edit._id && (
+              <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
+                <input type="checkbox" checked={edit.applyToAll !== false} onChange={e => setEdit({ ...edit, applyToAll: e.target.checked })} />
+                Apply this rule to every store that already uses this sub-store now
+              </label>
+            )}
+            <p className="text-[10px] text-gray-400 mt-1">New stores that get this sub-store start with this rule. A store owner can still change their own store's rule from Availability.</p>
           </div>
           <div className="flex gap-2"><button onClick={() => setEdit(null)} className="px-4 py-2 rounded-lg border text-sm font-bold text-gray-500">Cancel</button>
             <button disabled={busy} onClick={save} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{busy ? 'Saving…' : 'Save sub-store'}</button></div>
