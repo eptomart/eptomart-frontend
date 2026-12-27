@@ -4,6 +4,7 @@
 // Seller = the store (GSTIN, FSSAI); the Eptomart platform fee is shown
 // separately because it is not the store's supply.
 // ============================================
+import { slotText } from '../../utils/expressOrderFormat';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FiPrinter, FiArrowLeft } from 'react-icons/fi';
@@ -63,8 +64,9 @@ export default function ExpressInvoice() {
         <div className="mt-4 p-2 bg-gray-50 rounded-lg">
           <p className="text-[10px] font-bold uppercase text-gray-400">Billed / delivered to</p>
           <p className="font-semibold text-gray-800">{buyer?.name}</p>
-          <p>{[buyer?.addressLine, buyer?.city, buyer?.pincode].filter(Boolean).join(', ')}</p>
+          <p>{[buyer?.addressLine, buyer?.landmark ? `Landmark: ${buyer.landmark}` : '', buyer?.city, buyer?.pincode].filter(Boolean).join(', ')}</p>
           {buyer?.phone && <p>{buyer.phone}</p>}
+          {slotText({ deliverySlot: data.deliverySlot, createdAt: data.placedAt }) && <p className="mt-1">Delivery slot: <b>{slotText({ deliverySlot: data.deliverySlot, createdAt: data.placedAt })}</b></p>}
         </div>
 
         <div className="overflow-x-auto mt-4">

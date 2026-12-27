@@ -26,6 +26,8 @@ import api from '../../utils/api';
 import CategoryPicker from '../../components/express/CategoryPicker';
 import BulkUpload from '../../components/express/BulkUpload';
 import OrderMapPin from '../../components/express/OrderMapPin';
+import OrderDetailBlock from '../../components/express/OrderDetailBlock';
+import { slotText, addressText } from '../../utils/expressOrderFormat';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
 import { OwnerCatalogTab, OwnerPricesTab } from '../express/manager/ExpressOwnerTabs';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../components/express/StoreDeliveryPanels';
@@ -335,7 +337,9 @@ function OrdersTab({ stores }) {
       timeLabel: new Date(order.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
       storeName: order.store?.name || '',
       customerName: order.buyer?.name || order.deliveryAddress?.name || 'Customer',
-      items: (order.items || []).map(it => ({ name: it.name, unit: it.unit, price: it.unitPrice, quantity: it.quantity })),
+      customerPhone: order.deliveryAddress?.phone || order.buyer?.phone,
+      deliveryAddress: addressText(order.deliveryAddress), deliverySlot: slotText(order),
+      items: (order.items || []).filter(it => it.status !== 'declined').map(it => ({ name: it.name, unit: it.unit, price: it.unitPrice, quantity: it.quantity })),
       subtotal: order.pricing?.subtotal || 0,
       discountPercent: 0,
       discountAmount: order.pricing?.couponDiscount || 0,
@@ -392,15 +396,8 @@ function OrdersTab({ stores }) {
                   </div>
                 </div>
 
-                <p className="text-xs text-gray-600 mb-1">
-                  {(order.items || []).map((it, i) => (
-                    <span key={i} className={it.status === 'declined' ? 'line-through text-red-400' : ''}>{i ? ', ' : ''}{it.name} × {it.quantity}</span>
-                  ))}
-                </p>
-                <p className="text-[11px] text-gray-400 mb-2">
-                  📍 {[order.deliveryAddress?.addressLine, order.deliveryAddress?.city, order.deliveryAddress?.pincode].filter(Boolean).join(', ') || '—'}
-                  {order.pricing?.refundedAmount > 0 && <span className="text-red-500 font-semibold"> · refunded ₹{order.pricing.refundedAmount}</span>}
-                </p>
+                <div className="mb-2"><OrderDetailBlock order={order} /></div>
+                {order.pricing?.refundedAmount > 0 && <p className="text-[11px] text-red-500 font-semibold mb-1">Refunded ₹{order.pricing.refundedAmount}</p>}
                 <OrderMapPin order={order} />
 
                 <div className="flex flex-wrap items-center gap-2">

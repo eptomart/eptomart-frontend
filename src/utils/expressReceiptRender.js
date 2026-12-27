@@ -114,6 +114,8 @@ export function renderReceiptCanvas(bill) {
   if (named) d.row('Customer', bill.customerName, { size: 20, bold: false, boldR: true });
   if (bill.customerPhone) d.row('Mobile', bill.customerPhone, { size: 20, bold: false, boldR: true });
   if (bill.cashier) d.row('Served by', bill.cashier, { size: 20, bold: false, boldR: true });
+  if (bill.deliverySlot) { d.rule('dotted'); d.text('DELIVERY SLOT', { size: 16, bold: false }); d.text(bill.deliverySlot, { size: 22, maxW: W - PAD * 2 }); }
+  if (bill.deliveryAddress) { d.gap(2); d.text('DELIVER TO', { size: 16, bold: false }); d.text(bill.deliveryAddress, { size: 19, bold: false, maxW: W - PAD * 2 }); }
   d.rule('solid');
 
   d.row('ITEM · QTY × RATE', 'AMOUNT', { size: 16, bold: true });

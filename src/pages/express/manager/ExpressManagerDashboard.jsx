@@ -14,6 +14,7 @@ import {
   FiBluetooth, FiPrinter, FiBell,
 } from 'react-icons/fi';
 import OrderMapPin from '../../../components/express/OrderMapPin';
+import OrderDetailBlock from '../../../components/express/OrderDetailBlock';
 import OrderPhaseStepper from '../../../components/express/OrderPhaseStepper';
 import { STATUS_LABEL, STATUS_COLOR, nextPhase, laterPhases } from '../../../utils/expressPhases';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
@@ -242,7 +243,6 @@ export function OrdersTab({ readOnly = false }) {
           </div>
           <OrderPhaseStepper order={o} />
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
-          <p className="text-xs text-gray-500 mb-1">{o.deliveryAddress?.addressLine}, {o.deliveryAddress?.city} {o.deliveryAddress?.pincode}</p>
           {(o.notes && /^Gift message:/i.test(o.notes)) && (
             <p className="text-[12px] bg-pink-50 border border-pink-200 rounded-lg px-2 py-1.5 mb-1.5 text-pink-900">🎁 {o.notes}</p>
           )}
@@ -254,11 +254,7 @@ export function OrdersTab({ readOnly = false }) {
             </div>
           )}
           <OrderMapPin order={o} />
-          <ul className="text-xs text-gray-600 mb-3">
-            {o.items?.map((it, i) => it.status === 'declined'
-              ? <li key={i} className="text-red-500 line-through">{it.name} × {it.quantity} <span className="no-underline">(declined · refund ₹{it.refundAmount})</span></li>
-              : <li key={i}>{it.name} × {it.quantity}{it.subStoreName && <span className="ml-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5">{it.subStoreName}</span>}</li>)}
-          </ul>
+          <div className="mb-3"><OrderDetailBlock order={o} /></div>
           <p className="font-bold text-sm text-gray-800 mb-1">Total: ₹{o.pricing?.total}{o.pricing?.refundedAmount > 0 && <span className="text-red-500 font-semibold"> · refunded ₹{o.pricing.refundedAmount}</span>}</p>
           <p className="text-[11px] text-gray-400 mb-3">Customer refund choice: {o.refundPreference === 'source' ? 'Original payment' : 'Wallet'}</p>
           {!readOnly && <DeclinePanel order={o} onDone={load} />}

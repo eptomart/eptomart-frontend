@@ -250,8 +250,14 @@ export default function ExpressCheckout() {
   // become available: saved/typed coordinates > geocoded address text >
   // device location (least reliable in WKWebView) > store's own location
   // as the very last resort.
-  const effectiveLat = address.lat ?? geocodedCoords?.lat ?? deviceCoords?.lat ?? selectedStore?.location?.lat;
-  const effectiveLng = address.lng ?? geocodedCoords?.lng ?? deviceCoords?.lng ?? selectedStore?.location?.lng;
+  // The ORDER is priced / range-checked on the DELIVERY ADDRESS only — never on the customer's phone position or the
+  // store's own location (that always measured ~0 km and let out-of-range addresses order). No coordinates → the
+  // server asks them to pin the address.
+  const effectiveLat = address.lat ?? geocodedCoords?.lat;
+  const effectiveLng = address.lng ?? geocodedCoords?.lng;
+  // (ETA badge only: fall back to where the phone is, purely for display)
+  const etaLat = effectiveLat ?? deviceCoords?.lat ?? selectedStore?.location?.lat;
+  const etaLng = effectiveLng ?? deviceCoords?.lng ?? selectedStore?.location?.lng;
 
   // If the store's ETA was never populated (e.g. the customer reached
   // checkout without ExpressShop's own ETA refresh ever resolving — common
@@ -262,12 +268,12 @@ export default function ExpressCheckout() {
   // geolocation anyway, since it's the real delivery point.
   useEffect(() => {
     if (!selectedStore?._id || selectedStore.estimatedDeliveryMinutes != null) return;
-    if (effectiveLat == null || effectiveLng == null) return;
-    api.get(`/express/stores/${selectedStore._id}/eta`, { params: { lat: effectiveLat, lng: effectiveLng } })
+    if (etaLat == null || etaLng == null) return;
+    api.get(`/express/stores/${selectedStore._id}/eta`, { params: { lat: etaLat, lng: etaLng } })
       .then(({ data }) => setSelectedStore({ ...selectedStore, distanceKm: data.distanceKm, estimatedDeliveryMinutes: data.estimatedDeliveryMinutes }))
       .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedStore?._id, selectedStore?.estimatedDeliveryMinutes, effectiveLat, effectiveLng]);
+  }, [selectedStore?._id, selectedStore?.estimatedDeliveryMinutes, etaLat, etaLng]);
 
   // Coupon — same universal /coupon/validate flow every other vertical's
   // checkout uses (Koyambedu/FruitBasket/EptoFresh), scoped to
