@@ -26,7 +26,7 @@ import BusinessAdminPanel from '../../components/koyambedu/BusinessAdminPanel';
 import { imgThumb } from '../../utils/cloudinary';
 import { FiToggleLeft, FiToggleRight, FiClock, FiTruck, FiX } from 'react-icons/fi';
 import usePersistedTab from '../../utils/usePersistedTab';
-import { getAdminMarket } from '../../utils/market';
+import { getAdminMarket, setAdminMarket } from '../../utils/market';
 
 const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelled-orders', 'sellers', 'seller-admins', 'categories', 'products', 'combos', 'product-approvals', 'daily-price', 'schedule', 'hubs', 'printer', 'fulfillment', 'pnl', 'bulk-harvest', 'news', 'refund-requests', 'wallets', 'users-cart', 'procurement', 'offers', 'quotation', 'reports', 'whatsapp-inbox', 'business', 'dev-settings'];
 
@@ -416,6 +416,14 @@ export default function KoyambeduAdmin() {
   const navigate = useNavigate();
   const { isSuperAdmin } = useAuth();
   const [tab,     setTab]     = usePersistedTab('kbdAdmin', 'dashboard');
+  // A market owner (not super admin) lands in THEIR market, not the default one.
+  useEffect(() => {
+    if (isSuperAdmin || getAdminMarket()) return;
+    api.get('/markets/mine').then(({ data }) => {
+      const m = data.markets?.[0];
+      if (m && !m.isDefault) { setAdminMarket(m); window.location.reload(); }
+    }).catch(() => {});
+  }, [isSuperAdmin]);
   const [stats,   setStats]   = useState(null);
   const [orders,  setOrders]  = useState([]);
   const [sellers, setSellers] = useState([]);
