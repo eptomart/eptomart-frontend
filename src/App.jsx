@@ -188,9 +188,9 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const AdminRoute = ({ children }) => {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, isMarketOwner, loading } = useAuth();
   if (loading) return <Loader />;
-  return isAdmin ? children : <Navigate to="/" replace />;
+  return (isAdmin || isMarketOwner) ? children : <Navigate to="/" replace />;
 };
 
 const SellerRoute = ({ children }) => {

@@ -97,11 +97,13 @@ export const AuthProvider = ({ children }) => {
 
   const isSuperAdmin = user?.role === 'superAdmin';
   const isAdmin      = user?.role === 'admin' || isSuperAdmin;
+  // Wholesale-market owner: a normal user linked to a market — gets the Koyambedu admin only.
+  const isMarketOwner = !isAdmin && (user?.marketIds || []).length > 0;
   const isSeller     = user?.role === 'seller';
   const isLoggedIn   = !!user;
 
   return (
-    <AuthContext.Provider value={{ user, loading, isLoggedIn, isAdmin, isSuperAdmin, isSeller, isKoyambeduSeller, isKoyambeduSA, sendOtp, verifyOtp, logout, updateProfile, loadUser }}>
+    <AuthContext.Provider value={{ user, loading, isLoggedIn, isAdmin, isMarketOwner, isSuperAdmin, isSeller, isKoyambeduSeller, isKoyambeduSA, sendOtp, verifyOtp, logout, updateProfile, loadUser }}>
       {children}
     </AuthContext.Provider>
   );

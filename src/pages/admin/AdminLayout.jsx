@@ -160,7 +160,7 @@ export default function AdminLayout() {
 
   const userPerms = user?.permissions || [];
   // Market owner: only the Koyambedu wholesale admin, nothing else.
-  const isMarketOwner = !isSuperAdmin && (user?.marketIds || []).length > 0 && userPerms.length > 0 && userPerms.every(p => p === 'koyambedu');
+  const isMarketOwner = !isSuperAdmin && (user?.marketIds || []).length > 0 && (user?.role === 'user' || (userPerms.length > 0 && userPerms.every(p => p === 'koyambedu')));
   const canAccess = (item) => {
     if (isSuperAdmin) return true;
     if (isMarketOwner) return item.path === '/admin/koyambedu';

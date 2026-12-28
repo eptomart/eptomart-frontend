@@ -30,6 +30,9 @@ import { getAdminMarket, setAdminMarket } from '../../utils/market';
 
 const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelled-orders', 'sellers', 'seller-admins', 'categories', 'products', 'combos', 'product-approvals', 'daily-price', 'schedule', 'hubs', 'printer', 'fulfillment', 'pnl', 'bulk-harvest', 'news', 'refund-requests', 'wallets', 'users-cart', 'procurement', 'offers', 'quotation', 'reports', 'whatsapp-inbox', 'business', 'dev-settings'];
 
+// Tabs whose actions are Super-Admin-only on the server — a market owner never sees them.
+const OWNER_HIDDEN_TABS = ['pending-approval', 'alerts', 'product-approvals', 'schedule', 'hubs', 'wallets', 'users-cart', 'whatsapp-inbox', 'business', 'dev-settings', 'bulk-harvest', 'news'];
+
 const EXPIRY_OPTIONS = [
   { value: 'never', label: 'Never (Manual Disable Only)' },
   { value: '30m',   label: '30 Minutes' },
@@ -414,7 +417,7 @@ const SELLER_STATUS_COLOR = {
 
 export default function KoyambeduAdmin() {
   const navigate = useNavigate();
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, isMarketOwner } = useAuth();
   const [tab,     setTab]     = usePersistedTab('kbdAdmin', 'dashboard');
   // A market owner (not super admin) lands in THEIR market, not the default one.
   useEffect(() => {
@@ -2023,7 +2026,7 @@ export default function KoyambeduAdmin() {
             single tap, no scroll gesture required. Same tabs, same order,
             same click handlers — layout only. */}
         <div className="flex flex-wrap gap-1.5 pb-1">
-          {TAB_LIST.map(t => (
+          {TAB_LIST.filter(t => !(isMarketOwner && OWNER_HIDDEN_TABS.includes(t))).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap transition ${tab === t ? 'bg-white text-green-700' : 'bg-white/20 text-white hover:bg-white/30'}`}>
               {t === 'markets' ? '🌍 Markets' : t === 'seller-admins' ? 'Seller Admins' : t === 'pending-approval' ? `⏳ Approvals${pendingApprovalOrders.length ? ` (${pendingApprovalOrders.length})` : ''}` : t === 'alerts' ? `🚨 Alerts${deliveryAlerts.length ? ` (${deliveryAlerts.length})` : ''}` : t === 'cancelled-orders' ? '❌ Cancelled' : t === 'refund-requests' ? '💸 Refunds' : t === 'wallets' ? '💳 Wallets' : t === 'users-cart' ? '👥 User Activity' : t === 'procurement' ? '📦 Procurement' : t === 'offers' ? '📣 Offers' : t === 'daily-price' ? '🏷️ Daily Price' : t === 'schedule' ? '📅 Schedule' : t === 'hubs' ? '📍 Hubs' : t === 'printer' ? '🖨️ Printer' : t === 'fulfillment' ? '📋 Fulfillment' : t === 'pnl' ? '💰 P&L' : t === 'reports' ? '📊 Reports' : t === 'product-approvals' ? '✅ Product Approvals' : t === 'combos' ? '🧺 Combos' : t === 'bulk-harvest' ? '🌾 Bulk Harvest' : t === 'news' ? '📰 News' : t === 'quotation' ? '🧾 Quotation' : t === 'dev-settings' ? `🔧 Dev Settings${testModeActive ? ' 🔴' : ''}` : t === 'business' ? '🏢 Business' : t === 'whatsapp-inbox' ? `💬 WhatsApp${waUnread > 0 ? ` (${waUnread})` : ''}` : t.charAt(0).toUpperCase() + t.slice(1)}

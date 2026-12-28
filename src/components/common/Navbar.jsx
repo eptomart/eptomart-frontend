@@ -260,7 +260,7 @@ function MobileSearchOverlay({ onClose }) {
 
 // ── Main Navbar ────────────────────────────────────────────────
 export default function Navbar() {
-  const { user, isLoggedIn, isAdmin, isSeller, isSuperAdmin, isKoyambeduSeller, isKoyambeduSA, logout } = useAuth();
+  const { user, isLoggedIn, isAdmin, isMarketOwner, isSeller, isSuperAdmin, isKoyambeduSeller, isKoyambeduSA, logout } = useAuth();
   const { cartCount }     = useCart();
   const { itemCount: kbdItemCount } = useKoyambeduCart();
   const { itemCount: fbItemCount }  = useFruitBasketCart();
@@ -522,6 +522,9 @@ export default function Navbar() {
                       )}
                       {isKoyambeduSA && (
                         <Link to="/koyambedu/seller-admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-50 text-sm font-semibold text-green-700" onClick={() => setShowUserMenu(false)}><span>🏪</span> Koyambedu Admin</Link>
+                      )}
+                      {isMarketOwner && (
+                        <Link to="/admin/koyambedu" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-50 text-sm font-semibold text-green-700" onClick={() => setShowUserMenu(false)}><span>🥬</span> Koyambedu Market Admin</Link>
                       )}
                       {isAdmin && (
                         <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: 'var(--brand,#f4941c)' }} onClick={() => setShowUserMenu(false)}>

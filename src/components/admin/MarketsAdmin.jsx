@@ -73,14 +73,44 @@ export default function MarketsAdmin({ onOpened }) {
       )}
       {current && <div className="rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs p-3 flex items-center justify-between gap-2">You are viewing the admin of <b>{current.name}</b><button onClick={() => { setAdminMarket(null); window.location.reload(); }} className="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold">Back to Chennai</button></div>}
 
-      <div className="rounded-2xl p-4 text-white" style={{ background: 'linear-gradient(135deg,#064e3b,#059669)' }}>
-        <p className="text-xs opacity-80">All markets · today</p>
-        <div className="grid grid-cols-3 gap-2 mt-1 text-center">
-          <div><p className="text-2xl font-black">{tot.orders}</p><p className="text-[10px] opacity-80">paid orders</p></div>
-          <div><p className="text-2xl font-black">{inr(tot.rev)}</p><p className="text-[10px] opacity-80">revenue</p></div>
-          <div><p className="text-2xl font-black">{tot.pend}</p><p className="text-[10px] opacity-80">open orders</p></div>
-        </div>
-      </div>
+      {(() => {
+        const ims = ms.map(m => m.stats?.impact).filter(Boolean);
+        const sum = (k) => ims.reduce((a, i) => a + (Number(i[k]) || 0), 0);
+        const r1 = (n) => Math.round(n * 10) / 10;
+        const st = (k) => ms.reduce((a, m) => a + (Number(m.stats?.[k]) || 0), 0);
+        const card = 'rounded-2xl border p-4';
+        return (
+          <>
+            {ims.length > 0 && (
+              <div className="rounded-3xl p-5 text-white" style={{ background: 'linear-gradient(135deg,#047857,#15803d 60%,#65a30d)' }}>
+                <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-green-100">All markets · our journey so far</p>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  <div><p className="text-3xl font-black">{r1(sum('totalTonnes'))} <span className="text-base font-bold">tonnes</span></p><p className="text-xs text-green-100">of fresh veggies &amp; fruits delivered</p></div>
+                  <div><p className="text-3xl font-black">{Math.round(sum('totalKm')).toLocaleString('en-IN')} <span className="text-base font-bold">km</span></p><p className="text-xs text-green-100">covered bringing it to doorsteps</p></div>
+                </div>
+                <div className="bg-white/15 rounded-2xl p-3 mt-3">
+                  <p className="text-[10px] font-bold tracking-widest uppercase text-green-100">Total turnover so far</p>
+                  <p className="text-3xl font-black">{inr(sum('turnover'))}</p>
+                  <p className="text-xs text-green-100">This month: {inr(sum('monthTurnover'))} · {sum('paidOrders')} paid orders</p>
+                </div>
+                <div className="grid grid-cols-3 gap-2 mt-3 text-center">
+                  {[['🥬 Vegetables', `${r1(sum('vegTonnes'))} t`], ['🍎 Fruits', `${r1(sum('fruitTonnes'))} t`], ['📦 Deliveries', sum('deliveries')]].map(([l, v]) => (
+                    <div key={l} className="bg-white/15 rounded-xl py-2"><p className="text-[10px] text-green-100">{l}</p><p className="text-base font-black">{v}</p></div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="font-black text-gray-800">Today&apos;s overview — all markets</p>
+            <div className="grid grid-cols-2 gap-3">
+              {[['Today orders', st('ordersToday'), 'bg-blue-50 border-blue-200'], ['Pending dispatch', st('pendingDispatch'), 'bg-yellow-50 border-yellow-200'],
+                ['Delivered today', st('deliveredToday'), 'bg-green-50 border-green-200'], ['Today revenue', inr(st('revenueToday')), 'bg-purple-50 border-purple-200'],
+                ['Open orders', st('pendingActions'), 'bg-orange-50 border-orange-200'], ['Sellers', st('sellers'), 'bg-gray-50 border-gray-200']].map(([l, v, c]) => (
+                <div key={l} className={`${card} ${c}`}><p className="text-2xl font-black text-gray-900">{v}</p><p className="text-sm text-gray-500">{l}</p></div>
+              ))}
+            </div>
+          </>
+        );
+      })()}
 
       <div className="flex justify-between items-center">
         <p className="font-black text-gray-800">{ms.length} market{ms.length === 1 ? '' : 's'}</p>
