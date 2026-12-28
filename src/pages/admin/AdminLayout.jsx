@@ -159,8 +159,11 @@ export default function AdminLayout() {
   }, [playOrderSound]);
 
   const userPerms = user?.permissions || [];
+  // Market owner: only the Koyambedu wholesale admin, nothing else.
+  const isMarketOwner = !isSuperAdmin && (user?.marketIds || []).length > 0 && userPerms.length > 0 && userPerms.every(p => p === 'koyambedu');
   const canAccess = (item) => {
     if (isSuperAdmin) return true;
+    if (isMarketOwner) return item.path === '/admin/koyambedu';
     if (item.permission === null) return true; // null = visible to all admins
     return userPerms.includes(item.permission);
   };
