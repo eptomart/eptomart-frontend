@@ -7,7 +7,8 @@ import { confirmDialog } from '../../utils/confirmDialog';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiSearch, FiZap, FiPackage, FiFileText } from 'react-icons/fi';
+import { FiSearch, FiZap, FiPackage, FiFileText, FiChevronDown, FiClock, FiMapPin } from 'react-icons/fi';
+import { slotText, addressText, money } from '../../utils/expressOrderFormat';
 import api from '../../utils/api';
 import RateOrder from '../../components/express/RateOrder';
 import OrderPhaseStepper from '../../components/express/OrderPhaseStepper';
@@ -16,6 +17,8 @@ import { STATUS_LABEL, STATUS_COLOR } from '../../utils/expressPhases';
 export default function ExpressMyOrders() {
   const [orders, setOrders] = useState(null);
   const [wallet, setWallet] = useState(null);
+  const [view, setView] = useState('active');   // 'active' | 'past'
+  const [openId, setOpenId] = useState(null);   // one order's details open at a time
 
   const load = () => {
     api.get('/express/my-orders').then(async ({ data }) => {
@@ -90,30 +93,72 @@ export default function ExpressMyOrders() {
           <p className="text-sm">No orders yet.</p>
         </div>
       ) : (
+        <>
+        {(() => {
+          const isActive = (o) => !['delivered', 'cancelled'].includes(o.orderStatus);
+          const nActive = orders.filter(isActive).length;
+          return (
+            <div className="flex gap-1 rounded-xl bg-indigo-50 p-1 mb-3">
+              {[['active', `Active (${nActive})`], ['past', `Past (${orders.length - nActive})`]].map(([k, l]) => (
+                <button key={k} onClick={() => setView(k)} className={`flex-1 py-2 rounded-lg text-xs font-bold ${view === k ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500'}`}>{l}</button>
+              ))}
+            </div>
+          );
+        })()}
         <div className="grid gap-3">
-          {orders.map(o => {
+          {orders.filter(o => (view === 'active') === !['delivered', 'cancelled'].includes(o.orderStatus)).map(o => {
             const refunded = o.pricing?.refundedAmount || 0;
             const open = !['delivered', 'cancelled'].includes(o.orderStatus);
             return (
               <div key={o._id} className="bg-white border rounded-xl p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="font-bold text-gray-800">{o.orderId}</p>
-                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_COLOR[o.orderStatus] || 'bg-gray-100 text-gray-600'}`}>
-                    {STATUS_LABEL[o.orderStatus] || o.orderStatus}
-                  </span>
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div>
+                    <p className="font-bold text-gray-800">{o.orderId}</p>
+                    <p className="text-[11px] text-gray-500">{new Date(o.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {(o.items || []).filter(i => i.status !== 'declined').length} item(s)</p>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_COLOR[o.orderStatus] || 'bg-gray-100 text-gray-600'}`}>
+                      {o.paymentStatus !== 'paid' && o.orderStatus !== 'cancelled' ? 'Payment pending' : (STATUS_LABEL[o.orderStatus] || o.orderStatus)}
+                    </span>
+                    <p className="font-black text-gray-900 text-sm mt-1">{money(o.pricing?.total)}</p>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500 mb-2">{new Date(o.createdAt).toLocaleString('en-IN')}</p>
+                {slotText(o) && <p className="text-xs font-semibold text-indigo-700 flex items-center gap-1 mb-2"><FiClock size={12} /> Delivery: {slotText(o)}</p>}
+                {o.paymentStatus === 'paid' && o.orderStatus === 'placed' && <p className="text-[11px] bg-amber-50 border border-amber-100 text-amber-800 rounded-lg px-2.5 py-1.5 mb-2">Payment received — waiting for the store to confirm your order.</p>}
                 {o.paymentStatus === 'paid' && <OrderPhaseStepper order={o} />}
                 {o.rider?.name && o.orderStatus === 'out_for_delivery' && (
                   <p className="text-xs bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 mb-2 text-indigo-900">
                     🛵 <b>{o.rider.name}</b> is bringing your order{o.rider.phone ? <> · <a href={`tel:${o.rider.phone}`} className="font-bold underline">Call {o.rider.phone}</a></> : null}
                   </p>
                 )}
-                <ul className="text-xs text-gray-600 mb-2">
-                  {o.items?.map((it, i) => it.status === 'declined'
-                    ? <li key={i} className="text-red-500"><span className="line-through">{it.name} × {it.quantity}</span> — not available{it.declineReason ? ` (${it.declineReason})` : ''} · refund ₹{it.refundAmount}</li>
-                    : <li key={i}>{it.name} × {it.quantity} — ₹{it.lineTotal}</li>)}
-                </ul>
+                <button type="button" onClick={() => setOpenId(id => id === o._id ? null : o._id)} className="w-full flex items-center justify-between text-xs font-bold text-indigo-700 py-1.5 border-t mt-1">
+                  <span>{openId === o._id ? 'Hide order details' : 'View order details'}</span>
+                  <FiChevronDown size={14} className={openId === o._id ? 'rotate-180' : ''} />
+                </button>
+                {openId === o._id && (
+                  <div className="mb-2">
+                    <div className="rounded-xl border overflow-x-auto">
+                      <table className="w-full text-xs min-w-[260px]">
+                        <thead className="bg-gray-50 text-[10px] uppercase text-gray-400"><tr><th className="text-left px-2 py-1.5">Item</th><th className="text-right px-2 py-1.5">Qty</th><th className="text-right px-2 py-1.5">Rate</th><th className="text-right px-2 py-1.5">Amount</th></tr></thead>
+                        <tbody>
+                          {o.items?.map((it, i) => it.status === 'declined' ? (
+                            <tr key={i} className="border-t text-red-500"><td className="px-2 py-1.5" colSpan={3}><span className="line-through">{i + 1}. {it.name} × {it.quantity}</span> — not available{it.declineReason ? ` (${it.declineReason})` : ''}</td><td className="px-2 py-1.5 text-right">refund {money(it.refundAmount)}</td></tr>
+                          ) : (
+                            <tr key={i} className="border-t text-gray-700"><td className="px-2 py-1.5">{i + 1}. {it.name}</td><td className="px-2 py-1.5 text-right whitespace-nowrap">{it.quantity}{it.unit ? ` ${it.unit}` : ''}</td><td className="px-2 py-1.5 text-right whitespace-nowrap">{money(it.unitPrice)}</td><td className="px-2 py-1.5 text-right font-bold whitespace-nowrap">{money(it.lineTotal)}</td></tr>
+                          ))}
+                        </tbody>
+                        <tfoot className="text-[11px] text-gray-600">
+                          <tr className="border-t"><td colSpan={3} className="px-2 py-1 text-right">Items</td><td className="px-2 py-1 text-right">{money(o.pricing?.subtotal)}</td></tr>
+                          {o.pricing?.deliveryFee > 0 && <tr><td colSpan={3} className="px-2 py-0.5 text-right">Delivery fee</td><td className="px-2 py-0.5 text-right">{money(o.pricing.deliveryFee)}</td></tr>}
+                          {o.pricing?.platformFee > 0 && <tr><td colSpan={3} className="px-2 py-0.5 text-right">Platform fee</td><td className="px-2 py-0.5 text-right">{money(o.pricing.platformFee)}</td></tr>}
+                          {o.pricing?.couponDiscount > 0 && <tr className="text-green-700"><td colSpan={3} className="px-2 py-0.5 text-right">Coupon</td><td className="px-2 py-0.5 text-right">−{money(o.pricing.couponDiscount)}</td></tr>}
+                          {o.pricing?.walletApplied > 0 && <tr><td colSpan={3} className="px-2 py-0.5 text-right">Paid from wallet</td><td className="px-2 py-0.5 text-right">{money(o.pricing.walletApplied)}</td></tr>}
+                        </tfoot>
+                      </table>
+                    </div>
+                    {addressText(o.deliveryAddress) && <p className="text-[11px] text-gray-600 mt-2 flex gap-1"><FiMapPin size={12} className="shrink-0 mt-0.5" /> {addressText(o.deliveryAddress)}</p>}
+                  </div>
+                )}
                 <p className="font-bold text-gray-800 text-sm pt-2 border-t">
                   Total: ₹{o.pricing?.total}
                   {refunded > 0 && <span className="text-red-500 font-semibold text-xs"> · refunded ₹{refunded}</span>}
@@ -155,7 +200,9 @@ export default function ExpressMyOrders() {
               </div>
             );
           })}
+          {orders.filter(o => (view === 'active') === !['delivered', 'cancelled'].includes(o.orderStatus)).length === 0 && <p className="text-sm text-gray-400 text-center py-8">{view === 'active' ? 'No active orders.' : 'No past orders yet.'}</p>}
         </div>
+        </>
       )}
     </div>
   );

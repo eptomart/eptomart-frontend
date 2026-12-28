@@ -629,6 +629,43 @@ function PriceListCard({ parsed, onClose }) {
 // tab inside the Koyambedu admin panel stay in sync — see
 // components/admin/WhatsAppMedia.jsx.)
 
+// Automatic reply settings (greeting + optional away message)
+function AutoReplyCard() {
+  const [s, setS] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { api.get('/admin/whatsapp-autoreply').then(({ data }) => setS(data.settings)).catch(() => {}); }, []);
+  if (!s) return null;
+  const set = (patch) => setS(x => ({ ...x, ...patch }));
+  const save = async () => {
+    setSaving(true);
+    try { const { data } = await api.put('/admin/whatsapp-autoreply', s); setS(data.settings); toast.success('Auto-reply saved'); }
+    catch { toast.error('Could not save'); } finally { setSaving(false); }
+  };
+  const box = 'w-full border rounded-lg px-3 py-2 text-sm';
+  return (
+    <div className="bg-white border border-gray-200 rounded-2xl p-4">
+      <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between text-left">
+        <span className="font-bold text-gray-800">🤖 Automatic reply <span className={`ml-2 text-[11px] px-2 py-0.5 rounded-full ${s.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{s.enabled ? 'ON' : 'OFF'}</span></span>
+        <span className="text-xs text-gray-400">{open ? 'Hide' : 'Edit'}</span>
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3">
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={s.enabled} onChange={e => set({ enabled: e.target.checked })} /> Reply automatically to customers' messages</label>
+          <div><p className="text-xs font-bold text-gray-500 mb-1">Greeting message</p><textarea rows={4} className={box} value={s.greeting} onChange={e => set({ greeting: e.target.value })} /></div>
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={s.awayEnabled} onChange={e => set({ awayEnabled: e.target.checked })} /> Send a different message outside working hours</label>
+          {s.awayEnabled && (<>
+            <div className="flex items-center gap-2 text-sm">Open from <input type="number" min="0" max="23" className="w-16 border rounded-lg px-2 py-1" value={s.openHour} onChange={e => set({ openHour: e.target.value })} /> to <input type="number" min="1" max="24" className="w-16 border rounded-lg px-2 py-1" value={s.closeHour} onChange={e => set({ closeHour: e.target.value })} /> o'clock (IST, 24-hour)</div>
+            <div><p className="text-xs font-bold text-gray-500 mb-1">Away message</p><textarea rows={3} className={box} value={s.awayText} onChange={e => set({ awayText: e.target.value })} /></div>
+          </>)}
+          <div className="flex items-center gap-2 text-sm">Don't repeat to the same customer for <input type="number" min="1" max="168" className="w-16 border rounded-lg px-2 py-1" value={s.cooldownHours} onChange={e => set({ cooldownHours: e.target.value })} /> hours</div>
+          <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl bg-green-600 text-white text-sm font-bold disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function WhatsAppInbox() {
   const [msgs,       setMsgs]       = useState([]);
   const [unread,     setUnread]     = useState(0);
@@ -771,6 +808,8 @@ export default function WhatsAppInbox() {
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-5">
+
+      <AutoReplyCard />
 
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
