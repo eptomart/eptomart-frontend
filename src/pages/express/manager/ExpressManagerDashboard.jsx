@@ -263,10 +263,9 @@ export function OrdersTab({ readOnly = false }) {
             </div>
           )}
           <OrderMapPin order={o} />
-          <div className="mb-3"><OrderDetailBlock order={o} /></div>
+          <div className="mb-3"><OrderDetailBlock order={o} client={readOnly ? null : expressManagerApi} onChanged={load} /></div>
           <p className="font-bold text-sm text-gray-800 mb-1">Total: ₹{o.pricing?.total}{o.pricing?.refundedAmount > 0 && <span className="text-red-500 font-semibold"> · refunded ₹{o.pricing.refundedAmount}</span>}</p>
           <p className="text-[11px] text-gray-400 mb-3">Customer refund choice: {o.refundPreference === 'source' ? 'Original payment' : 'Wallet'}</p>
-          {!readOnly && <DeclinePanel order={o} onDone={load} />}
           {o.paymentStatus === 'paid' && <a href={`/express/invoice/${o.orderId}`} target="_blank" rel="noreferrer" className="inline-block mb-2 mr-2 text-xs font-bold text-indigo-600 underline">View invoice</a>}
 
           {o.rider?.name && <p className="text-xs text-gray-600 mb-2">🛵 Rider: <b>{o.rider.name}</b>{o.rider.phone ? <> · <a href={`tel:${o.rider.phone}`} className="text-indigo-600 underline">{o.rider.phone}</a></> : null}</p>}

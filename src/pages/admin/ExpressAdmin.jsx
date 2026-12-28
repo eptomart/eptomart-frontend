@@ -30,7 +30,6 @@ import OrderDetailBlock from '../../components/express/OrderDetailBlock';
 import PurchasesPanel from '../../components/express/PurchasesPanel';
 import WalletTopUp from '../../components/express/WalletTopUp';
 import OrderRowHeader from '../../components/express/OrderRowHeader';
-import { DeclinePanel } from '../express/manager/ExpressManagerDashboard';
 import { PHASES } from '../../utils/expressPhases';
 import { slotText, addressText } from '../../utils/expressOrderFormat';
 import usePersistedTab from '../../utils/usePersistedTab';
@@ -390,10 +389,9 @@ function OrdersTab({ stores }) {
                   extra={order.store?.name} statusLabel={ORDER_STATUS_LABELS[order.orderStatus] || order.orderStatus} statusStyle={{ background: color.bg, color: color.fg }} />
                 {openId === order._id && <div className="mt-3 pt-3 border-t">
                 <p className="text-xs text-gray-500 mb-2">{order.buyer?.name || order.deliveryAddress?.name || 'Customer'} · {order.buyer?.phone || order.deliveryAddress?.phone || ''}</p>
-                <div className="mb-2"><OrderDetailBlock order={order} /></div>
+                <div className="mb-2"><OrderDetailBlock order={order} client={api} base="/express/admin" onChanged={load} /></div>
                 {order.pricing?.refundedAmount > 0 && <p className="text-[11px] text-red-500 font-semibold mb-1">Refunded ₹{order.pricing.refundedAmount}</p>}
                 <OrderMapPin order={order} />
-                <DeclinePanel order={order} onDone={load} client={api} base="/express/admin" />
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button onClick={() => printBill(order)}
