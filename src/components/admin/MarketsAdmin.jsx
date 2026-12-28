@@ -22,7 +22,7 @@ export default function MarketsAdmin({ onOpened }) {
   const load = () => api.get('/markets').then(({ data: d }) => setData(d)).catch(() => toast.error('Failed to load markets'));
   useEffect(() => { load(); }, []);
 
-  const open = (m) => { setAdminMarket(m.isDefault ? null : m); toast.success(`Opening ${m.name}`); window.location.assign('/admin/koyambedu?tab=dashboard'); onOpened?.(); };
+  const open = (m) => { setAdminMarket(m.isDefault ? null : m); toast.success(`Opening ${m.name}`); window.location.assign('/admin/koyambedu'); onOpened?.(); };
   const setStatus = async (m, status) => { try { await api.post(`/markets/${m._id}/status`, { status }); load(); } catch (e) { toast.error(e?.response?.data?.message || 'Failed'); } };
   const startEdit = (m) => { setEditId(m._id); setForm({ ...blank, ...m, cloneFrom: '', area: { pincodes: (m.area?.pincodes || []).join(', '), center: { lat: m.area?.center?.lat ?? '', lng: m.area?.center?.lng ?? '' }, radiusKm: m.area?.radiusKm || 30 }, legal: { ...blank.legal, ...(m.legal || {}) } }); };
   const set = (patch) => setForm(f => ({ ...f, ...patch }));

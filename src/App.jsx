@@ -87,6 +87,7 @@ const AdminFruitBaskets       = lazy(() => import('./pages/admin/FruitBasketAdmi
 const KoyambeduRates          = lazy(() => import('./pages/KoyambeduRates'));
 const AdminExpress            = lazy(() => import('./pages/admin/ExpressAdmin'));
 const AdminA88                = lazy(() => import('./pages/admin/A88Admin'));
+const AdminMarkets            = lazy(() => import('./pages/admin/MarketsPage'));
 const ExpressLocationPicker   = lazy(() => import('./pages/express/ExpressLocationPicker'));
 const ExpressShop             = lazy(() => import('./pages/express/ExpressShop'));
 const ExpressProductDetail    = lazy(() => import('./pages/express/ExpressProductDetail'));
@@ -333,6 +334,7 @@ function AppRoutes() {
             <Route path="fruitbaskets"     element={<AdminFruitBaskets />} />
             <Route path="express"          element={<AdminExpress />} />
             <Route path="a88"              element={<AdminA88 />} />
+            <Route path="markets"          element={<AdminMarkets />} />
             <Route path="coupons"          element={<AdminCoupons />} />
             <Route path="themes"           element={<AdminThemes />} />
             <Route path="whatsapp-inbox"   element={<AdminWhatsAppInbox />} />

@@ -71,6 +71,7 @@ const NAV_GROUPS = [
       { path: '/admin/express', label: 'Eptomart Express', icon: FiZap, permission: 'express' },
       // A88 super store — central inventory behind Koyambedu Daily and Express (Super Admin only,
       // like Fruit Baskets: 'a88' is not in the permissions enum).
+      { path: '/admin/markets', label: 'Wholesale Markets', icon: FiGlobe, permission: 'markets' },
       { path: '/admin/a88', label: 'A88 Super Store', icon: FiPackage, permission: 'a88' },
       { path: '/admin/notifications',label: 'Notifications', icon: FiBell,      permission: null        },
       { path: '/admin/activity-log', label: 'Activity Log',  icon: FiActivity,  permission: null        },
