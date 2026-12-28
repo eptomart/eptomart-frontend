@@ -17,6 +17,30 @@ export function slotText(order, { absolute = false } = {}) {
   return [day, s.label].filter(Boolean).join(' · ');
 }
 
+// "12.5 kg · 6 bunches · 3 pieces" — quantity of the (non-declined) items by unit. Grams roll into kg, ml into litres.
+const PLURAL = { bunch: 'bunches', piece: 'pieces', dozen: 'dozen', string: 'strings', box: 'boxes', pack: 'packs', bag: 'bags', crate: 'crates', tray: 'trays', bottle: 'bottles', leaf: 'leaves' };
+export function qtySummary(order) {
+  const t = {};
+  for (const i of order?.items || []) {
+    if (i.status === 'declined') continue;
+    let u = String(i.unit || '').toLowerCase().trim(), q = Number(i.quantity) || 0;
+    if (!q) continue;
+    if (u === 'gram' || u === 'g' || u === 'gm') { u = 'kg'; q /= 1000; }
+    else if (u === 'ml') { u = 'litre'; q /= 1000; }
+    else if (u === 'kgs') u = 'kg';
+    t[u || 'item'] = (t[u || 'item'] || 0) + q;
+  }
+  const r = (n) => Math.round(n * 100) / 100;
+  const order_ = ['kg', 'litre'];
+  const keys = Object.keys(t).sort((a, b) => (order_.indexOf(a) < 0 ? 9 : order_.indexOf(a)) - (order_.indexOf(b) < 0 ? 9 : order_.indexOf(b)));
+  return keys.map(k => {
+    const v = r(t[k]);
+    if (k === 'kg') return `${v} kg`;
+    if (k === 'litre') return `${v} L`;
+    return `${v} ${v === 1 ? k : (PLURAL[k] || k + 's')}`;
+  }).join(' · ');
+}
+
 // One-line postal address
 export const addressText = (a = {}) => [a.addressLine, a.landmark ? `Landmark: ${a.landmark}` : '', a.city, a.pincode].filter(Boolean).join(', ');
 

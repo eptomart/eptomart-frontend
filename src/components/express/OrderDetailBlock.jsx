@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { FiClock } from 'react-icons/fi';
 import { confirmDialog } from '../../utils/confirmDialog';
 import { mapUrl, pinCoords } from './OrderMapPin';
-import { slotText, addressText, money } from '../../utils/expressOrderFormat';
+import { slotText, qtySummary, addressText, money } from '../../utils/expressOrderFormat';
 
 const WALLET_LABEL = { wallet_applied: 'Wallet used', item_declined: 'Refund — item declined', order_cancelled: 'Refund — order cancelled', refund_fallback: 'Refund (to wallet)', moved_to_source: 'Moved to original payment', goodwill_credit: 'Goodwill credit', owner_credit: 'Added by store', admin_credit: 'Added by admin', manual_credit: 'Credit', manual_debit: 'Debit' };
 
@@ -38,6 +38,10 @@ export default function OrderDetailBlock({ order, client, base = '', onChanged }
     <div className="-mx-1 space-y-0 rounded-xl overflow-hidden border border-gray-200">
       {slot && (
         <div className="px-3 py-2 bg-white text-[13px] font-bold text-blue-700 flex items-center gap-1.5"><FiClock size={13} /> {slot}</div>
+      )}
+
+      {qtySummary(order) && (
+        <div className="px-3 py-2 bg-emerald-50 border-t border-emerald-100 text-[13px] font-black text-emerald-800">⚖️ Total: {qtySummary(order)}</div>
       )}
 
       <div className="px-3 py-2.5 bg-blue-50 border-t border-blue-100">
