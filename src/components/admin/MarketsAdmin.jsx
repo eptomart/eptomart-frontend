@@ -78,7 +78,7 @@ export default function MarketsAdmin({ onOpened }) {
         <div className="grid grid-cols-3 gap-2 mt-1 text-center">
           <div><p className="text-2xl font-black">{tot.orders}</p><p className="text-[10px] opacity-80">paid orders</p></div>
           <div><p className="text-2xl font-black">{inr(tot.rev)}</p><p className="text-[10px] opacity-80">revenue</p></div>
-          <div><p className="text-2xl font-black">{tot.pend}</p><p className="text-[10px] opacity-80">need action</p></div>
+          <div><p className="text-2xl font-black">{tot.pend}</p><p className="text-[10px] opacity-80">open orders</p></div>
         </div>
       </div>
 
@@ -102,11 +102,12 @@ export default function MarketsAdmin({ onOpened }) {
               </div>
               {m.stats && (
                 <div className="grid grid-cols-4 gap-2 mt-3 text-center">
-                  {[['Orders', m.stats.ordersToday], ['Revenue', inr(m.stats.revenueToday)], ['Need action', m.stats.pendingActions], ['Sellers', m.stats.sellers]].map(([l, v]) => (
+                  {[['Orders today', m.stats.ordersToday], ['Revenue', inr(m.stats.revenueToday)], ['Open orders', m.stats.pendingActions], ['Sellers', m.stats.sellers]].map(([l, v]) => (
                     <div key={l} className="bg-gray-50 rounded-xl py-2"><p className="text-sm font-black text-gray-900">{v}</p><p className="text-[10px] text-gray-400">{l}</p></div>
                   ))}
                 </div>
               )}
+              {m.stats?.staleOpen > 0 && <p className="text-[11px] text-amber-700 bg-amber-50 rounded-lg px-2 py-1 mt-2">{m.stats.staleOpen} open order{m.stats.staleOpen === 1 ? ' is' : 's are'} older than 2 days — check Orders.</p>}
               <div className="flex flex-wrap items-center gap-2 mt-3">
                 <button onClick={() => open(m)} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Open this market</button>
                 <button onClick={() => startEdit(m)} className="px-3 py-1.5 rounded-lg border text-xs font-bold text-gray-700">Edit</button>
