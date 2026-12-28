@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import LocationGate from './components/common/LocationGate';
+import RefreshRestore from './components/common/RefreshRestore';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // Redirect legacy per-vertical order detail URLs → unified module
@@ -254,6 +255,7 @@ function AppRoutes() {
   return (
     <>
       <LocationGate />
+      <RefreshRestore />
       <ViewAsBanner />
       <FestivalTheme />
       <Suspense fallback={<Loader />}>

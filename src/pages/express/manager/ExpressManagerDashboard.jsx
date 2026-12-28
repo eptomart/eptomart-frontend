@@ -15,8 +15,12 @@ import {
 } from 'react-icons/fi';
 import OrderMapPin from '../../../components/express/OrderMapPin';
 import OrderDetailBlock from '../../../components/express/OrderDetailBlock';
+import PurchasesPanel from '../../../components/express/PurchasesPanel';
+import WalletTopUp from '../../../components/express/WalletTopUp';
+import OrderRowHeader from '../../../components/express/OrderRowHeader';
 import OrderPhaseStepper from '../../../components/express/OrderPhaseStepper';
-import { STATUS_LABEL, STATUS_COLOR, nextPhase, laterPhases } from '../../../utils/expressPhases';
+import { STATUS_LABEL, STATUS_COLOR, PHASES } from '../../../utils/expressPhases';
+import usePersistedTab from '../../../utils/usePersistedTab';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OrderFilterBar, OrderSummary, LoadMore, useOrderSearch, downloadOrdersCsv, blankFilters } from '../../../components/express/OrderSearch';
 import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
@@ -29,6 +33,8 @@ const TABS = [
   { key: 'catalog',   label: 'Products', Icon: FiPlus },
   { key: 'prices',    label: 'Prices', Icon: FiToggleRight },
   { key: 'staff',     label: 'POS Users', Icon: FiClipboard },
+  { key: 'purchases', label: 'Purchases & P&L', Icon: FiClipboard },
+  { key: 'wallet',    label: 'Customer Wallet', Icon: FiBell },
   { key: 'accounts',  label: 'Accounts', Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery', Icon: FiTruck },
   { key: 'team',      label: 'Team & Alerts', Icon: FiBell },
@@ -37,14 +43,14 @@ const TABS = [
 
 // Which tabs each store role may open (backend enforces the same rules)
 const ROLE_TABS = {
-  owner:      ['orders', 'catalog', 'prices', 'staff', 'accounts', 'delivery', 'team', 'gst'],
+  owner:      ['orders', 'catalog', 'prices', 'staff', 'purchases', 'wallet', 'accounts', 'delivery', 'team', 'gst'],
   manager:   ['orders', 'products', 'inventory'],
   accountant: ['orders', 'accounts'],
 };
 
 export default function ExpressManagerDashboard() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState('orders');
+  const [tab, setTab] = usePersistedTab('manager', 'orders');
   const [manager, setManager] = useState(null);
   const [store, setStore] = useState(null);
   const [stats, setStats] = useState(null);
@@ -180,6 +186,8 @@ export default function ExpressManagerDashboard() {
         {tab === 'catalog'   && <OwnerCatalogTab />}
         {tab === 'prices'    && <OwnerPricesTab />}
         {tab === 'staff'     && <OwnerPOSTab />}
+        {tab === 'purchases' && <PurchasesPanel />}
+        {tab === 'wallet'    && <WalletTopUp mode="owner" />}
         {tab === 'accounts'  && <OwnerAccountsTab />}
         {tab === 'delivery'  && <OwnerDeliveryTab />}
         {tab === 'team'      && <OwnerTeamTab />}
@@ -208,12 +216,14 @@ export function OrdersTab({ readOnly = false }) {
       setRiderFor(null); load();
     } catch (e) { toast.error(e?.response?.data?.message || 'Failed to update order'); }
   };
+  // Any status can be chosen from the dropdown (forward or back). Going out for delivery asks for the rider first.
   const advance = (order, status) => {
-    const next = status || nextPhase(order.orderStatus)?.key;
-    if (!next) return;
+    const next = status;
+    if (!next || next === order.orderStatus) return;
     if (next === 'out_for_delivery') { setRiderFor({ order, status: next }); return; }
     setPhase(order, next);
   };
+  const [openId, setOpenId] = useState(null);   // only one order is expanded at a time
   const sendOut = () => {
     try { localStorage.setItem('express_last_rider', JSON.stringify(rider)); } catch { /* ignore */ }
     setPhase(riderFor.order, 'out_for_delivery', { riderName: rider.name || '', riderPhone: rider.phone || '' });
@@ -237,10 +247,9 @@ export function OrdersTab({ readOnly = false }) {
       </div>
       {orders.map(o => (
         <div key={o._id} className="bg-white border rounded-xl p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="font-bold text-gray-800">{o.orderId}</p>
-            <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_COLOR[o.orderStatus] || 'bg-indigo-100 text-indigo-700'}`}>{STATUS_LABEL[o.orderStatus] || o.orderStatus.replace(/_/g, ' ')}</span>
-          </div>
+          <OrderRowHeader order={o} open={openId === o._id} onToggle={() => setOpenId(id => id === o._id ? null : o._id)}
+            statusLabel={STATUS_LABEL[o.orderStatus] || o.orderStatus.replace(/_/g, ' ')} statusClass={STATUS_COLOR[o.orderStatus] || 'bg-indigo-100 text-indigo-700'} />
+          {openId === o._id && <div className="mt-3 pt-3 border-t">
           <OrderPhaseStepper order={o} />
           <p className="text-xs text-gray-500 mb-1">{o.buyer?.name} · {o.buyer?.phone}</p>
           {(o.notes && /^Gift message:/i.test(o.notes)) && (
@@ -261,17 +270,13 @@ export function OrdersTab({ readOnly = false }) {
           {o.paymentStatus === 'paid' && <a href={`/express/invoice/${o.orderId}`} target="_blank" rel="noreferrer" className="inline-block mb-2 mr-2 text-xs font-bold text-indigo-600 underline">View invoice</a>}
 
           {o.rider?.name && <p className="text-xs text-gray-600 mb-2">🛵 Rider: <b>{o.rider.name}</b>{o.rider.phone ? <> · <a href={`tel:${o.rider.phone}`} className="text-indigo-600 underline">{o.rider.phone}</a></> : null}</p>}
-          {!readOnly && nextPhase(o.orderStatus) && o.orderStatus !== 'cancelled' && (
+          {!readOnly && o.orderStatus !== 'cancelled' && (
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <button onClick={() => advance(o)} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">
-                {nextPhase(o.orderStatus).action}
-              </button>
-              {laterPhases(o.orderStatus).length > 1 && (
-                <select value="" onChange={e => e.target.value && advance(o, e.target.value)} className="border rounded-lg px-2 py-1.5 text-xs text-gray-600 bg-white">
-                  <option value="">Jump to…</option>
-                  {laterPhases(o.orderStatus).slice(1).map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-                </select>
-              )}
+              <label className="text-xs font-bold text-gray-600">Order status</label>
+              <select value={o.orderStatus} onChange={e => advance(o, e.target.value)} className="border border-indigo-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-indigo-800 bg-white">
+                {PHASES.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+              </select>
+              {o.orderStatus === 'placed' && <button onClick={() => advance(o, 'confirmed')} className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold">Confirm order</button>}
             </div>
           )}
           {riderFor?.order._id === o._id && (
@@ -299,6 +304,7 @@ export function OrdersTab({ readOnly = false }) {
               className="border rounded-lg px-2 py-1 text-xs w-20" />
             <button onClick={() => saveExpense(o._id)} className="px-2 py-1 rounded-lg border text-xs font-semibold">Save</button>
           </div>}
+          </div>}
         </div>
       ))}
       {loading && orders.length === 0 && <p className="text-sm text-gray-400">Loading…</p>}
@@ -309,14 +315,14 @@ export function OrdersTab({ readOnly = false }) {
 }
 
 // Decline unavailable items → refund to the customer's chosen destination
-function DeclinePanel({ order, onDone }) {
+export function DeclinePanel({ order, onDone, client = expressManagerApi, base = '' }) {
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState([]);
   const [code, setCode] = useState('out_of_stock');
   const [reason, setReason] = useState('');
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
-  const canDecline = order.paymentStatus === 'paid' && ['confirmed', 'preparing', 'packed'].includes(order.orderStatus);
+  const canDecline = order.paymentStatus === 'paid' && ['placed', 'confirmed', 'preparing', 'packed'].includes(order.orderStatus);
   const active = (order.items || []).filter(i => i.status !== 'declined');
   if (!canDecline || active.length === 0) return null;
 
@@ -325,7 +331,7 @@ function DeclinePanel({ order, onDone }) {
     setSel(next); setPreview(null);
     if (!next.length) return;
     try {
-      const { data } = await expressManagerApi.get(`/orders/${order._id}/decline-preview`, { params: { itemIds: next.join(',') } });
+      const { data } = await client.get(`${base}/orders/${order._id}/decline-preview`, { params: { itemIds: next.join(',') } });
       setPreview(data);
     } catch { /* preview is advisory */ }
   };
@@ -336,7 +342,7 @@ function DeclinePanel({ order, onDone }) {
     if (!(await confirmDialog(`Decline ${sel.length} item(s) and refund ₹${preview?.amount ?? ''} to the customer's ${order.refundPreference === 'source' ? 'original payment method' : 'wallet'}?`, { okText: 'Decline & refund' }))) return;
     setBusy(true);
     try {
-      const { data } = await expressManagerApi.post(`/orders/${order._id}/decline-items`, { itemIds: sel, code, reason: reason.trim() });
+      const { data } = await client.post(`${base}/orders/${order._id}/decline-items`, { itemIds: sel, code, reason: reason.trim() });
       const r = data.refund;
       toast.success(`Refunded ₹${r.amount}${r.toSource ? ` (₹${r.toSource} to source)` : ''}${r.toWallet ? ` (₹${r.toWallet} to wallet)` : ''}${r.fallback ? ' — source refund failed, credited to wallet' : ''}`);
       setOpen(false); setSel([]); setPreview(null); setReason('');

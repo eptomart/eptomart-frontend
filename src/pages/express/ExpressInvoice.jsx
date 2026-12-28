@@ -124,6 +124,18 @@ export default function ExpressInvoice() {
           ))}
         </div>
 
+        {data.walletTransactions?.length > 0 && (
+          <div className="mt-3 pt-3 border-t">
+            <p className="font-bold text-gray-800 mb-1">Wallet transactions for this order</p>
+            {data.walletTransactions.map((w, i) => (
+              <div key={i} className="flex justify-between py-0.5 text-[11px]">
+                <span>{new Date(w.at).toLocaleDateString('en-IN')} · {({ wallet_applied: 'Wallet used', item_declined: 'Refund — item not supplied', order_cancelled: 'Refund — order cancelled', refund_fallback: 'Refund (to wallet)', moved_to_source: 'Moved to original payment', goodwill_credit: 'Goodwill credit' })[w.category] || w.category}</span>
+                <span className={w.type === 'credit' ? 'text-green-700' : 'text-gray-700'}>{w.type === 'credit' ? '+' : '−'} {money(w.amount)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <p className="mt-4 text-[10px] text-gray-400 text-center">Issued by {s.name} through Eptomart Express. All prices are inclusive of applicable taxes. This is a computer-generated invoice.</p>
       </div>
     </div>

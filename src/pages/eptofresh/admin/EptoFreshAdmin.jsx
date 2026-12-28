@@ -9,11 +9,12 @@ import toast from 'react-hot-toast';
 import { FiGrid, FiUsers, FiPackage, FiShoppingBag, FiDollarSign, FiTag, FiCheck, FiX, FiCamera, FiBarChart2, FiSettings, FiPlus, FiMapPin, FiArrowLeft, FiEdit2, FiSave, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { imgThumb } from '../../../utils/cloudinary';
 import EptoFreshStoreSettings from '../seller/EptoFreshStoreSettings';
+import usePersistedTab from '../../../utils/usePersistedTab';
 
 export default function EptoFreshAdmin() {
   const navigate  = useNavigate();
   const location  = useLocation();
-  const [tab, setTab] = useState('dashboard');
+  const [tab, setTab] = usePersistedTab('eptoFreshAdmin', 'dashboard');
   const [dash, setDash] = useState(null);
   const [master, setMaster] = useState(null);
 

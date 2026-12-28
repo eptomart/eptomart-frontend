@@ -17,9 +17,10 @@ export function istDay(offset = 0) {
   const d = new Date(Date.now() + offset * 86400000);
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
-const PRESETS = [['Today', () => [istDay(0), istDay(0)]], ['Yesterday', () => [istDay(-1), istDay(-1)]], ['7 days', () => [istDay(-6), istDay(0)]], ['30 days', () => [istDay(-29), istDay(0)]], ['All time', () => ['', '']]];
+const PRESETS = [['Today', () => [istDay(0), istDay(0)]], ['Tomorrow', () => [istDay(1), istDay(1)]], ['Yesterday', () => [istDay(-1), istDay(-1)]], ['7 days', () => [istDay(-6), istDay(0)]], ['30 days', () => [istDay(-29), istDay(0)]], ['All time', () => ['', '']]];
 
-export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', subStore: '', from: '', to: '' };
+// Default view = TODAY's orders (owners and admins rarely need older ones); `dateBy` picks which date the range applies to.
+export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', subStore: '', from: istDay(0), to: istDay(0), dateBy: 'placed' };
 
 /**
  * @param client    axios instance
@@ -83,16 +84,32 @@ export function OrderFilterBar({ filters, onChange, stores, showPayment = false,
   const cls = 'border rounded-lg px-2.5 py-1.5 text-xs bg-white';
   const activePreset = PRESETS.find(([, fn]) => { const [f, t] = fn(); return f === filters.from && t === filters.to; })?.[0];
   const dirty = Object.entries(filters).some(([k, v]) => v && v !== blankFilters[k]);
+  const today = istDay(0);
+  const isToday = filters.from === today && filters.to === today;
+  const mode = isToday && filters.dateBy === 'delivery' ? 'deliveries' : isToday && filters.dateBy !== 'delivery' ? 'orders' : 'range';
+  const [forceRange, setForceRange] = useState(false);
+  const showRange = forceRange || mode === 'range';
+  const tab = (key, label, on) => (
+    <button key={key} onClick={on} className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold ${((key === 'range') ? showRange : (!forceRange && mode === key)) ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500'}`}>{label}</button>
+  );
   return (
     <div className="bg-white border rounded-xl p-3 mb-3">
-      <div className="flex flex-wrap gap-1.5 mb-2">
+      <div className="flex gap-1 rounded-xl bg-indigo-50 p-1 mb-2">
+        {tab('orders', "Today's orders", () => { setForceRange(false); set({ dateBy: 'placed', from: today, to: today }); })}
+        {tab('deliveries', "Today's deliveries", () => { setForceRange(false); set({ dateBy: 'delivery', from: today, to: today }); })}
+        {tab('range', 'Other dates', () => setForceRange(true))}
+      </div>
+      {showRange && <div className="flex flex-wrap gap-1.5 mb-2">
+        <select value={filters.dateBy || 'placed'} onChange={e => set({ dateBy: e.target.value })} className={cls} title="Which date to filter by">
+          <option value="placed">By order date</option><option value="delivery">By delivery date</option>
+        </select>
         {PRESETS.map(([label, fn]) => (
           <button key={label} onClick={() => { const [from, to] = fn(); set({ from, to }); }}
             className={`px-3 py-1 rounded-full text-[11px] font-bold ${activePreset === label ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600'}`}>{label}</button>
         ))}
         <input type="date" value={filters.from} onChange={e => set({ from: e.target.value })} className={cls} title="From" />
         <input type="date" value={filters.to} onChange={e => set({ to: e.target.value })} className={cls} title="To" />
-      </div>
+      </div>}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <div className="relative col-span-2 sm:col-span-1">
           <FiSearch className="absolute left-2.5 top-2.5 text-gray-400" size={12} />

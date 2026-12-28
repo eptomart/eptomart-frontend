@@ -25,6 +25,7 @@ import CustomReportTab from './koyambedu/CustomReportTab';
 import BusinessAdminPanel from '../../components/koyambedu/BusinessAdminPanel';
 import { imgThumb } from '../../utils/cloudinary';
 import { FiToggleLeft, FiToggleRight, FiClock, FiTruck, FiX } from 'react-icons/fi';
+import usePersistedTab from '../../utils/usePersistedTab';
 
 const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelled-orders', 'sellers', 'seller-admins', 'categories', 'products', 'combos', 'product-approvals', 'daily-price', 'schedule', 'hubs', 'printer', 'fulfillment', 'pnl', 'bulk-harvest', 'news', 'refund-requests', 'wallets', 'users-cart', 'procurement', 'offers', 'quotation', 'reports', 'whatsapp-inbox', 'business', 'dev-settings'];
 
@@ -413,7 +414,7 @@ const SELLER_STATUS_COLOR = {
 export default function KoyambeduAdmin() {
   const navigate = useNavigate();
   const { isSuperAdmin } = useAuth();
-  const [tab,     setTab]     = useState('dashboard');
+  const [tab,     setTab]     = usePersistedTab('kbdAdmin', 'dashboard');
   const [stats,   setStats]   = useState(null);
   const [orders,  setOrders]  = useState([]);
   const [sellers, setSellers] = useState([]);

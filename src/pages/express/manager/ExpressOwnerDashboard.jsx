@@ -13,11 +13,14 @@ import {
   FiZap, FiLogOut, FiHome, FiPackage, FiGrid, FiClipboard, FiPlus, FiFileText,
   FiTruck, FiBell, FiUsers, FiToggleLeft, FiToggleRight, FiAlertTriangle, FiChevronRight,
 } from 'react-icons/fi';
+import usePersistedTab from '../../../utils/usePersistedTab';
 import expressManagerApi, { getManagerToken, clearManagerToken, isMainLogin, getActAsStore, clearActAsStore } from '../../../utils/expressManagerApi';
 import { OwnerOverview, OwnerCatalogTab, OwnerPricesTab, OwnerPOSTab, OwnerAccountsTab, OwnerTeamTab, OwnerDeliveryTab, OwnerGstTab } from './ExpressOwnerTabs';
 import { OrdersTab } from './ExpressManagerDashboard';
 import SubStoreManager from '../../../components/express/SubStoreManager';
 import AvailabilityPanel from '../../../components/express/AvailabilityPanel';
+import PurchasesPanel from '../../../components/express/PurchasesPanel';
+import WalletTopUp from '../../../components/express/WalletTopUp';
 import TabMenu from '../../../components/express/TabMenu';
 
 const TABS = [
@@ -25,6 +28,8 @@ const TABS = [
   { key: 'orders',    label: 'Orders',        Icon: FiPackage },
   { key: 'catalog',   label: 'Products',      Icon: FiPlus },
   { key: 'prices',    label: 'Prices',        Icon: FiToggleRight },
+  { key: 'purchases', label: 'Purchases & P&L', Icon: FiClipboard },
+  { key: 'wallet',    label: 'Customer Wallet', Icon: FiUsers },
   { key: 'accounts',  label: 'Accounts',      Icon: FiFileText },
   { key: 'delivery',  label: 'Delivery',      Icon: FiTruck },
   { key: 'switches',  label: 'Switches',      Icon: FiToggleRight },
@@ -36,7 +41,7 @@ const TABS = [
 export default function ExpressOwnerDashboard() {
   const navigate = useNavigate();
   const actAs = getActAsStore();
-  const [tab, setTab] = useState('home');
+  const [tab, setTab] = usePersistedTab('owner', 'home');
   const [catFilter, setCatFilter] = useState('mine');
   const [manager, setManager] = useState(null);
   const [store, setStore] = useState(null);
@@ -175,6 +180,8 @@ export default function ExpressOwnerDashboard() {
         {tab === 'substores' && <SubStoreManager mode="owner" />}
         {tab === 'switches' && <AvailabilityPanel mode="owner" />}
         {tab === 'prices'   && <OwnerPricesTab />}
+        {tab === 'purchases' && <PurchasesPanel />}
+        {tab === 'wallet'   && <WalletTopUp mode="owner" />}
         {tab === 'accounts' && <OwnerAccountsTab />}
         {tab === 'delivery' && <OwnerDeliveryTab />}
         {tab === 'team'     && <OwnerTeamTab />}

@@ -34,10 +34,10 @@ export default function OrderDetailBlock({ order }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-200 overflow-hidden">
-        <table className="w-full text-xs">
+      <div className="rounded-xl border border-gray-200 overflow-x-auto">
+        <table className="w-full text-xs min-w-[300px]">
           <thead className="bg-gray-50 text-[10px] uppercase tracking-wide text-gray-400">
-            <tr><th className="text-left font-bold px-2 py-1.5">Item</th><th className="text-right font-bold px-2 py-1.5">Qty</th><th className="text-right font-bold px-2 py-1.5">Price / unit</th><th className="text-right font-bold px-2 py-1.5">Amount</th></tr>
+            <tr><th className="text-left font-bold px-1.5 py-1.5">#  Item</th><th className="text-right font-bold px-1.5 py-1.5">Qty</th><th className="text-right font-bold px-1.5 py-1.5">Rate</th><th className="text-right font-bold px-1.5 py-1.5">Amount</th></tr>
           </thead>
           <tbody>
             {items.map((it, i) => {
@@ -45,10 +45,10 @@ export default function OrderDetailBlock({ order }) {
               const amount = it.lineTotal ?? (Number(it.unitPrice) || 0) * (Number(it.quantity) || 0);
               return (
                 <tr key={i} className={`border-t ${declined ? 'text-red-400 line-through' : 'text-gray-700'}`}>
-                  <td className="px-2 py-1.5">{it.name}{it.subStoreName && <span className="ml-1 no-underline text-[9px] font-bold text-emerald-700 bg-emerald-50 rounded px-1 py-0.5">{it.subStoreName}</span>}{declined && <span className="ml-1 no-underline text-[10px]">(declined)</span>}</td>
-                  <td className="px-2 py-1.5 text-right whitespace-nowrap">{it.quantity}{it.unit ? ` ${it.unit}` : ''}</td>
-                  <td className="px-2 py-1.5 text-right whitespace-nowrap">{money(it.unitPrice)}{it.unit ? ` / ${it.unit}` : ''}</td>
-                  <td className="px-2 py-1.5 text-right font-semibold whitespace-nowrap">{money(amount)}</td>
+                  <td className="px-1.5 py-1.5 break-words"><span className="text-gray-400 mr-1">{i + 1}.</span>{it.name}{it.subStoreName && <span className="ml-1 no-underline text-[9px] font-bold text-emerald-700 bg-emerald-50 rounded px-1 py-0.5">{it.subStoreName}</span>}{declined && <span className="ml-1 no-underline text-[10px]">(declined)</span>}</td>
+                  <td className="px-1.5 py-1.5 text-right whitespace-nowrap">{it.quantity}{it.unit ? ` ${it.unit}` : ''}</td>
+                  <td className="px-1.5 py-1.5 text-right whitespace-nowrap">{money(it.unitPrice)}</td>
+                  <td className="px-1.5 py-1.5 text-right font-bold whitespace-nowrap text-gray-900">{money(amount)}</td>
                 </tr>
               );
             })}

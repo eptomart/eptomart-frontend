@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import api from '../../utils/api';
 import { FB_THEME } from '../../utils/fruitBasketTheme';
+import usePersistedTab from '../../utils/usePersistedTab';
 
 const TABS = [
   { key: 'dashboard', label: 'Dashboard', Icon: FiGrid },
@@ -25,7 +26,7 @@ const TABS = [
 ];
 
 export default function FruitBasketAdmin() {
-  const [tab, setTab] = useState('dashboard');
+  const [tab, setTab] = usePersistedTab('fruitAdmin', 'dashboard');
 
   return (
     <div className="p-4 md:p-6 max-w-6xl mx-auto">

@@ -72,8 +72,9 @@ export default function ExpressMyOrders() {
         <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 mb-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-bold text-indigo-900">Express wallet</p>
-            <p className="text-lg font-black text-indigo-700">₹{wallet.balance}</p>
+            <p className="text-lg font-black text-indigo-700">₹{wallet.total ?? wallet.balance}</p>
           </div>
+          {wallet.storeCredits?.length > 0 && <p className="text-[11px] text-indigo-700 mb-1">₹{wallet.balance} usable at any Express store{wallet.storeCredits.map(c => ` · ₹${c.balance} only at ${c.name}`).join('')}</p>}
           <p className="text-[11px] text-indigo-500">Refunds for items a store could not supply land here and are used automatically at your next Express checkout. Want it back on your card/UPI instead? Open the order below and tap “Send to original payment”.</p>
           {wallet.transactions?.slice(0, 3).map((t, i) => (
             <p key={i} className="text-[11px] text-gray-500 mt-1">{t.type === 'credit' ? '+' : '−'}₹{t.amount} · {t.note || t.category} · {new Date(t.at).toLocaleDateString('en-IN')}</p>

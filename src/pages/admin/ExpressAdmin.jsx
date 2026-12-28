@@ -27,7 +27,13 @@ import CategoryPicker from '../../components/express/CategoryPicker';
 import BulkUpload from '../../components/express/BulkUpload';
 import OrderMapPin from '../../components/express/OrderMapPin';
 import OrderDetailBlock from '../../components/express/OrderDetailBlock';
+import PurchasesPanel from '../../components/express/PurchasesPanel';
+import WalletTopUp from '../../components/express/WalletTopUp';
+import OrderRowHeader from '../../components/express/OrderRowHeader';
+import { DeclinePanel } from '../express/manager/ExpressManagerDashboard';
+import { PHASES } from '../../utils/expressPhases';
 import { slotText, addressText } from '../../utils/expressOrderFormat';
+import usePersistedTab from '../../utils/usePersistedTab';
 import { setActAsStore, getActAsStore, clearActAsStore } from '../../utils/expressManagerApi';
 import { OwnerCatalogTab, OwnerPricesTab } from '../express/manager/ExpressOwnerTabs';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../components/express/StoreDeliveryPanels';
@@ -65,6 +71,8 @@ const TABS = [
   { key: 'approvals',  label: 'Approvals',      Icon: FiCheck },
   { key: 'accounts',   label: 'Store Accounts', Icon: FiDollarSign },
   { key: 'pnl',        label: 'P&L',            Icon: FiTrendingUp },
+  { key: 'purchases',  label: 'Purchases',      Icon: FiClipboard },
+  { key: 'wallet',     label: 'Wallet',         Icon: FiDollarSign },
   { key: 'stores',     label: 'Stores',         Icon: FiMapPin },   // list + manage a store (one tab)
   { key: 'messages',   label: 'Messages',       Icon: FiClipboard },
   { key: 'switches',   label: 'Switches',       Icon: FiToggleRight },
@@ -78,7 +86,7 @@ const TABS = [
 const lockedId = (stores) => (stores && stores.length === 1 ? stores[0]._id : '');
 
 export default function ExpressAdmin() {
-  const [tab, setTab] = useState('dashboard');
+  const [tab, setTab] = usePersistedTab('expressAdmin', 'dashboard');
   const [stores, setStores] = useState([]); // shared across tabs (managers/pos/products need store dropdowns)
   const [workspaceStoreId, setWorkspaceStoreId] = useState('');
   const [canBulk, setCanBulk] = useState(false);   // bulk upload: only the authorised super admin account
@@ -109,6 +117,8 @@ export default function ExpressAdmin() {
       {tab === 'approvals'  && <ApprovalsTab onChanged={loadPending} />}
       {tab === 'accounts'   && <StoreAccountsTab />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
+      {tab === 'purchases'  && <AdminPurchasesTab stores={stores} />}
+      {tab === 'wallet'     && <WalletTopUp mode="admin" />}
       {tab === 'stores'     && (workspaceStoreId
         ? <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} canBulk={canBulk} onBack={() => setWorkspaceStoreId('')} />
         : <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />)}
@@ -256,9 +266,10 @@ function OrdersTab({ stores }) {
     }
   };
 
-  const advanceStatus = async (order) => {
-    const next = NEXT_ORDER_STEP[order.orderStatus];
-    if (!next) return;
+  const [openId, setOpenId] = useState(null);   // only one order is expanded at a time
+  // Pick ANY status from the dropdown (forward or back)
+  const advanceStatus = async (order, next) => {
+    if (!next || next === order.orderStatus) return;
     setAdvancing(order._id);
     try {
       await api.patch(`/express/admin/orders/${order._id}/status`, { status: next });
@@ -358,7 +369,7 @@ function OrdersTab({ stores }) {
         </button>
       </div>
 
-      <OrderFilterBar filters={filters} onChange={setFilters} stores={stores} showPayment
+      <OrderFilterBar filters={filters} onChange={setFilters} stores={stores}
         onExport={() => downloadOrdersCsv(api, '/express/admin/orders-export', filters)} />
       <OrderSummary summary={summary} total={total} />
 
@@ -375,41 +386,29 @@ function OrdersTab({ stores }) {
             const isTerminal = order.orderStatus === 'cancelled' || order.orderStatus === 'delivered';
             return (
               <div key={order._id} className="bg-white border rounded-xl p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div>
-                    <p className="font-bold text-sm text-gray-800">{order.orderId} <span className="text-gray-400 font-normal">· {order.store?.name || '—'}</span></p>
-                    <p className="text-xs text-gray-400">
-                      {order.buyer?.name || order.deliveryAddress?.name || 'Customer'} · {order.buyer?.phone || order.deliveryAddress?.phone || ''} ·{' '}
-                      {new Date(order.createdAt).toLocaleString('en-IN')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background: color.bg, color: color.fg }}>
-                      {ORDER_STATUS_LABELS[order.orderStatus] || order.orderStatus}
-                    </span>
-                    {order.paymentStatus !== 'paid' && (
-                      <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-700">
-                        {order.paymentStatus === 'failed' ? 'Payment Failed' : 'Payment Pending'}
-                      </span>
-                    )}
-                    <span className="font-black text-sm text-gray-800">₹{order.pricing?.total ?? 0}</span>
-                  </div>
-                </div>
-
+                <OrderRowHeader order={order} open={openId === order._id} onToggle={() => setOpenId(id => id === order._id ? null : order._id)}
+                  extra={order.store?.name} statusLabel={ORDER_STATUS_LABELS[order.orderStatus] || order.orderStatus} statusStyle={{ background: color.bg, color: color.fg }} />
+                {openId === order._id && <div className="mt-3 pt-3 border-t">
+                <p className="text-xs text-gray-500 mb-2">{order.buyer?.name || order.deliveryAddress?.name || 'Customer'} · {order.buyer?.phone || order.deliveryAddress?.phone || ''}</p>
                 <div className="mb-2"><OrderDetailBlock order={order} /></div>
                 {order.pricing?.refundedAmount > 0 && <p className="text-[11px] text-red-500 font-semibold mb-1">Refunded ₹{order.pricing.refundedAmount}</p>}
                 <OrderMapPin order={order} />
+                <DeclinePanel order={order} onDone={load} client={api} base="/express/admin" />
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button onClick={() => printBill(order)}
                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">
                     <FiPrinter size={12} /> Print Bill
                   </button>
-                  {!isTerminal && next && (
-                    <button onClick={() => advanceStatus(order)} disabled={advancing === order._id}
-                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50">
-                      {advancing === order._id ? 'Updating…' : `Mark ${ORDER_STATUS_LABELS[next]}`}
-                    </button>
+                  {order.orderStatus !== 'cancelled' && (
+                    <div className="flex items-center gap-1.5">
+                      <label className="text-[11px] font-bold text-gray-600">Status</label>
+                      <select value={order.orderStatus} disabled={advancing === order._id} onChange={e => advanceStatus(order, e.target.value)}
+                        className="border border-indigo-300 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-800 bg-white disabled:opacity-50">
+                        {PHASES.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+                      </select>
+                      {order.orderStatus === 'placed' && <button onClick={() => advanceStatus(order, 'confirmed')} className="px-2.5 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold">Confirm</button>}
+                    </div>
                   )}
                   {!isTerminal && (
                     <button onClick={() => setPending(p => p?.id === order._id && p.kind === 'cancel' ? null : { id: order._id, kind: 'cancel' })} disabled={advancing === order._id}
@@ -461,6 +460,7 @@ function OrdersTab({ stores }) {
                     <button onClick={() => setPending(null)} className="px-3 py-1.5 rounded-lg border text-xs text-gray-600 bg-white">Cancel</button>
                   </div>
                 )}
+                </div>}
               </div>
             );
           })}
@@ -1599,6 +1599,27 @@ function StoreProductsPanel({ store, canBulk = false }) {
       <OwnerCatalogTab />
     </div>
   );
+}
+
+// Admin: pick a store, then the same Purchases & P&L page the owner uses
+function AdminPurchasesTab({ stores }) {
+  const [storeId, setStoreId] = useState(() => { try { return sessionStorage.getItem('purchases:store') || ''; } catch { return ''; } });
+  const store = stores.find(s => s._id === storeId);
+  const pick = (id) => { setStoreId(id); try { sessionStorage.setItem('purchases:store', id); } catch { /* ignore */ } };
+  return (
+    <div>
+      <select value={storeId} onChange={e => pick(e.target.value)} className="border rounded-lg px-3 py-2 text-sm mb-3 min-w-[220px]">
+        <option value="">Select a store…</option>
+        {stores.map(s => <option key={s._id} value={s._id}>{s.name} ({s.code})</option>)}
+      </select>
+      {store ? <AdminPurchasesBody key={store._id} store={store} /> : <p className="text-sm text-gray-400">Choose a store to see what it sold and enter purchase costs.</p>}
+    </div>
+  );
+}
+function AdminPurchasesBody({ store }) {
+  useState(() => { setActAsStore(store); return true; });
+  useEffect(() => { setActAsStore(store); return () => { if (getActAsStore()?._id === store._id) clearActAsStore(); }; }, [store]);
+  return <PurchasesPanel />;
 }
 
 function StorePricesPanel({ store }) {
