@@ -33,6 +33,10 @@ const TAB_LIST = ['dashboard', 'orders', 'pending-approval', 'alerts', 'cancelle
 // Tabs whose actions are Super-Admin-only on the server — a market owner never sees them.
 const OWNER_HIDDEN_TABS = ['pending-approval', 'alerts', 'product-approvals', 'schedule', 'hubs', 'wallets', 'users-cart', 'whatsapp-inbox', 'business', 'dev-settings', 'bulk-harvest', 'news'];
 
+// Platform-level tools live on the super admin's "Wholesale Markets" page, not in a market's tab bar.
+export const PLATFORM_TABS = ['dev-settings', 'business', 'wallets', 'whatsapp-inbox', 'users-cart', 'bulk-harvest', 'news'];
+const PLATFORM_LABELS = { 'dev-settings': '🔧 Dev Settings', business: '🏢 Business', wallets: '💳 Wallets', 'whatsapp-inbox': '💬 WhatsApp', 'users-cart': '👥 User Activity', 'bulk-harvest': '🌾 Bulk Harvest', news: '📰 News' };
+
 const EXPIRY_OPTIONS = [
   { value: 'never', label: 'Never (Manual Disable Only)' },
   { value: '30m',   label: '30 Minutes' },
@@ -419,6 +423,9 @@ export default function KoyambeduAdmin() {
   const navigate = useNavigate();
   const { isSuperAdmin, isMarketOwner } = useAuth();
   const [tab,     setTab]     = usePersistedTab('kbdAdmin', 'dashboard');
+  const platformView = isSuperAdmin && PLATFORM_TABS.includes(tab);
+  // Platform tools are super-admin only; anyone else is sent back to the dashboard.
+  useEffect(() => { if (!isSuperAdmin && PLATFORM_TABS.includes(tab)) setTab('dashboard'); }, [isSuperAdmin, tab]); // eslint-disable-line
   // A market owner (not super admin) lands in THEIR market, not the default one.
   useEffect(() => {
     if (isSuperAdmin || getAdminMarket()) return;
@@ -2007,13 +2014,13 @@ export default function KoyambeduAdmin() {
       {/* Header */}
       <div style={{ background: 'linear-gradient(135deg,#14532d,var(--brand-2,#16a34a))' }} className="px-4 pt-8 pb-4">
         <div className="flex items-center gap-3 mb-2">
-          <button onClick={() => navigate(-1)} className="text-white">
+          <button onClick={() => { if (platformView) { setTab('dashboard'); navigate('/admin/markets'); } else navigate(-1); }} className="text-white">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
           </button>
-          <h1 className="text-white font-black text-lg flex-1">Koyambedu Daily — Admin</h1>
-          {isSuperAdmin && (
+          <h1 className="text-white font-black text-lg flex-1">{platformView ? `Platform · ${(PLATFORM_LABELS[tab] || '').replace(/^\S+\s/, '')}` : 'Koyambedu Daily — Admin'}</h1>
+          {isSuperAdmin && !platformView && (
             <button onClick={() => navigate('/admin/koyambedu/inventory')}
               className="text-xs font-bold text-white bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl whitespace-nowrap">
               📦 Inventory &amp; Profit
@@ -2026,7 +2033,7 @@ export default function KoyambeduAdmin() {
             single tap, no scroll gesture required. Same tabs, same order,
             same click handlers — layout only. */}
         <div className="flex flex-wrap gap-1.5 pb-1">
-          {TAB_LIST.filter(t => !(isMarketOwner && OWNER_HIDDEN_TABS.includes(t))).map(t => (
+          {!platformView && TAB_LIST.filter(t => !PLATFORM_TABS.includes(t) && !(isMarketOwner && OWNER_HIDDEN_TABS.includes(t))).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap transition ${tab === t ? 'bg-white text-green-700' : 'bg-white/20 text-white hover:bg-white/30'}`}>
               {t === 'markets' ? '🌍 Markets' : t === 'seller-admins' ? 'Seller Admins' : t === 'pending-approval' ? `⏳ Approvals${pendingApprovalOrders.length ? ` (${pendingApprovalOrders.length})` : ''}` : t === 'alerts' ? `🚨 Alerts${deliveryAlerts.length ? ` (${deliveryAlerts.length})` : ''}` : t === 'cancelled-orders' ? '❌ Cancelled' : t === 'refund-requests' ? '💸 Refunds' : t === 'wallets' ? '💳 Wallets' : t === 'users-cart' ? '👥 User Activity' : t === 'procurement' ? '📦 Procurement' : t === 'offers' ? '📣 Offers' : t === 'daily-price' ? '🏷️ Daily Price' : t === 'schedule' ? '📅 Schedule' : t === 'hubs' ? '📍 Hubs' : t === 'printer' ? '🖨️ Printer' : t === 'fulfillment' ? '📋 Fulfillment' : t === 'pnl' ? '💰 P&L' : t === 'reports' ? '📊 Reports' : t === 'product-approvals' ? '✅ Product Approvals' : t === 'combos' ? '🧺 Combos' : t === 'bulk-harvest' ? '🌾 Bulk Harvest' : t === 'news' ? '📰 News' : t === 'quotation' ? '🧾 Quotation' : t === 'dev-settings' ? `🔧 Dev Settings${testModeActive ? ' 🔴' : ''}` : t === 'business' ? '🏢 Business' : t === 'whatsapp-inbox' ? `💬 WhatsApp${waUnread > 0 ? ` (${waUnread})` : ''}` : t.charAt(0).toUpperCase() + t.slice(1)}
