@@ -98,7 +98,9 @@ export const AuthProvider = ({ children }) => {
   const isSuperAdmin = user?.role === 'superAdmin';
   const isAdmin      = user?.role === 'admin' || isSuperAdmin;
   // Wholesale-market owner: a normal user linked to a market — gets the Koyambedu admin only.
-  const isMarketOwner = !isAdmin && (user?.marketIds || []).length > 0;
+  // (also true for an owner created by an older version as 'admin' with only the koyambedu permission)
+  const perms = user?.permissions || [];
+  const isMarketOwner = !isSuperAdmin && (user?.marketIds || []).length > 0 && (user?.role === 'user' || (perms.length > 0 && perms.every(p => p === 'koyambedu')));
   const isSeller     = user?.role === 'seller';
   const isLoggedIn   = !!user;
 

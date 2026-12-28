@@ -526,7 +526,7 @@ export default function Navbar() {
                       {isMarketOwner && (
                         <Link to="/admin/koyambedu" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-50 text-sm font-semibold text-green-700" onClick={() => setShowUserMenu(false)}><span>🥬</span> Koyambedu Market Admin</Link>
                       )}
-                      {isAdmin && (
+                      {isAdmin && !isMarketOwner && (
                         <Link to="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-orange-50 text-sm font-semibold" style={{ color: 'var(--brand,#f4941c)' }} onClick={() => setShowUserMenu(false)}>
                           <FiSettings size={15} /> Admin Panel
                         </Link>
