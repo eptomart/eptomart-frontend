@@ -158,11 +158,18 @@ export default function AdminLayout() {
     return () => clearInterval(orderTimer.current);
   }, [playOrderSound]);
 
+  // With 2+ wholesale markets the super admin reaches Koyambedu Daily through Wholesale Markets (pick a market), so the shortcut is hidden.
+  const [marketCount, setMarketCount] = useState(1);
+  useEffect(() => {
+    if (!isSuperAdmin) return;
+    api.get('/markets').then(({ data }) => setMarketCount((data.markets || []).length)).catch(() => {});
+  }, [isSuperAdmin]);
+
   const userPerms = user?.permissions || [];
   // Market owner: only the Koyambedu wholesale admin, nothing else.
   const isMarketOwner = !isSuperAdmin && (user?.marketIds || []).length > 0 && (user?.role === 'user' || (userPerms.length > 0 && userPerms.every(p => p === 'koyambedu')));
   const canAccess = (item) => {
-    if (isSuperAdmin) return true;
+    if (isSuperAdmin) return !(item.path === '/admin/koyambedu' && marketCount > 1);
     if (isMarketOwner) return item.path === '/admin/koyambedu';
     if (item.permission === null) return true; // null = visible to all admins
     return userPerms.includes(item.permission);
