@@ -19,6 +19,7 @@ import {
 } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { useMarket } from '../context/MarketContext';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import api from '../utils/api';
@@ -249,6 +250,35 @@ function FrameBanner({ strip, frames, frameMs, alt, shadow, bg = '#e5e7eb' }) {
 // (and Wholesale stays on its own) when Super Admin switches Express off.
 // Mobile: stacked full-width. Desktop: side by side.
 // ══════════════════════════════════════════════════════════════
+// The wholesale tile follows the customer's city: the original animated Koyambedu banner for Chennai, otherwise the city's own
+// image (set by the Super Admin) or a clean generated tile with the city name.
+function WholesaleTile() {
+  const { market } = useMarket();
+  const custom = market && !market.isDefault;
+  if (!market || (!custom && !market.heroImage)) {
+    return <FrameBanner strip="/images/koyambedu-wholesale-strip.webp?v=2" frames={20} frameMs={140} bg="#14532d"
+      alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now" />;
+  }
+  const label = market.brandName || `${market.city} Daily`;
+  if (market.heroImage) {
+    return (
+      <div role="img" aria-label={`${label} wholesale — bulk purchase, next-day delivery. Shop now`} className="relative w-full overflow-hidden rounded-[18px]"
+        style={{ aspectRatio: '1 / 1', boxShadow: '0 1px 2px rgba(15,23,42,.08), 0 10px 24px -8px rgba(15,23,42,.28)', background: market.accent || '#14532d' }}>
+        <img src={market.heroImage} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+      </div>
+    );
+  }
+  return (
+    <div role="img" aria-label={`${label} wholesale. Shop now`} className="relative w-full overflow-hidden rounded-[18px] flex flex-col items-center justify-center text-center text-white p-3"
+      style={{ aspectRatio: '1 / 1', background: `linear-gradient(145deg, ${market.accent || '#064e3b'} 0%, #059669 100%)`, boxShadow: '0 1px 2px rgba(15,23,42,.08), 0 10px 24px -8px rgba(15,23,42,.28)' }}>
+      <span className="text-[10px] font-black tracking-widest opacity-80">WHOLESALE · NEXT-DAY</span>
+      <span className="text-xl font-black leading-tight mt-1">{label}</span>
+      {market.localName && <span className="text-xs opacity-80 mt-0.5">{market.localName}</span>}
+      <span className="mt-3 text-[11px] font-bold px-3 py-1 rounded-full bg-white/20">Shop now</span>
+    </div>
+  );
+}
+
 function WholesaleExpressTiles() {
   // null = Express status not known yet. The two-column layout (with a placeholder for Express) is
   // reserved straight away, so Wholesale never appears alone first and then jumps when Express loads.
@@ -265,8 +295,7 @@ function WholesaleExpressTiles() {
       <Link to="/koyambedu"
         onClick={() => { try { localStorage.setItem('koyambedu_mode', 'wholesale'); } catch { /* ignore */ } }}
         className="block active:opacity-90 transition-opacity">
-        <FrameBanner strip="/images/koyambedu-wholesale-strip.webp?v=2" frames={20} frameMs={140} bg="#14532d"
-          alt="Koyambedu Daily Wholesale — bulk purchase, next-day delivery. Shop now"  />
+        <WholesaleTile />
       </Link>
 
       {/* Express · same-day — fetches its own on/off status; renders nothing when off */}

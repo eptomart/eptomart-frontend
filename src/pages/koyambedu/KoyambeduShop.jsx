@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { useMarket } from '../../context/MarketContext';
 import EptoSEO from '../../components/common/EptoSEO';
 import {
   FiArrowLeft, FiShoppingBag, FiMapPin,
@@ -137,6 +138,7 @@ const ProductCard = ({ product }) => {
 };
 
 export default function KoyambeduShop() {
+  const { market } = useMarket();
   const [searchParams, setSearchParams] = useSearchParams();
   const { fetchCart, itemCount, subtotal, userLocation, locationLabel } = useKoyambeduCart();
 
@@ -399,7 +401,7 @@ export default function KoyambeduShop() {
         boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
       }}>
         <img
-          src="/categories/koyambedu.jpg"
+          src={market?.heroImage || "/categories/koyambedu.jpg"}
           alt="" aria-hidden="true"
           className="absolute right-0 top-0 h-full w-[45%] object-cover pointer-events-none select-none"
           style={{

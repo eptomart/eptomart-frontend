@@ -4,6 +4,7 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { getViewAs, isViewAsUrl, isViewAsPaymentBlocked } from './viewAsCustomer';
+import { marketHeaderFor } from './market';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -24,6 +25,9 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('eptomart_token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
+
+    // Multi-market Koyambedu Daily: tell the server which city's market this call is for
+    try { const mk = marketHeaderFor(String(config.url || '')); if (mk) config.headers['x-market-id'] = mk; } catch (_) {}
 
     // Attach session ID for analytics
     let sessionId = sessionStorage.getItem('eptomart_session');

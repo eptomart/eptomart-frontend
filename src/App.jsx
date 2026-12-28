@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import LocationGate from './components/common/LocationGate';
 import RefreshRestore from './components/common/RefreshRestore';
+import { MarketProvider } from './context/MarketContext';
 import { Routes, Route, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // Redirect legacy per-vertical order detail URLs → unified module
@@ -434,6 +435,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
+     <MarketProvider>
       <CartProvider>
         <WishlistProvider>
           <CompareProvider>
@@ -449,6 +451,7 @@ export default function App() {
           </CompareProvider>
         </WishlistProvider>
       </CartProvider>
+     </MarketProvider>
     </AuthProvider>
   );
 }

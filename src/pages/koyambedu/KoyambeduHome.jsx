@@ -16,6 +16,7 @@ import BusinessBanner from '../../components/koyambedu/BusinessBanner';
 import api from '../../utils/api';
 import { useKoyambeduCart } from '../../context/KoyambeduCartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useMarket } from '../../context/MarketContext';
 import { imgCard } from '../../utils/cloudinary';
 import toast from 'react-hot-toast';
 import { getDeviceLocation, locationErrorMessage } from '../../utils/deviceLocation';
@@ -56,6 +57,7 @@ const getISTHour = () => {
 };
 
 export default function KoyambeduHome() {
+  const { market, multi, openPicker } = useMarket();
   const { fetchCart, itemCount, userLocation, locationLabel, setUserLocation, setLocationLabel } = useKoyambeduCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -111,7 +113,7 @@ export default function KoyambeduHome() {
       }}>
         {/* Category background image — faded right accent */}
         <img
-          src="/categories/koyambedu.jpg"
+          src={market?.heroImage || "/categories/koyambedu.jpg"}
           alt=""
           aria-hidden="true"
           className="absolute right-0 top-0 h-full w-[45%] object-cover pointer-events-none select-none"
@@ -133,11 +135,12 @@ export default function KoyambeduHome() {
               </button>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-white text-base font-extrabold tracking-tight leading-none">Koyambedu Daily</h1>
+                  <h1 className="text-white text-base font-extrabold tracking-tight leading-none">{market?.brandName || 'Koyambedu Daily'}</h1>
                   <span className="text-[8px] font-black px-1.5 py-0.5 rounded-full text-white"
                     style={{ background: 'rgba(255,255,255,0.22)' }}>MARKET</span>
                 </div>
-                <p className="text-emerald-100 text-[10px] mt-0.5 opacity-80">கோயம்பேடு · Wholesale · Direct Delivery</p>
+                <p className="text-emerald-100 text-[10px] mt-0.5 opacity-80">{market && !market.isDefault ? [market.localName, market.tagline || 'Wholesale · Direct Delivery'].filter(Boolean).join(' · ') : 'கோயம்பேடு · Wholesale · Direct Delivery'}</p>
+                {multi && <button onClick={openPicker} className="mt-1 text-[10px] font-bold text-white bg-white/20 rounded-full px-2 py-0.5">📍 {market?.city || 'Choose city'} ▾</button>}
               </div>
             </div>
             <div className="flex items-center gap-2">
