@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { FiPlus, FiTrash2, FiShield, FiUser, FiCopy, FiCheck, FiEdit2 } from 'react-icons/fi';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../utils/confirmDialog';
 
 const ALL_PERMISSIONS = [
   { key: 'orders',      label: 'Orders' },
@@ -91,7 +92,7 @@ export default function AdminAdmins() {
 
   const revoke = async (admin) => {
     if (admin.role === 'superAdmin') return toast.error('Cannot revoke Super Admin access');
-    if (!confirm(`Revoke admin access for ${admin.name}?`)) return;
+    if (!(await confirmDialog(`Remove admin access for ${admin.name}?\n\nThey become a normal customer and are deactivated.`, { okText: 'Remove admin' }))) return;
     try {
       await api.delete(`/admin/admins/${admin._id}`);
       toast.success('Admin access revoked');
