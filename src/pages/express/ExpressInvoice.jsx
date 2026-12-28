@@ -66,7 +66,7 @@ export default function ExpressInvoice() {
           <p className="font-semibold text-gray-800">{buyer?.name}</p>
           <p>{[buyer?.addressLine, buyer?.landmark ? `Landmark: ${buyer.landmark}` : '', buyer?.city, buyer?.pincode].filter(Boolean).join(', ')}</p>
           {buyer?.phone && <p>{buyer.phone}</p>}
-          {slotText({ deliverySlot: data.deliverySlot, createdAt: data.placedAt }) && <p className="mt-1">Delivery slot: <b>{slotText({ deliverySlot: data.deliverySlot, createdAt: data.placedAt })}</b></p>}
+          {slotText({ deliverySlot: data.deliverySlot }, { absolute: true }) && <p className="mt-1">Delivery slot: <b>{slotText({ deliverySlot: data.deliverySlot }, { absolute: true })}</b></p>}
         </div>
 
         <div className="overflow-x-auto mt-4">

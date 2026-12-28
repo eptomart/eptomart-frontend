@@ -20,7 +20,7 @@ export function istDay(offset = 0) {
 const PRESETS = [['Today', () => [istDay(0), istDay(0)]], ['Tomorrow', () => [istDay(1), istDay(1)]], ['Yesterday', () => [istDay(-1), istDay(-1)]], ['7 days', () => [istDay(-6), istDay(0)]], ['30 days', () => [istDay(-29), istDay(0)]], ['All time', () => ['', '']]];
 
 // Default view = TODAY's orders (owners and admins rarely need older ones); `dateBy` picks which date the range applies to.
-export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', subStore: '', from: istDay(0), to: istDay(0), dateBy: 'placed' };
+export const blankFilters = { search: '', item: '', location: '', status: '', payment: '', storeId: '', subStore: '', from: istDay(0), to: istDay(0), dateBy: 'delivery' };
 
 /**
  * @param client    axios instance
@@ -95,8 +95,8 @@ export function OrderFilterBar({ filters, onChange, stores, showPayment = false,
   return (
     <div className="bg-white border rounded-xl p-3 mb-3">
       <div className="flex gap-1 rounded-xl bg-indigo-50 p-1 mb-2">
-        {tab('orders', "Today's orders", () => { setForceRange(false); set({ dateBy: 'placed', from: today, to: today }); })}
         {tab('deliveries', "Today's deliveries", () => { setForceRange(false); set({ dateBy: 'delivery', from: today, to: today }); })}
+        {tab('orders', "Today's orders", () => { setForceRange(false); set({ dateBy: 'placed', from: today, to: today }); })}
         {tab('range', 'Other dates', () => setForceRange(true))}
       </div>
       {showRange && <div className="flex flex-wrap gap-1.5 mb-2">
