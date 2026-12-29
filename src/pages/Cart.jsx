@@ -34,6 +34,7 @@ import { imgCart } from '../utils/cloudinary';
 import { minQtyOfVariants } from '../utils/pickVariant';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
+import { addedText } from '../utils/expressOrderFormat';
 
 // ── Eptomart (main cart) shipping thresholds ────────────
 const FREE_SHIPPING_THRESHOLD = 999;
@@ -978,7 +979,8 @@ function ExpressTab({ exCart, exItemCount, exUpdateItem, navigate, vertical }) {
 
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-medium text-gray-800 line-clamp-2 mb-1">{item.name}</h3>
-                    <p className="text-xs text-gray-500 mb-2">₹{item.price} / {item.unit}</p>
+                    <p className="text-xs text-gray-500 mb-1">₹{item.price} / {item.unit}</p>
+                    {item.addedAt && <p className="text-[11px] text-gray-400 mb-2">🕒 {addedText(item.addedAt)}</p>}
                     {item.issue && (
                       <p className="text-[11px] font-semibold text-red-600 bg-red-50 rounded-lg px-2 py-1 mb-2">⚠️ {item.issue}
                         <button type="button" onClick={() => exUpdateItem(pid, 0)} className="ml-2 underline font-black">Remove</button></p>

@@ -41,6 +41,17 @@ export function qtySummary(order) {
   }).join(' · ');
 }
 
+// "Added today, 4:10 PM" · "Added yesterday, 6:30 PM" · "Added 27 Dec, 9:05 AM" — when a customer put an item in the cart
+export function addedText(d) {
+  if (!d) return '';
+  const t = new Date(d); if (isNaN(t)) return '';
+  const day = istYmd(t), now = new Date();
+  const time = t.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+  const label = day === istYmd(now) ? 'today' : day === istYmd(new Date(now.getTime() - DAY)) ? 'yesterday'
+    : t.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+  return `Added ${label}, ${time}`;
+}
+
 // One-line postal address
 export const addressText = (a = {}) => [a.addressLine, a.landmark ? `Landmark: ${a.landmark}` : '', a.city, a.pincode].filter(Boolean).join(', ');
 
