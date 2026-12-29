@@ -57,8 +57,11 @@ function hardReload() {
 
 function tryAutoReloadOnce() {
   try {
-    if (sessionStorage.getItem(CHUNK_RELOAD_FLAG)) return false; // already tried this session
-    sessionStorage.setItem(CHUNK_RELOAD_FLAG, '1');
+    // Loop guard: no second automatic reload within a minute. (It used to be once per SESSION, so an app left open for days
+    // used its single retry on the first deploy and showed the error card on every later one.)
+    const last = Number(sessionStorage.getItem(CHUNK_RELOAD_FLAG)) || 0;
+    if (last && Date.now() - last < 60000) return false;
+    sessionStorage.setItem(CHUNK_RELOAD_FLAG, String(Date.now()));
 
     // Don't just reload — if a stale service worker (from before this app's
     // caching fixes) is what's actually serving the broken chunk, a plain
@@ -83,6 +86,9 @@ function tryAutoReloadOnce() {
     return false; // sessionStorage unavailable (e.g. private mode) — fall through to manual UI
   }
 }
+
+// Once the app has stayed up for a while the last recovery clearly worked — forget it so the next deploy can recover too.
+setTimeout(() => { try { sessionStorage.removeItem(CHUNK_RELOAD_FLAG); } catch { /* ignore */ } }, 20000);
 
 // Vite fires this on the window when a dynamic import() it manages fails to
 // load — catches cases that never reach a React render (e.g. route preloading).
