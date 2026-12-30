@@ -14,6 +14,7 @@ import OwnerProductCard from '../../../components/express/OwnerProductCard';
 import CategoryPicker from '../../../components/express/CategoryPicker';
 import CategoryManager from '../../../components/express/CategoryManager';
 import AiDescription from '../../../components/express/AiDescription';
+import { OwnerPayouts } from '../../../components/express/DailyPayouts';
 import ShopLayoutPanel from '../../../components/express/ShopLayoutPanel';
 import { DeliverySlotsPanel, DeliveryFeePanel } from '../../../components/express/StoreDeliveryPanels';
 
@@ -333,6 +334,7 @@ export function OwnerAccountsTab() {
   const col = (n) => (n < 0 ? 'text-red-600' : 'text-green-700');
   return (
     <div>
+      <OwnerPayouts />
       <div className="flex flex-wrap items-end gap-2 mb-3">
         <input type="date" value={range.from} onChange={e => setRange(r => ({ ...r, from: e.target.value }))} className="border rounded-lg px-2 py-1.5 text-sm" />
         <input type="date" value={range.to} onChange={e => setRange(r => ({ ...r, to: e.target.value }))} className="border rounded-lg px-2 py-1.5 text-sm" />

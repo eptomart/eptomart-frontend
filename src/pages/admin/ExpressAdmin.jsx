@@ -28,6 +28,8 @@ import BulkUpload from '../../components/express/BulkUpload';
 import OrderMapPin from '../../components/express/OrderMapPin';
 import OrderDetailBlock from '../../components/express/OrderDetailBlock';
 import PurchasesPanel from '../../components/express/PurchasesPanel';
+import { AdminPayouts } from '../../components/express/DailyPayouts';
+import { useAuth } from '../../context/AuthContext';
 import WalletTopUp from '../../components/express/WalletTopUp';
 import OrderRowHeader from '../../components/express/OrderRowHeader';
 import { PHASES } from '../../utils/expressPhases';
@@ -69,6 +71,7 @@ const TABS = [
   { key: 'orders',     label: 'Orders',         Icon: FiFileText },
   { key: 'approvals',  label: 'Approvals',      Icon: FiCheck },
   { key: 'accounts',   label: 'Store Accounts', Icon: FiDollarSign },
+  { key: 'payouts',    label: 'Daily Payouts',  Icon: FiDollarSign, superOnly: true },
   { key: 'pnl',        label: 'P&L',            Icon: FiTrendingUp },
   { key: 'purchases',  label: 'Purchases',      Icon: FiClipboard },
   { key: 'wallet',     label: 'Wallet',         Icon: FiDollarSign },
@@ -86,6 +89,7 @@ const lockedId = (stores) => (stores && stores.length === 1 ? stores[0]._id : ''
 
 export default function ExpressAdmin() {
   const [tab, setTab] = usePersistedTab('expressAdmin', 'dashboard');
+  const isSuper = useAuth().user?.role === 'superAdmin';
   const [stores, setStores] = useState([]); // shared across tabs (managers/pos/products need store dropdowns)
   const [workspaceStoreId, setWorkspaceStoreId] = useState('');
   const [canBulk, setCanBulk] = useState(false);   // bulk upload: only the authorised super admin account
@@ -109,12 +113,13 @@ export default function ExpressAdmin() {
         Company-wide view. Products, stock and staff are managed per store — open Stores, tap Manage on a store, then work inside it (store owners handle day-to-day).
       </p>
 
-      <TabMenu className="mb-5" value={tab} onChange={setTab} tabs={TABS.map(t => (t.key === 'approvals' ? { ...t, badge: pendingApprovals } : t))} />
+      <TabMenu className="mb-5" value={tab} onChange={setTab} tabs={TABS.filter(t => !t.superOnly || isSuper).map(t => (t.key === 'approvals' ? { ...t, badge: pendingApprovals } : t))} />
 
       {tab === 'dashboard'  && <><DashboardTab stores={stores} /><ActivityPanel stores={stores} /></>}
       {tab === 'orders'     && <OrdersTab stores={stores} />}
       {tab === 'approvals'  && <ApprovalsTab onChanged={loadPending} />}
       {tab === 'accounts'   && <StoreAccountsTab />}
+      {tab === 'payouts'    && isSuper && <AdminPayouts />}
       {tab === 'pnl'        && <OrdersPnLTab stores={stores} />}
       {tab === 'purchases'  && <AdminPurchasesTab stores={stores} />}
       {tab === 'wallet'     && <WalletTopUp mode="admin" />}
