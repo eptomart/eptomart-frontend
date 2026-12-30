@@ -617,6 +617,9 @@ export default function ExpressCheckout() {
       } else if (d?.storePaused) {
         setCheckoutBlock({ type: 'storePaused', message: d.message });
         setQuote(null);
+      } else if (d?.belowMinOrder) {   // the store changed its minimum after this quote was made
+        setQuote(q => q && ({ ...q, minOrderValue: d.minOrderValue, minOrderShortBy: d.minOrderShortBy }));
+        toast.error(d.message);
       } else {
         console.error('[ExpressCheckout.placeOrder]', err);
         toast.error(d?.message || 'Failed to start checkout');
@@ -984,6 +987,12 @@ export default function ExpressCheckout() {
               Delivering {slot.isNextDay ? 'tomorrow' : 'today'}, {slot.label}
             </p>
           )}
+          {quote.minOrderShortBy > 0 && (
+            <div className="mt-3 p-2 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2">
+              <FiAlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={14} />
+              <p className="text-xs text-amber-800">Minimum order for your distance{quote.distanceKm != null ? ` (${quote.distanceKm} km)` : ''} is ₹{quote.minOrderValue}, before delivery and other charges. Please add items worth ₹{quote.minOrderShortBy} more.</p>
+            </div>
+          )}
           {quote.largeOrderWarning && (
             <div className="mt-3 p-2 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2">
               <FiAlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={14} />
@@ -997,7 +1006,11 @@ export default function ExpressCheckout() {
           browsers (transformed ancestors, dynamic toolbars, keyboard) — worst case it sits at the end
           of the page where it is always reachable by scrolling. Sits above the bottom nav + safe area. */}
       <div className="sticky z-[9970] mt-4" style={{ bottom: 'calc(var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)' }}>
-        {quote ? (
+        {quote?.minOrderShortBy > 0 ? (
+          <button type="button" onClick={() => navigate('/express/shop')} className="w-full py-4 rounded-2xl font-extrabold text-white text-base bg-amber-600 shadow-2xl">
+            Add ₹{quote.minOrderShortBy} more to order
+          </button>
+        ) : quote ? (
           <button onClick={placeOrder} disabled={placing}
             className="w-full py-4 rounded-2xl font-extrabold text-white text-base flex items-center justify-center gap-2 disabled:opacity-50 shadow-2xl"
             style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)' }}>

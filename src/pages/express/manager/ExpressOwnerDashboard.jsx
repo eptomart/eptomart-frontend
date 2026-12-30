@@ -178,7 +178,7 @@ export default function ExpressOwnerDashboard() {
         {tab === 'orders'   && <OrdersTab />}
         {tab === 'catalog'  && <OwnerCatalogTab initialFilter={catFilter} />}
         {tab === 'substores' && <SubStoreManager mode="owner" />}
-        {tab === 'switches' && <AvailabilityPanel mode="owner" />}
+        {tab === 'switches' && <AvailabilityPanel />}
         {tab === 'prices'   && <OwnerPricesTab />}
         {tab === 'purchases' && <PurchasesPanel />}
         {tab === 'wallet'   && <WalletTopUp mode="owner" />}

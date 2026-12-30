@@ -9,7 +9,7 @@
 // ============================================
 import { EXPRESS_UNITS } from '../../utils/expressUnits';
 import SubStoreManager from '../../components/express/SubStoreManager';
-import AvailabilityPanel from '../../components/express/AvailabilityPanel';
+import { SwitchOffReasons } from '../../components/express/AvailabilityPanel';
 import ActivityPanel from '../../components/express/ActivityPanel';
 import TabMenu from '../../components/express/TabMenu';
 import { confirmDialog } from '../../utils/confirmDialog';
@@ -74,7 +74,7 @@ const TABS = [
   { key: 'wallet',     label: 'Wallet',         Icon: FiDollarSign },
   { key: 'stores',     label: 'Stores',         Icon: FiMapPin },   // list + manage a store (one tab)
   { key: 'messages',   label: 'Messages',       Icon: FiClipboard },
-  { key: 'switches',   label: 'Switches',       Icon: FiToggleRight },
+  { key: 'switches',   label: 'Switch-off reasons', Icon: FiToggleRight },
   { key: 'banners',    label: 'Hero Banners',   Icon: FiZap },
   { key: 'carts',      label: 'Carts',          Icon: FiShoppingCart },
   { key: 'margin',     label: 'Settings',       Icon: FiSliders },
@@ -122,7 +122,7 @@ export default function ExpressAdmin() {
         ? <StoreWorkspaceTab stores={stores} reload={loadStores} storeId={workspaceStoreId} setStoreId={setWorkspaceStoreId} canBulk={canBulk} onBack={() => setWorkspaceStoreId('')} />
         : <StoresTab stores={stores} reload={loadStores} onManage={manageStore} canBulk={canBulk} />)}
       {tab === 'messages'   && <MessagesTab />}
-      {tab === 'switches'   && <AvailabilityPanel mode="admin" />}
+      {tab === 'switches'   && <SwitchOffReasons />}
       {tab === 'banners'    && <BannersTab stores={stores} />}
       {tab === 'carts'      && <CartsTab />}
       {tab === 'margin'     && <MarginConfigTab stores={stores} />}
