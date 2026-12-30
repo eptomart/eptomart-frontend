@@ -123,6 +123,9 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
   // This store's own delivery-time tiers; none = the platform default times apply
   const [tiers, setTiers] = useState((store.deliveryFeeConfig?.deliveryTimeTiers || []).map(t => ({ km: t.maxDistanceKm, mins: t.etaMinutes })));
   const setTier = (i, k, v) => setTiers(ts => ts.map((t, j) => j === i ? { ...t, [k]: v } : t));
+  // Minimum order value by distance; none = customers can order any amount
+  const [minTiers, setMinTiers] = useState((store.deliveryFeeConfig?.minOrderTiers || []).map(t => ({ km: t.maxDistanceKm, amt: t.minOrderValue })));
+  const setMinTier = (i, k, v) => setMinTiers(ts => ts.map((t, j) => j === i ? { ...t, [k]: v } : t));
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -139,9 +142,12 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
       return toast.error('Enter valid numbers for the distance surcharge fields');
     }
     if (tiers.some(t => !(Number(t.km) > 0) || !(Number(t.mins) >= 1))) return toast.error('Each delivery-time row needs a distance above 0 km and minutes of 1 or more');
+    if (minTiers.some(t => !(Number(t.km) > 0) || !(Number(t.amt) >= 1))) return toast.error('Each minimum order row needs a distance above 0 km and an amount of ₹1 or more');
+    if (new Set(minTiers.map(t => Number(t.km))).size !== minTiers.length) return toast.error('Two minimum order rows have the same distance');
     setSaving(true);
     try {
       await client.patch(`${basePath || `/express/admin/stores/${store._id}`}/delivery-fee`, {
+        minOrderTiers: minTiers.map(t => ({ maxDistanceKm: Number(t.km), minOrderValue: Number(t.amt) })),
         deliveryTimeTiers: tiers.map(t => ({ maxDistanceKm: Number(t.km), etaMinutes: Number(t.mins) })),
         minOrderForFreeDelivery: minOrderNum, deliveryFeeBelowMinimum: feeNum,
         maxDeliveryDistanceKm: maxKmNum,
@@ -158,8 +164,24 @@ export function DeliveryFeePanel({ store, onChanged, client = api, basePath = ''
 
   return (
     <div className="mt-3 pt-3 border-t grid gap-2.5">
+      <p className="text-xs font-bold text-gray-700">Minimum order by distance</p>
       <p className="text-xs text-gray-500">
-        Applies to every order at this store regardless of the customer&rsquo;s distance — orders below
+        Customers cannot place an order below this amount — e.g. within 1 km → ₹150, within 2 km → ₹250. Beyond the last row, the last amount applies.
+        {minTiers.length === 0 && ' No minimum order is set now.'}
+      </p>
+      {minTiers.map((t, i) => (
+        <div key={i} className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+          Within
+          <input type="number" min={0.5} step="0.5" aria-label="Distance in km" value={t.km} onChange={e => setMinTier(i, 'km', e.target.value)} className="border rounded-lg px-2 py-1.5 text-sm w-20" />
+          km → ₹
+          <input type="number" min={1} aria-label="Minimum order in rupees" value={t.amt} onChange={e => setMinTier(i, 'amt', e.target.value)} className="border rounded-lg px-2 py-1.5 text-sm w-24" />
+          <button type="button" onClick={() => setMinTiers(ts => ts.filter((_, j) => j !== i))} className="text-red-600 font-bold">Remove</button>
+        </div>
+      ))}
+      {minTiers.length < 20 && <button type="button" onClick={() => setMinTiers(ts => [...ts, { km: '', amt: '' }])} className="text-xs font-bold text-indigo-600 w-fit">+ Add distance row</button>}
+
+      <p className="text-xs text-gray-500 pt-2 border-t">
+        Delivery fee: applies to every order at this store regardless of the customer&rsquo;s distance — orders below
         the minimum are charged the fee, orders at or above it get free delivery.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

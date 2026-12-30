@@ -36,15 +36,14 @@ function Library({ onChanged }) {
   const up = (fd) => api.post('/express/admin/sub-stores/upload-image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
   const load = useCallback(() => api.get('/express/admin/sub-stores').then(r => setDefs(r.data.subStores || [])).catch(() => toast.error('Could not load sub-stores')), []);
   useEffect(() => { load(); }, [load]);
-  const blank = { name: '', description: '', emoji: '', accent: '#16a34a', banner: '', thumbnail: '', sortOrder: defs.length, isActive: true };
+  const blank = { name: '', description: '', emoji: '', accent: '#16a34a', banner: '', thumbnail: '', sortOrder: defs.length };
   const save = async () => {
     if (!edit.name.trim()) return toast.error('Give the sub-store a name');
     setBusy(true);
     try {
-      let applied = 0;
-      if (edit._id) { const r = await api.put(`/express/admin/sub-stores/${edit._id}`, { ...edit, applyToAll: edit.applyToAll !== false }); applied = r.data?.applied || 0; }
+      if (edit._id) await api.put(`/express/admin/sub-stores/${edit._id}`, edit);
       else await api.post('/express/admin/sub-stores', edit);
-      toast.success(applied ? `Saved · delivery rule applied to ${applied} store${applied > 1 ? 's' : ''}` : 'Saved'); setEdit(null); load(); onChanged?.();
+      toast.success('Saved'); setEdit(null); load(); onChanged?.();
     } catch (e) { toast.error(errMsg(e, 'Could not save')); } finally { setBusy(false); }
   };
   const del = async (d) => {
@@ -58,9 +57,9 @@ function Library({ onChanged }) {
       <div className="grid gap-2">
         {defs.length === 0 && <p className="text-xs text-gray-400">No sub-stores yet.</p>}
         {defs.map(d => (
-          <div key={d._id} className={`flex items-center gap-3 border rounded-xl p-2.5 ${d.isActive ? '' : 'opacity-60'}`}>
+          <div key={d._id} className="flex items-center gap-3 border rounded-xl p-2.5">
             {d.thumbnail || d.banner ? <img src={d.thumbnail || d.banner} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <span className="w-12 h-12 rounded-lg flex items-center justify-center text-xl" style={{ background: d.accent + '22' }}>{d.emoji || '🛍️'}</span>}
-            <div className="flex-1 min-w-0"><p className="font-bold text-sm text-gray-800 truncate">{d.emoji} {d.name} {!d.isActive && <span className="text-[10px] text-gray-400">(inactive)</span>}</p>
+            <div className="flex-1 min-w-0"><p className="font-bold text-sm text-gray-800 truncate">{d.emoji} {d.name}</p>
               <p className="text-[11px] text-gray-500 truncate">{d.usedBy?.length ? `Used by: ${d.usedBy.map(s => s.name).join(', ')}` : 'Not assigned to any store yet'}</p></div>
             <button onClick={() => setEdit({ ...d })} className="text-xs font-bold text-indigo-600">Edit</button>
             <button onClick={() => del(d)} className="text-xs font-bold text-red-600">Delete</button>
@@ -79,13 +78,12 @@ function Library({ onChanged }) {
           <div className="grid grid-cols-3 gap-2 items-end">
             <label className="text-[11px] font-semibold text-gray-500">Accent colour<input type="color" className="h-9 w-full rounded border" value={edit.accent || '#16a34a'} onChange={e => setEdit({ ...edit, accent: e.target.value })} /></label>
             <label className="text-[11px] font-semibold text-gray-500">Display order<input type="number" className={inp} value={edit.sortOrder} onChange={e => setEdit({ ...edit, sortOrder: e.target.value })} /></label>
-            <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={edit.isActive !== false} onChange={e => setEdit({ ...edit, isActive: e.target.checked })} />Active</label>
             <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 pb-2"><input type="checkbox" checked={!!edit.askGiftMessage} onChange={e => setEdit({ ...edit, askGiftMessage: e.target.checked })} />Ask for a gift message at checkout</label>
           </div>
-          {/* Delivery rule — default for this sub-store at EVERY store */}
+          {/* Starting delivery rule — copied when a store gets this sub-store; the store changes its own afterwards */}
           <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
-            <p className="text-xs font-extrabold text-indigo-900">Delivery rule (all stores)</p>
-            <p className="text-[11px] text-gray-500 mb-2">Choose how customers can order from this sub-store. Pre-book turns same-day delivery OFF for it.</p>
+            <p className="text-xs font-extrabold text-indigo-900">Starting delivery rule for new stores</p>
+            <p className="text-[11px] text-gray-500 mb-2">Used when you assign this sub-store to a store. After that, each store sets its own rule in its Switches tab.</p>
             <div className="flex gap-1.5">
               {[['same_day', '⚡ Same day'], ['prebook', '📅 Pre-orders only'], ['both', '⚡+📅 Both']].map(([k, l]) => (
                 <button key={k} type="button" onClick={() => setEdit({ ...edit, deliveryMode: k })}
@@ -104,12 +102,6 @@ function Library({ onChanged }) {
                 </select>
                 <span className="w-full text-[11px] text-gray-500">e.g. minimum {edit.prebookMinDays || 1} → someone ordering today can only pick a slot from {edit.prebookMinDays || 1} day{(edit.prebookMinDays || 1) > 1 ? 's' : ''} later.</span>
               </div>
-            )}
-            {edit._id && (
-              <label className="mt-2 flex items-center gap-2 text-xs font-semibold text-gray-700">
-                <input type="checkbox" checked={edit.applyToAll !== false} onChange={e => setEdit({ ...edit, applyToAll: e.target.checked })} />
-                Apply this rule to every store that already uses this sub-store now
-              </label>
             )}
             <p className="text-[10px] text-gray-400 mt-1">New stores that get this sub-store start with this rule. A store owner can still change their own store's rule from Availability.</p>
           </div>
